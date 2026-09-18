@@ -7,37 +7,46 @@ import { v4 as uuid } from "uuid";
 export async function POST(req) {
   try {
     const formData = await req.formData();
-
     const files = formData.getAll("files");
 
     if (!files || files.length === 0) {
       return NextResponse.json(
-        { error: "No files uploaded" },
+        { success: false, message: "No files uploaded" },
         { status: 400 }
+      );
+    }
+
+    const hasCloudinaryConfig =
+      cloudinary.config().cloud_name &&
+      cloudinary.config().api_key &&
+      cloudinary.config().api_secret;
+
+    if (!hasCloudinaryConfig) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Cloudinary is not configured. Check env values.",
+        },
+        { status: 500 }
       );
     }
 
     const uploadedUrls = [];
 
     for (const file of files) {
-      // Make sure it is actually a file
       if (!file || typeof file.arrayBuffer !== "function") {
         continue;
       }
 
-      // Convert file to buffer
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
-      // Optimize image and convert to WebP
       const optimizedImage = await sharp(buffer)
         .webp({ quality: 80 })
         .toBuffer();
 
-      // Generate unique filename
       const fileName = `${uuid()}.webp`;
 
-      // Upload buffer to Cloudinary
       const uploadResult = await new Promise((resolve, reject) => {
         cloudinary.uploader
           .upload_stream(
@@ -71,7 +80,7 @@ export async function POST(req) {
     return NextResponse.json(
       {
         success: false,
-        error: "Upload failed",
+        message: error?.message || "Upload failed",
       },
       { status: 500 }
     );

@@ -5,13 +5,16 @@ const CategorySchema = new mongoose.Schema({
   slug: String,
   image: String,
   metaTitle: String,
-
   metaDescription: String,
   order: {
-  type: Number,
-  default: 0,
-},
+    type: Number,
+    default: 0,
+  },
 });
 
-export default mongoose.models.category ||
-  mongoose.model("category", CategorySchema);
+export default mongoose.models.Category ||
+  mongoose.model("Category", CategorySchema);
+
+
+
+  

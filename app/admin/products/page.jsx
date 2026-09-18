@@ -92,6 +92,8 @@ const emptyProduct = {
 
   images: [],
   mainImage: "",
+  detailImages: [],
+  frequentlyBoughtImages: [],
 
   colors: [],
 
@@ -457,6 +459,114 @@ export default function ProductsPage() {
     }
   };
 
+
+
+
+
+
+// ===================================================
+// UPLOAD PRODUCT DETAIL IMAGES
+// ===================================================
+
+const uploadDetailImages = async (files) => {
+  if (!files?.length) return;
+
+  try {
+    setUploading(true);
+
+    const formData = new FormData();
+
+    Array.from(files).forEach((file) => {
+      formData.append("files", file);
+    });
+
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(
+        data.message || "Upload failed"
+      );
+    }
+
+    setProduct((prev) => ({
+      ...prev,
+
+      detailImages: [
+        ...(prev.detailImages || []),
+        ...(data.urls || []),
+      ],
+    }));
+
+    toast.success("Product detail images uploaded");
+  } catch (error) {
+    console.error(error);
+
+    toast.error(
+      error.message || "Detail image upload failed"
+    );
+  } finally {
+    setUploading(false);
+  }
+};
+
+
+
+
+// ===================================================
+// REMOVE PRODUCT DETAIL IMAGE
+// ===================================================
+
+const removeDetailImage = (index) => {
+  setProduct((prev) => ({
+    ...prev,
+
+    detailImages: (prev.detailImages || []).filter(
+      (_, i) => i !== index
+    ),
+  }));
+};
+
+
+
+  const uploadFrequentlyBoughtImages = async (files) => {
+    if (!files?.length) return;
+
+    try {
+      setUploading(true);
+
+      const formData = new FormData();
+      Array.from(files).forEach((file) => formData.append("files", file));
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        throw new Error(data.message || "Upload failed");
+      }
+
+      setProduct((prev) => ({
+        ...prev,
+        frequentlyBoughtImages: [...(prev.frequentlyBoughtImages || []), ...(data.urls || [])],
+      }));
+
+      toast.success("Frequently bought images uploaded");
+    } catch (error) {
+      console.error(error);
+      toast.error("Frequently bought images upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   // ===================================================
   // REMOVE IMAGE
   // ===================================================
@@ -664,7 +774,11 @@ export default function ProductsPage() {
         item.category ||
         "",
 
-      images: item.images || [],
+   images: item.images || [],
+detailImages: item.detailImages || [],
+frequentlyBoughtImages:
+  item.frequentlyBoughtImages || [],
+
 
       colors: item.colors || [],
 
@@ -1270,6 +1384,160 @@ export default function ProductsPage() {
                   </div>
                 )}
               </Section>
+
+              {/* FREQUENTLY BOUGHT IMAGES */}
+
+              <Section
+                title="Frequently Bought Together Images"
+                description="Upload bundle images that show below the frequently bought section on the product page."
+              >
+                <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
+                  <Upload size={24} className="text-[#888]" />
+                  <p className="mt-3 text-[13px] font-medium">
+                    {uploading ? "Uploading..." : "Click to upload bundle images"}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#999]">PNG, JPG, WEBP</p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => uploadFrequentlyBoughtImages(e.target.files)}
+                  />
+                </label>
+
+                {product.frequentlyBoughtImages?.length > 0 && (
+                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    {product.frequentlyBoughtImages.map((image, index) => (
+                      <div key={`${image}-${index}`} className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]">
+                        <img src={image} alt="" className="h-[140px] w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProduct((prev) => ({
+                              ...prev,
+                              frequentlyBoughtImages: prev.frequentlyBoughtImages.filter((_, i) => i !== index),
+                            }))
+                          }
+                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black text-white"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Section>
+
+
+
+              {/* =====================================================
+    PRODUCT DETAIL IMAGES
+===================================================== */}
+
+<Section
+  title="Product Detail Images"
+  description="Upload the large product detail banners shown on the single product page."
+>
+  <label className="flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] transition hover:border-[#DA291C]">
+
+    <Upload
+      size={28}
+      className="text-[#888]"
+    />
+
+    <p className="mt-3 text-[13px] font-medium">
+      {uploading
+        ? "Uploading..."
+        : "Click to upload product detail images"}
+    </p>
+
+    <p className="mt-1 text-[11px] text-[#999]">
+      Upload the images in the order you want them displayed
+    </p>
+
+    <p className="mt-1 text-[10px] text-[#aaa]">
+      PNG, JPG, WEBP
+    </p>
+
+    <input
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      multiple
+      className="hidden"
+      disabled={uploading}
+      onChange={(e) => {
+        uploadDetailImages(e.target.files);
+
+        // Allow selecting the same file again
+        e.target.value = "";
+      }}
+    />
+
+  </label>
+
+  {/* PREVIEW */}
+
+  {product.detailImages?.length > 0 && (
+    <div className="mt-5 space-y-4">
+
+      {product.detailImages.map(
+        (image, index) => (
+          <div
+            key={`${image}-${index}`}
+            className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
+          >
+
+            {/* IMAGE NUMBER */}
+
+            <div className="absolute left-3 top-3 z-10 bg-black px-2 py-1 text-[9px] font-medium text-white">
+              IMAGE {index + 1}
+            </div>
+
+            {/* IMAGE */}
+
+            <img
+              src={image}
+              alt={`Product detail ${index + 1}`}
+              className="block max-h-[500px] w-full object-contain"
+            />
+
+            {/* DELETE */}
+
+            <button
+              type="button"
+              onClick={() =>
+                removeDetailImage(index)
+              }
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center bg-[#DA291C] text-white opacity-0 transition group-hover:opacity-100"
+            >
+              <Trash2 size={14} />
+            </button>
+
+          </div>
+        )
+      )}
+
+    </div>
+  )}
+
+  {/* EMPTY STATE */}
+
+  {!product.detailImages?.length && (
+    <div className="mt-4 border border-dashed border-[#ddd] p-6 text-center">
+      <ImageIcon
+        size={28}
+        className="mx-auto text-[#ccc]"
+      />
+
+      <p className="mt-2 text-[11px] text-[#999]">
+        No product detail images uploaded yet.
+      </p>
+    </div>
+  )}
+
+</Section>
 
               {/* COLORS */}
 
@@ -2019,33 +2287,24 @@ export default function ProductsPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() =>
-                              handleEdit(
-                                item
-                              )
-                            }
-                            className="flex h-[32px] w-[32px] items-center justify-center border border-[#ddd] hover:border-black"
-                          >
-                            <Pencil
-                              size={13}
-                            />
-                          </button>
+                     <div className="flex items-center gap-2">
+  <button
+    type="button"
+    onClick={() => handleEdit(item)}
+    className="flex h-[32px] w-[65px] items-center justify-center gap-1.5 border border-[#ddd] text-sm transition-colors hover:border-black"
+  >
+    <span>Edit</span>
+    <Pencil size={13} />
+  </button>
 
-                          <button
-                            onClick={() =>
-                              handleDelete(
-                                item._id
-                              )
-                            }
-                            className="flex h-[32px] w-[32px] items-center justify-center border border-red-100 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white"
-                          >
-                            <Trash2
-                              size={13}
-                            />
-                          </button>
-                        </div>
+  <button
+    type="button"
+    onClick={() => handleDelete(item._id)}
+    className="flex h-[32px] w-[32px] items-center justify-center border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+  >
+    <Trash2 size={13} />
+  </button>
+</div>
                       </td>
                     </tr>
                   )

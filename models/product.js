@@ -92,10 +92,29 @@ const ProductSchema = new mongoose.Schema(
       },
     ],
 
+
+
+
+
+
+
+detailImages: {
+  type: [String],
+  default: [],
+},
+
+
+
     mainImage: {
       type: String,
       default: "",
     },
+
+    frequentlyBoughtImages: [
+      {
+        type: String,
+      },
+    ],
 
     // --------------------------------------------------
     // COLORS

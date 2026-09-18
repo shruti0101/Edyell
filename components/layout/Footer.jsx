@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import Image from "next/image";
 
 export default function Footer() {
@@ -13,11 +13,11 @@ export default function Footer() {
   return (
     <footer className="w-full bg-black text-white">
       {/* Main Footer */}
-      <div className="mx-auto flex min-h-[560px] max-w-[1400px] flex-col justify-between px-6 py-[45px] lg:px-[40px]">
-        
+      <div className="mx-auto flex min-h-[560px] max-w-[1500px] flex-col justify-between px-6 py-[45px] lg:px-10">
+
         {/* Footer Content */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+
           {/* Logo + Information */}
           <div>
             <Image
@@ -28,75 +28,80 @@ export default function Footer() {
               className="mb-[18px] object-contain"
             />
 
+
+
+
             <h3 className="mb-[12px] text-[16px] font-normal">
               INFORMATION
             </h3>
 
             <div className="flex flex-col gap-[9px] text-[13px] text-white">
-              <a href="#">Privacy policy</a>
-              <a href="#">About Us</a>
-              <a href="#">Faq</a>
+              <Link href="#">Privacy policy</Link>
+              <Link href="#">About Us</Link>
+              <Link href="#">Faq</Link>
+               <Link href="#">Contact Us</Link>
             </div>
 
-       {/* Social Icons */}
-<div className="mt-[16px] flex items-center gap-[15px]">
-  <a href="#" aria-label="Facebook">
-    <Image
-      src="/fb.png"
-      alt="Facebook"
-      width={26}
-      height={26}
-    />
-  </a>
+            {/* Social Icons */}
+            <div className="mt-[16px] flex items-center gap-[15px]">
+              <Link href="#" aria-label="Facebook">
+                <Image
+                  src="/fb.png"
+                  alt="Facebook"
+                  width={26}
+                  height={26}
+                />
+              </Link>
 
-  <a href="#" aria-label="Instagram">
-    <Image
-      src="/insta.png"
-      alt="Instagram"
-      width={26}
-      height={26}
-    />
-  </a>
+              <Link href="#" aria-label="Instagram">
+                <Image
+                  src="/insta.png"
+                  alt="Instagram"
+                  width={26}
+                  height={26}
+                />
+              </Link>
 
-  <a href="#" aria-label="YouTube">
-    <Image
-      src="/yt.png"
-      alt="YouTube"
-      width={32}
-      height={32}
-    />
-  </a>
 
-  <a href="#" aria-label="LinkedIn">
-    <Image
-      src="/linkedin.webp"
-      alt="LinkedIn"
-      width={26}
-      height={26}
-      className="object-contain"
-    />
-  </a>
+              <Link href="#" aria-label="YouTube">
+                <Image
+                  src="/yt.png"
+                  alt="YouTube"
+                  width={32}
+                  height={32}
+                />
+              </Link>
 
-  <a href="#" aria-label="Threads">
-    <Image
-      src="/thread.png"
-      alt="Threads"
-      width={30}
-      height={30}
-      className="object-contain"
-    />
-  </a>
+              <Link href="#" aria-label="LinkedIn">
+                <Image
+                  src="/linkedin.webp"
+                  alt="LinkedIn"
+                  width={26}
+                  height={26}
+                  className="object-contain"
+                />
+              </Link>
 
-  <a href="#" aria-label="Pinterest">
-    <Image
-      src="/pinterest.png"
-      alt="Pinterest"
-      width={26}
-      height={26}
-      className="object-contain"
-    />
-  </a>
-</div>
+              <Link href="#" aria-label="Threads">
+                <Image
+                  src="/thread.png"
+                  alt="Threads"
+                  width={30}
+                  height={30}
+                  className="object-contain"
+                />
+              </Link>
+
+              <Link href="#" aria-label="Pinterest">
+                <Image
+                  src="/pinterest.png"
+                  alt="Pinterest"
+                  width={26}
+                  height={26}
+                  className="object-contain"
+                />
+              </Link>
+            </div>
           </div>
 
           {/* Why Buy From Us */}
@@ -105,12 +110,12 @@ export default function Footer() {
               WHY BUY FROM US
             </h3>
 
-            <div className="flex flex-col gap-[10px] text-[13px]">
-              <a href="#">Shipping Policy</a>
-              <a href="#">Refund Policy</a>
-              <a href="#">Terms and Conditions</a>
-              <a href="#">E-Waste</a>
-              <a href="#">Our Dealers</a>
+            <div className="flex flex-col gap-[10px] text-[13px] capitalize">
+              <Link className="transition-colors hover:text-[#DA291C]" href="/after-sales-service">after sales service Policy</Link>
+           
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">Terms and Conditions</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">E-Waste</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">Our Dealers</Link>
             </div>
           </div>
 
@@ -121,11 +126,29 @@ export default function Footer() {
             </h3>
 
             <div className="flex flex-col gap-[10px] text-[13px]">
-              <a href="#">My Account</a>
-              <a href="#">Cart</a>
-              <a href="#">Shop</a>
-              <a href="#">Warranty Registration</a>
-              <a href="#">Become A Edyell Dealer</a>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">My Account</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">Cart</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">Shop</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/warranty-terms">Warranty Terms</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">Become A Edyell Dealer</Link>
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h3 className="mb-[18px] text-[16px] font-normal ">
+              QUICK LINKS
+            </h3>
+
+            <div className="flex flex-col gap-[10px] text-[13px] capitalize">
+              <Link className="transition-colors hover:text-[#DA291C]" href="/about-us">about us</Link>
+            
+              <Link className="transition-colors hover:text-[#DA291C]" href="/support">support</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/user-manual">user manual</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/tutorial-videos">tutorial videos</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="sena-app">sena apps</Link>
+              
+         
             </div>
           </div>
 
@@ -137,25 +160,26 @@ export default function Footer() {
               PRIVATE LIMITED
             </h3>
 
-            <a
+            <Link className="transition-colors hover:text-[#DA291C]"
               href="mailto:support@fenman.in"
-              className="underline"
+             
             >
               support@fenman.in
-            </a>
+            </Link>
 
-            <a
+            <Link 
               href="tel:+91888726235"
-              className="mt-[8px] block underline"
+              className="mt-[8px] block underline transition-colors hover:text-[#DA291C]"
             >
               +91 888726235
-            </a>
+            </Link>
 
             <p className="mt-[8px] max-w-[180px]">
               7th Floor, Unit C7-14, B-8 Noida One,
               <br />
               Sector-62, Gautam Buddha Nagar,
               <br />
+
               Uttar Pradesh, 201309
             </p>
           </div>
@@ -164,43 +188,36 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="mt-auto pt-[80px]">
           <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-            
+
             {/* Copyright */}
             <div className="flex items-center gap-[18px] text-[10px] text-white">
               <span>
                 © {new Date().getFullYear()} EDYELL BY FENMAN TECHNOLOGIES PVT. LTD.
               </span>
 
-              <a href="#" className="underline">
+              <Link href="#" className="underline">
                 PRIVACY POLICY
-              </a>
+              </Link>
 
               <span>|</span>
 
-              <a href="#" className="underline">
+              <Link href="#" className="underline">
                 TERMS OF USE
-              </a>
+              </Link>
             </div>
 
             {/* Payment Methods */}
-            <div className="">
+            <div>
               <Image
                 src="/payment.png"
                 alt="Payment Methods"
-            
                 width={400}
                 height={106}
                 className="h-auto w-full"
+
               />
-
-         
-
-             
-
-              
             </div>
 
-         
           </div>
         </div>
       </div>
