@@ -2,78 +2,70 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import {
-  ChevronDown,
-  ChevronUp,
-  Grid3X3,
-  List,
-  ShoppingCart,
-  Heart,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 /* =========================================================
-   PRODUCTS
+   PRODUCTS (Exact Names & Pricing from Screenshot)
 ========================================================= */
 
-const products = [
+const initialProducts = [
   {
     id: 1,
-    name: "Motorcycle Helmet Intercom Headset - A1",
-    price: 899,
-    oldPrice: 999,
-    sale: true,
-    image: "/products/intercom-a1.png",
+    name: "Motorcycle Helmet Bluetooth Headset - A1",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+    image: "/singleprod/1.png",
   },
   {
     id: 2,
-    name: "Motorcycle Helmet Intercom Headset - C6",
-    price: 899,
-    oldPrice: 999,
-    sale: true,
-    image: "/products/intercom-c6.png",
+    name: "Motorcycle Helmet Bluetooth Headset - C1",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+    image: "/singleprod/2.png",
   },
   {
     id: 3,
-    name: "Motorcycle Helmet Intercom Headset - C6",
-    price: 899,
-    oldPrice: 999,
-    sale: false,
-    image: "/products/intercom-c6-black.png",
+    name: "Motorcycle Helmet Bluetooth Headset - C5",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+     image: "/singleprod/1.png",
   },
   {
     id: 4,
-    name: "Motorcycle Helmet Intercom Headset - A1",
-    price: 899,
-    oldPrice: 999,
-    sale: true,
-    image: "/products/intercom-a1.png",
+    name: "Motorcycle Helmet Bluetooth Headset - C5S",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+    image: "/singleprod/2.png",
   },
   {
     id: 5,
-    name: "Motorcycle Helmet Intercom Headset - C6",
-    price: 899,
-    oldPrice: 999,
-    sale: true,
-    image: "/products/intercom-c6.png",
+    name: "Motorcycle Helmet Bluetooth Headset - Pro",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+     image: "/singleprod/1.png",
   },
   {
     id: 6,
-    name: "Motorcycle Helmet Intercom Headset - C6",
-    price: 899,
-    oldPrice: 999,
-    sale: false,
-    image: "/products/intercom-c6-black.png",
+    name: "Motorcycle Helmet Bluetooth Headset - Ultra",
+    price: 999.0,
+    reviews: 2,
+    badge: "New Arrival",
+ image: "/singleprod/2.png",
   },
 ];
 
 /* =========================================================
-   FILTERS
+   FILTERS (Exact Labels from Screenshot)
 ========================================================= */
 
 const filterGroups = [
   {
-    title: "All Motorcycle",
+    title: "All Motorcycling",
     options: [
       "All Helmet Headsets",
       "All Intercom Headsets",
@@ -108,73 +100,57 @@ const filterGroups = [
   },
   {
     title: "Waterproof Rating",
-    options: ["IPX5", "IPX6", "IPX7"],
+    options: ["IPX5", "IPX6"],
   },
   {
     title: "Other Functions",
     options: [
       "Audio Mix Mode",
-      "Radio Mode",
+      "Bridge Mode",
       "FM Radio",
-      "Music Sharing",
-      "Dual Phone Connection",
-      "Noise Cancelling",
-      "LED Light",
     ],
   },
 ];
 
 /* =========================================================
-   FILTER GROUP
+   FILTER GROUP COMPONENT
 ========================================================= */
 
 function FilterGroup({ title, options }) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="border-b border-[#eeeeee] py-[7px]">
+    <div className="pb-3 pt-2">
+      {/* Header */}
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-[17px] w-full items-center justify-between text-left"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-[10px] font-medium leading-[14px] text-[#333333]">
-          {title}
-        </span>
-
+        <span className="text-[20px] font-bold text-[#5C5C5C]">{title}</span>
         {open ? (
-          <ChevronUp className="h-[11px] w-[11px] text-[#333333]" />
+          <ChevronUp className="h-3.5 w-3.5 text-[#333]" />
         ) : (
-          <ChevronDown className="h-[11px] w-[11px] text-[#333333]" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#333]" />
         )}
       </button>
 
+      {/* Options List (Checkboxes Aligned to the Right) */}
       {open && (
-        <div className="mt-[5px] space-y-[4px] pb-[2px]">
+        <div className="mt-2.5 space-y-2">
           {options.map((option) => (
             <label
               key={option}
-              className="flex h-[13px] cursor-pointer items-center gap-[7px]"
+              className="group flex cursor-pointer items-center justify-between py-0.5"
             >
-              <input
-                type="checkbox"
-                className="
-                  h-[9px]
-                  w-[9px]
-                  shrink-0
-                  appearance-none
-                  rounded-[1px]
-                  border
-                  border-[#d7d7d7]
-                  bg-white
-                  checked:border-[#e62b20]
-                  checked:bg-[#e62b20]
-                "
-              />
-
-              <span className="whitespace-nowrap text-[9px] leading-[12px] text-[#999999]">
+              <span className="text-[18px] text-[#999] transition-colors group-hover:text-black">
                 {option}
               </span>
+
+              <input
+                type="checkbox"
+                className="h-3 w-3 appearance-none rounded-[1px] border border-[#d2d2d2] bg-white transition-colors checked:border-black checked:bg-black hover:border-black"
+              />
             </label>
           ))}
         </div>
@@ -184,263 +160,62 @@ function FilterGroup({ title, options }) {
 }
 
 /* =========================================================
-   PRODUCT CARD
+   PRODUCT CARD COMPONENT
 ========================================================= */
 
-function ProductCard({ product, listView }) {
-  if (listView) {
-    return (
-      <article className="group flex gap-6 border-b border-[#eeeeee] py-5">
-        <div className="relative h-[428px] w-[428px] shrink-0 overflow-hidden bg-[#f7f7f7]">
-          {product.sale && <SaleRibbon />}
-
-          <button
-            type="button"
-            className="
-              absolute
-              right-[14px]
-              top-[14px]
-              z-20
-              flex
-              h-[30px]
-              w-[30px]
-              items-center
-              justify-center
-              rounded-full
-              bg-white
-              opacity-0
-              shadow-sm
-              transition-opacity
-              group-hover:opacity-100
-            "
-          >
-            <Heart className="h-[14px] w-[14px] text-[#555]" />
-          </button>
-
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            sizes="428px"
-            className="object-contain p-[50px]"
-          />
-        </div>
-
-        <ProductInfo product={product} />
-      </article>
-    );
-  }
-
+function ProductCard({ product }) {
   return (
-    <article className="group relative w-[428px]">
-      {/* =====================================================
-          EXACT 428 x 428 PRODUCT IMAGE
-      ===================================================== */}
-
-      <div className="relative h-[428px] w-[428px] overflow-hidden bg-[#f7f7f7]">
-        {product.sale && <SaleRibbon />}
-
-        {/* HEART */}
-        <button
-          type="button"
-          className="
-            absolute
-            right-[14px]
-            top-[14px]
-            z-20
-            flex
-            h-[30px]
-            w-[30px]
-            items-center
-            justify-center
-            rounded-full
-            bg-white
-            opacity-0
-            shadow-sm
-            transition-opacity
-            duration-150
-            group-hover:opacity-100
-          "
-        >
-          <Heart className="h-[14px] w-[14px] text-[#555555]" />
-        </button>
-
-        {/* PRODUCT IMAGE */}
+    <article className="group cursor-pointer">
+      {/* Image Container with Top-Right Black Badge */}
+      <div className="relative aspect-square w-full overflow-hidden bg-[#f6f7f9]">
+        {product.badge && (
+          <div className="absolute right-0 top-0 z-10 bg-black px-3.5 py-1 text-[11px] font-medium text-white">
+            {product.badge}
+          </div>
+        )}
 
         <Image
           src={product.image}
           alt={product.name}
-          fill
-          sizes="428px"
-          priority={product.id <= 2}
-          className="
-            object-contain
-            p-[50px]
-            transition-transform
-            duration-300
-            group-hover:scale-[1.015]
-          "
+          width={430}
+          height={430}
+     
+          className="object-cover  transition-transform duration-300 group-hover:scale-105"
         />
       </div>
 
-      {/* =====================================================
-          PRODUCT INFORMATION
-      ===================================================== */}
+      {/* Product Details */}
+      <div className="pt-3">
+        {/* Title */}
+        <h3 className="text-[18px] font-bold leading-snug text-black">
+          {product.name}
+        </h3>
 
-      <ProductInfo product={product} />
-    </article>
-  );
-}
+        {/* 5-Star Rating & Reviews */}
+        <div className="mt-1 flex items-center gap-1">
+          <div className="flex text-black">
+            {[...Array(5)].map((_, i) => (
+              <svg
+                key={i}
+                className="h-3 w-3 fill-black text-black"
+                viewBox="0 0 20 20"
+              >
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            ))}
+          </div>
 
-/* =========================================================
-   SALE RIBBON
-========================================================= */
-
-function SaleRibbon() {
-  return (
-    <div className="absolute left-0 top-0 z-30">
-      {/* Main ribbon */}
-      <div
-        className="
-          flex
-          h-[52px]
-          w-[80px]
-          items-center
-          bg-[#e62b20]
-          pl-[13px]
-          text-[11px]
-          font-medium
-          leading-none
-          text-white
-        "
-      >
-        Sale
-      </div>
-
-      {/* Triangle */}
-      <div
-        className="
-          h-0
-          w-0
-          border-l-[40px]
-          border-t-[17px]
-          border-l-transparent
-          border-t-[#e62b20]
-        "
-      />
-    </div>
-  );
-}
-
-/* =========================================================
-   PRODUCT INFORMATION
-========================================================= */
-
-function ProductInfo({ product }) {
-  return (
-    <div className="w-[428px]">
-      {/* HOT */}
-      <div className="mt-[7px] text-[8px] font-normal leading-[11px] text-[#e62b20]">
-        HOT
-      </div>
-
-      {/* NAME */}
-      <h3 className="mt-[2px] min-h-[13px] text-[9px] font-medium leading-[13px] text-[#222222]">
-        {product.name}
-      </h3>
-
-      {/* COLORS */}
-      <div className="mt-[7px] flex h-[10px] items-center gap-[7px]">
-        <span
-          className="
-            h-[9px]
-            w-[9px]
-            rounded-full
-            border
-            border-[#222]
-            bg-[#111]
-          "
-        />
-
-        <span
-          className="
-            h-[9px]
-            w-[9px]
-            rounded-full
-            border
-            border-[#e62b20]
-            bg-white
-          "
-        />
-
-        <span
-          className="
-            h-[9px]
-            w-[9px]
-            rounded-full
-            border
-            border-[#477cff]
-            bg-white
-          "
-        />
-      </div>
-
-      {/* PRICE / CART */}
-      <div className="relative mt-[7px] h-[26px]">
-        {/* Normal price */}
-        <div
-          className="
-            absolute
-            inset-0
-            flex
-            items-center
-            gap-[5px]
-            opacity-100
-            transition-opacity
-            duration-150
-            group-hover:opacity-0
-          "
-        >
-          <span className="text-[10px] font-medium leading-none text-[#222222]">
-            ${product.price.toFixed(2)}
+          <span className="ml-1 text-[11px] text-[#777777]">
+            {product.reviews} reviews
           </span>
-
-          {product.oldPrice && (
-            <span className="text-[7px] leading-none text-[#999999] line-through">
-              ${product.oldPrice.toFixed(2)}
-            </span>
-          )}
         </div>
 
-        {/* Hover cart button */}
-        <button
-          type="button"
-          className="
-            absolute
-            inset-0
-            flex
-            h-[26px]
-            w-full
-            items-center
-            justify-center
-            gap-[16px]
-            bg-[#e62b20]
-            text-[9px]
-            font-medium
-            leading-none
-            text-white
-            opacity-0
-            transition-opacity
-            duration-150
-            group-hover:opacity-100
-          "
-        >
-          <ShoppingCart className="h-[11px] w-[11px]" />
-
-          <span>${product.price.toFixed(2)}</span>
-        </button>
+        {/* Price */}
+        <p className="mt-1 text-[20px] font-normal text-[#848484]">
+          ${product.price.toFixed(2)}
+        </p>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -449,171 +224,180 @@ function ProductInfo({ product }) {
 ========================================================= */
 
 export default function CategoryClient({ slug }) {
-  const categoryName = decodeURIComponent(slug || "all-motorcycle")
+  const categoryName = decodeURIComponent(slug || "all-motorcycling")
     .replace(/-/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-  const [listView, setListView] = useState(false);
+  const [columns, setColumns] = useState(2); // Default is 2 columns as shown in screenshot
   const [sort, setSort] = useState("Date, new to old");
   const [mobileFilters, setMobileFilters] = useState(false);
 
-  /* =======================================================
-     SORT PRODUCTS
-  ======================================================= */
-
   const sortedProducts = useMemo(() => {
-    const items = [...products];
-
-    if (sort === "Price: low to high") {
-      return items.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "Price: high to low") {
-      return items.sort((a, b) => b.price - a.price);
-    }
-
+    const items = [...initialProducts];
+    if (sort === "Price: low to high") return items.sort((a, b) => a.price - b.price);
+    if (sort === "Price: high to low") return items.sort((a, b) => b.price - a.price);
     return items;
   }, [sort]);
 
   return (
-    <main className="min-h-screen bg-white pt-8">
-      {/* ===================================================
-          HERO
-      =================================================== */}
-
-      <section className="mx-auto w-full max-w-[1130px]">
-        <div className="relative h-[378px] w-full overflow-hidden">
+    <main className="min-h-screen bg-white pb-16 pt-6 font-roboto">
+      <div className="mx-auto w-full max-w-[1240px] px-4">
+        {/* ===================================================
+            HERO BANNER
+        =================================================== */}
+        <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[390px]">
           <Image
             src="/prodbg.png"
             alt={categoryName}
             fill
             priority
-            sizes="1130px"
+            sizes="1240px"
             className="object-cover"
           />
-        </div>
-      </section>
+        </section>
 
-      {/* ===================================================
-          TOOLBAR
-      =================================================== */}
-
-      <section className="mx-auto mt-[9px] w-full max-w-[1130px]">
-        <div className="flex h-[32px] items-center border border-[#eeeeee]">
-          {/* FILTER */}
-
-          <button
-            type="button"
-            onClick={() => setMobileFilters((value) => !value)}
-            className="
-              flex
-              h-full
-              w-[72px]
-              items-center
-              gap-[7px]
-              border-r
-              border-[#eeeeee]
-              px-[12px]
-              text-[9px]
-              text-[#777]
-              lg:cursor-default
-            "
-          >
-            <span>Filter</span>
-
-            <ChevronDown className="h-[10px] w-[10px]" />
-          </button>
-
-          {/* SORT */}
-
-          <div className="ml-auto flex h-full items-center">
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-              className="
-                h-full
-                w-[135px]
-                appearance-none
-                border-0
-                bg-white
-                px-[8px]
-                text-[9px]
-                text-[#777]
-                outline-none
-              "
-            >
-              <option>Date, new to old</option>
-              <option>Price: low to high</option>
-              <option>Price: high to low</option>
-            </select>
-
-            {/* GRID / LIST */}
-
-            <div className="mr-[7px] flex items-center border-l border-[#eeeeee]">
+        {/* ===================================================
+            TOOLBAR (Filter, Sort, and 3-Grid Switcher)
+        =================================================== */}
+        <section className="mt-4 border border-[#e5e5e5] bg-white">
+          <div className="flex h-[38px] items-center justify-between">
+            {/* Left Actions */}
+            <div className="flex h-full items-center">
+              {/* Filter Button */}
               <button
                 type="button"
-                onClick={() => setListView(false)}
-                className={`
-                  flex
-                  h-[30px]
-                  w-[27px]
-                  items-center
-                  justify-center
-                  ${
-                    !listView
-                      ? "text-[#222222]"
-                      : "text-[#cccccc]"
-                  }
-                `}
+                onClick={() => setMobileFilters((prev) => !prev)}
+                className="flex h-full items-center gap-2 border-r border-[#e5e5e5] px-4 text-[12px] font-medium text-[#444] transition-colors hover:bg-gray-50"
               >
-                <Grid3X3 className="h-[11px] w-[11px]" />
+                <span>Filter</span>
+                {/* 3 descending filter lines icon */}
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="6" y1="12" x2="18" y2="12" />
+                  <line x1="10" y1="18" x2="14" y2="18" />
+                </svg>
               </button>
 
+              {/* Sort Dropdown */}
+              <div className="relative flex h-full items-center border-r border-[#e5e5e5] px-3">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  aria-label="Sort products"
+                  className="cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-[#444] outline-none"
+                >
+                  <option>Date, new to old</option>
+                  <option>Price: low to high</option>
+                  <option>Price: high to low</option>
+                </select>
+                {/* 3 descending sort lines icon */}
+                <svg
+                  className="pointer-events-none absolute right-2.5 h-3 w-3 text-[#444]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="6" y1="12" x2="18" y2="12" />
+                  <line x1="10" y1="18" x2="14" y2="18" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Right Side: Grid View Switchers (2-col, 3-col, 4-col) */}
+            <div className="flex h-full items-center pr-2">
+              {/* 2-Column Grid (Active in Screenshot) */}
               <button
                 type="button"
-                onClick={() => setListView(true)}
-                className={`
-                  flex
-                  h-[30px]
-                  w-[27px]
-                  items-center
-                  justify-center
-                  ${
-                    listView
-                      ? "text-[#222222]"
-                      : "text-[#cccccc]"
-                  }
-                `}
+                onClick={() => setColumns(2)}
+                aria-label="2 columns grid"
+                className={`flex h-[32px] w-[32px] items-center justify-center rounded transition ${
+                  columns === 2 ? "text-black" : "text-[#c2c2c2] hover:text-[#777]"
+                }`}
               >
-                <List className="h-[11px] w-[11px]" />
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
+                  <rect x="1" y="1" width="6" height="6" rx="0.5" />
+                  <rect x="9" y="1" width="6" height="6" rx="0.5" />
+                  <rect x="1" y="9" width="6" height="6" rx="0.5" />
+                  <rect x="9" y="9" width="6" height="6" rx="0.5" />
+                </svg>
+              </button>
+
+              {/* 3-Column Grid */}
+              <button
+                type="button"
+                onClick={() => setColumns(3)}
+                aria-label="3 columns grid"
+                className={`flex h-[32px] w-[32px] items-center justify-center rounded transition ${
+                  columns === 3 ? "text-black" : "text-[#c2c2c2] hover:text-[#777]"
+                }`}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
+                  <rect x="1" y="1" width="3.5" height="3.5" />
+                  <rect x="6.25" y="1" width="3.5" height="3.5" />
+                  <rect x="11.5" y="1" width="3.5" height="3.5" />
+                  <rect x="1" y="6.25" width="3.5" height="3.5" />
+                  <rect x="6.25" y="6.25" width="3.5" height="3.5" />
+                  <rect x="11.5" y="6.25" width="3.5" height="3.5" />
+                  <rect x="1" y="11.5" width="3.5" height="3.5" />
+                  <rect x="6.25" y="11.5" width="3.5" height="3.5" />
+                  <rect x="11.5" y="11.5" width="3.5" height="3.5" />
+                </svg>
+              </button>
+
+              {/* 4-Column Grid */}
+              <button
+                type="button"
+                onClick={() => setColumns(4)}
+                aria-label="4 columns grid"
+                className={`flex h-[32px] w-[32px] items-center justify-center rounded transition ${
+                  columns === 4 ? "text-black" : "text-[#c2c2c2] hover:text-[#777]"
+                }`}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
+                  <rect x="1" y="1" width="2.2" height="2.2" />
+                  <rect x="4.8" y="1" width="2.2" height="2.2" />
+                  <rect x="8.6" y="1" width="2.2" height="2.2" />
+                  <rect x="12.4" y="1" width="2.2" height="2.2" />
+                  <rect x="1" y="4.8" width="2.2" height="2.2" />
+                  <rect x="4.8" y="4.8" width="2.2" height="2.2" />
+                  <rect x="8.6" y="4.8" width="2.2" height="2.2" />
+                  <rect x="12.4" y="4.8" width="2.2" height="2.2" />
+                  <rect x="1" y="8.6" width="2.2" height="2.2" />
+                  <rect x="4.8" y="8.6" width="2.2" height="2.2" />
+                  <rect x="8.6" y="8.6" width="2.2" height="2.2" />
+                  <rect x="12.4" y="8.6" width="2.2" height="2.2" />
+                  <rect x="1" y="12.4" width="2.2" height="2.2" />
+                  <rect x="4.8" y="12.4" width="2.2" height="2.2" />
+                  <rect x="8.6" y="12.4" width="2.2" height="2.2" />
+                  <rect x="12.4" y="12.4" width="2.2" height="2.2" />
+                </svg>
               </button>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===================================================
-          PRODUCTS SECTION
-      =================================================== */}
-
-      <section className="mx-auto w-full max-w-[1130px]">
-        <div className="flex gap-[24px]">
-          {/* =================================================
-              SIDEBAR
-          ================================================= */}
-
+        {/* ===================================================
+            CONTENT: SIDEBAR & PRODUCT GRID
+        =================================================== */}
+        <section className="mt-5 flex gap-8">
+          {/* Sidebar */}
           <aside
-            className={`
-              w-[228px]
-              shrink-0
-              ${
-                mobileFilters
-                  ? "block"
-                  : "hidden lg:block"
-              }
-            `}
+            className={`w-[220px] shrink-0 ${
+              mobileFilters ? "block" : "hidden lg:block"
+            }`}
           >
-            <div className="w-[228px]">
+            <div className="space-y-1">
               {filterGroups.map((group) => (
                 <FilterGroup
                   key={group.title}
@@ -624,75 +408,24 @@ export default function CategoryClient({ slug }) {
             </div>
           </aside>
 
-          {/* =================================================
-              PRODUCT AREA
-          ================================================= */}
-
+          {/* Product Grid Area */}
           <div className="min-w-0 flex-1">
-            {/* MOBILE VIEW CONTROLS */}
-
-            <div className="mb-3 flex justify-end gap-1 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setListView(false)}
-                className={`p-2 ${
-                  !listView ? "bg-gray-100" : ""
-                }`}
-              >
-                <Grid3X3 className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setListView(true)}
-                className={`p-2 ${
-                  listView ? "bg-gray-100" : ""
-                }`}
-              >
-                <List className="h-4 w-4" />
-              </button>
+            <div
+              className={`grid gap-x-6 gap-y-7 ${
+                columns === 2
+                  ? "grid-cols-2"
+                  : columns === 3
+                  ? "grid-cols-2 lg:grid-cols-3"
+                  : "grid-cols-2 lg:grid-cols-4"
+              }`}
+            >
+              {sortedProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
-
-            {/* =================================================
-                DESKTOP PRODUCT GRID
-
-                EXACT:
-                428px card
-                8px gap
-                428px card
-            ================================================= */}
-
-            {listView ? (
-              <div className="grid grid-cols-1">
-                {sortedProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    listView
-                  />
-                ))}
-              </div>
-            ) : (
-              <div
-                className="
-                  grid
-                  grid-cols-2
-                  gap-x-[8px]
-                  gap-y-[18px]
-                "
-              >
-                {sortedProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    listView={false}
-                  />
-                ))}
-              </div>
-            )}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

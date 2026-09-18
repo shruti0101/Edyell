@@ -43,7 +43,7 @@ const products = [
 
 export default function RidingBluetoothHeadset() {
   return (
-    <section className="w-full bg-[#EDEFF4] py-[100px] pb-59">
+    <section className="w-full    bg-red-100 py-[100px] pb-59">
 
       {/* Heading */}
       <div className="mb-[58px] text-center">

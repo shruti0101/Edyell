@@ -1,13 +1,14 @@
-
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+
 export default function Navbar() {
   const [navItems, setNavItems] = useState([]);
   const [activeItem, setActiveItem] = useState("");
+  const pathname = usePathname();
 
   // Fetch categories from admin panel
   useEffect(() => {
@@ -22,7 +23,6 @@ export default function Navbar() {
         }
 
         const data = await response.json();
-
         setNavItems(data);
 
         // Set first category as active
@@ -37,34 +37,21 @@ export default function Navbar() {
     fetchCategories();
   }, []);
 
-
-  const pathname = usePathname();
-
   return (
-
-
-
-
-
-
-
-    
     <header className="w-full bg-white">
       {/* Offer Bar */}
-      <div className="h-[40px] w-full bg-[#DA291C] flex items-center justify-center">
-        <p className="text-[14px] font-normal leading-none text-white text-center font-roboto">
-          Welcome Offer - Rs.100/- Off On Every Purchase !! Use Coupon
-          "Welcome"
+      <div className="flex h-[40px] w-full items-center justify-center bg-[#DA291C]">
+        <p className="font-roboto text-center text-[14px] font-normal leading-none text-white">
+          Welcome Offer - Rs.100/- Off On Every Purchase !! Use Coupon "Welcome"
         </p>
       </div>
 
       {/* Main Navbar */}
       <nav className="h-[80px] w-full border-b border-[#eeeeee] bg-white">
-        <div className="justify-center items-center flex h-full w-full max-w-[1555px] px-[20px] mx-auto gap-[30px]">
-
+        <div className="mx-auto flex h-full w-full max-w-[1555px] items-center justify-center gap-[30px] px-[20px]">
           {/* Logo */}
           <Link href="/">
-            <div className="flex h-full w-[355px] gap-2 shrink-0 items-center">
+            <div className="flex h-full w-[355px] shrink-0 items-center gap-2">
               <Image
                 src="/navbar/logo.png"
                 alt="EDYELL"
@@ -110,46 +97,45 @@ export default function Navbar() {
 
           {/* Dynamic Navigation Links */}
           <div className="flex h-full flex-1 items-center justify-between">
-            {navItems.map((category) => (
-           <Link
-  key={category._id}
-  href={`/category/${category.slug || category._id}`}
-  className={`
-    relative
-    flex
-    h-full
-    items-center
-    whitespace-nowrap
-    text-[16px]
-    font-medium
-    font-roboto
-    text-black
+            {navItems.map((category) => {
+              const isActive =
+                pathname === `/category/${category.slug || category._id}`;
 
-    after:absolute
-    after:left-0
-    after:bottom-3
-    after:h-[3px]
-    after:w-full
-    after:bg-[#DA291C]
-    after:origin-left
-    after:transition-transform
-    after:duration-300
-
-    ${
-      pathname === `/category/${category.slug || category._id}`
-        ? "after:scale-x-100"
-        : "after:scale-x-0 hover:after:scale-x-100"
-    }
-  `}
->
-  {category.name}
-</Link>
-            ))}
+              return (
+                <Link
+                  key={category._id}
+                  href={`/category/${category.slug || category._id}`}
+                  className={`
+                    relative
+                    flex
+                    h-full
+                    items-center
+                    whitespace-nowrap
+                    font-roboto
+                    text-[16px]
+                    font-medium
+                    after:content-['']
+                    after:absolute
+                    after:left-0
+                    after:bottom-3
+                    after:h-[3px]
+                    after:w-full
+                    after:bg-[#DA291C]
+                    ${
+                      isActive
+                        ? "text-[#DA291C] after:block"
+                        : "text-black hover:text-[#DA291C] after:hidden hover:after:block"
+                    }
+                  `}
+                >
+                  {category.name}
+                </Link>
+              );
+            })}
           </div>
 
           {/* Right Side Actions */}
           <div className="flex h-full w-[260px] shrink-0 items-center justify-end gap-[40px]">
-
             {/* Search */}
             <button
               type="button"
@@ -164,13 +150,7 @@ export default function Navbar() {
                 fill="none"
                 aria-hidden="true"
               >
-                <circle
-                  cx="8"
-                  cy="8"
-                  r="6.5"
-                  stroke="#000"
-                  strokeWidth="2"
-                />
+                <circle cx="8" cy="8" r="6.5" stroke="#000" strokeWidth="2" />
                 <path
                   d="M13 13L17 17"
                   stroke="#000"
@@ -194,13 +174,7 @@ export default function Navbar() {
                   viewBox="0 0 10 10"
                   fill="none"
                 >
-                  <circle
-                    cx="5"
-                    cy="5"
-                    r="4"
-                    stroke="black"
-                    strokeWidth="2"
-                  />
+                  <circle cx="5" cy="5" r="4" stroke="black" strokeWidth="2" />
                 </svg>
 
                 <svg
@@ -224,22 +198,9 @@ export default function Navbar() {
             <button
               type="button"
               aria-label="Cart"
-              className="
-                flex
-                h-[28px]
-                w-[56px]
-                items-center
-                justify-center
-                bg-[#DA291C]
-                text-white
-              "
+              className="flex h-[28px] w-[56px] items-center justify-center bg-[#DA291C] text-white"
             >
-              <Image
-                src="/navbar/shop.png"
-                alt="Cart"
-                width={22}
-                height={18}
-              />
+              <Image src="/navbar/shop.png" alt="Cart" width={22} height={18} />
             </button>
           </div>
         </div>
@@ -247,4 +208,3 @@ export default function Navbar() {
     </header>
   );
 }
-

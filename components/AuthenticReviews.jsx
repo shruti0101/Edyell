@@ -192,47 +192,54 @@ const toggleMute = (e, index) => {
                   )}
 
                   {/* Play / Pause */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      togglePlay(index);
-                    }}
-                    className="
-                      absolute left-1/2 top-1/2
-                      flex h-12 w-12
-                      -translate-x-1/2
-                      -translate-y-1/2
-                      items-center justify-center
-                      rounded-full
-                      border border-white/80
-                      bg-black/30
-                      backdrop-blur-sm
-                      transition
-                      hover:scale-110
-                    "
-                  >
-                    {isPlaying ? (
-                      <span className="text-xl text-white">
-                        ❚❚
-                      </span>
-                    ) : (
-                      <span className="ml-1 text-xl text-white">
-                        ▶
-                      </span>
-                    )}
-                  </button>
-
-                  {/* Mute / Unmute */}
-                  <button
-                    onClick={(e) => toggleMute(e, index)}
-                    className="
-                      absolute
-                      bottom-4
-                      right-4
-                      flex
-                      h-9
-                      w-9
-                      items-center
+              <button
+  onClick={(e) => {
+    e.stopPropagation();
+    togglePlay(index);
+  }}
+  className="
+    absolute
+    bottom-4
+    left-4
+    z-40
+    flex
+    h-9
+    w-9
+    items-center
+    justify-center
+    rounded-full
+    border
+    border-white/80
+    bg-black/50
+    text-white
+    backdrop-blur-sm
+    transition
+    hover:scale-110
+  "
+  aria-label={isPlaying ? "Pause video" : "Play video"}
+>
+  {isPlaying ? (
+    <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+    </svg>
+  ) : (
+    <svg className="ml-0.5 h-4 w-4 fill-current" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  )}
+</button>
+{/* Volume button remains in bottom-right corner */}
+<button
+  onClick={(e) => toggleMute(e, index)}
+  className="
+    absolute
+    bottom-4
+    right-4
+    z-40
+    flex
+    h-9
+    w-9
+    items-center
                       justify-center
                       rounded-full
                       border

@@ -112,7 +112,7 @@ export default function ReviewsSlider() {
               
                   border
                   border-gray-200
-                  bg-[#EDEFF4]
+                  bg-red-100
                   p-5
                 "
               >

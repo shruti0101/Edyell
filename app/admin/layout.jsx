@@ -118,6 +118,25 @@ const menuItems = [
     ),
   },
   {
+    name: "Blogs & Stories",
+    href: "/admin/blogs",
+    icon: (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10l5 5v9a2 2 0 0 1-2 2z" />
+        <path d="M14 2v6h6" />
+        <path d="M8 13h8" />
+        <path d="M8 17h6" />
+      </svg>
+    ),
+  },
+  {
     name: "Coupons",
     href: "/admin/coupons",
     icon: (
@@ -148,9 +167,8 @@ const menuItems = [
         strokeWidth="2"
       >
         <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.5-1H6v-2.4h.9a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.4v.8a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.8v2.4h-.8a1.7 1.7 0 0 0-1.5 1Z"
-      />
-    </svg>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.5-1H6v-2.4h.9a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.4v.8a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.8v2.4h-.8a1.7 1.7 0 0 0-1.5 1Z" />
+      </svg>
     ),
   },
 ];
@@ -161,9 +179,8 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] font-roboto">
-
       {/* Mobile Header */}
-      <div className="fixed top-0 left-0 right-0 z-40 flex h-[64px] items-center justify-between bg-black px-5 lg:hidden">
+      <div className="fixed left-0 right-0 top-0 z-40 flex h-[64px] items-center justify-between bg-black px-5 lg:hidden">
         <Link
           href="/admin"
           className="text-[22px] font-bold tracking-[3px] text-white"
@@ -200,21 +217,9 @@ export default function AdminLayout({ children }) {
 
       {/* Sidebar */}
       <aside
-        className={`
-          fixed
-          left-0
-          top-0
-          z-50
-          flex
-          h-screen
-          w-[250px]
-          flex-col
-          bg-black
-          transition-transform
-          duration-300
-          lg:translate-x-0
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-        `}
+        className={`fixed left-0 top-0 z-50 flex h-screen w-[250px] flex-col bg-black transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         {/* Logo */}
         <div className="flex h-[90px] items-center border-b border-[#222] px-7">
@@ -226,19 +231,14 @@ export default function AdminLayout({ children }) {
           </Link>
         </div>
 
-        {/* Admin */}
+        {/* Admin info */}
         <div className="flex items-center gap-3 border-b border-[#222] px-6 py-5">
           <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full bg-[#DA291C] text-[16px] font-bold text-white">
             A
           </div>
-
           <div>
-            <p className="text-[14px] font-medium text-white">
-              Administrator
-            </p>
-            <p className="text-[11px] text-[#888]">
-              Admin Panel
-            </p>
+            <p className="text-[14px] font-medium text-white">Administrator</p>
+            <p className="text-[11px] text-[#888]">Admin Panel</p>
           </div>
         </div>
 
@@ -260,21 +260,11 @@ export default function AdminLayout({ children }) {
                   key={item.name}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`
-                    flex
-                    h-[46px]
-                    items-center
-                    gap-3
-                    rounded-[4px]
-                    px-3
-                    text-[14px]
-                    transition
-                    ${
-                      active
-                        ? "bg-[#DA291C] text-white"
-                        : "text-[#aaa] hover:bg-[#181818] hover:text-white"
-                    }
-                  `}
+                  className={`flex h-[46px] items-center gap-3 rounded-[4px] px-3 text-[14px] transition ${
+                    active
+                      ? "bg-[#DA291C] text-white"
+                      : "text-[#aaa] hover:bg-[#181818] hover:text-white"
+                  }`}
                 >
                   {item.icon}
                   <span>{item.name}</span>
@@ -301,28 +291,21 @@ export default function AdminLayout({ children }) {
               <path d="M3 12h18" />
               <path d="m12 3 9 9-9 9" />
             </svg>
-
             View Website
           </Link>
         </div>
       </aside>
 
-      {/* Main */}
+      {/* Main Content Area */}
       <div className="lg:ml-[250px]">
-
         {/* Desktop Topbar */}
         <header className="hidden h-[80px] items-center justify-between border-b border-[#e5e5e5] bg-white px-8 lg:flex">
           <div>
-            <p className="text-[13px] text-[#888]">
-              Admin Panel
-            </p>
-            <h1 className="text-[21px] font-semibold text-black">
-              EDYELL
-            </h1>
+            <p className="text-[13px] text-[#888]">Admin Panel</p>
+            <h1 className="text-[21px] font-semibold text-black">EDYELL</h1>
           </div>
 
           <div className="flex items-center gap-5">
-
             {/* Notification */}
             <button className="relative flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#eee]">
               <svg
@@ -336,7 +319,6 @@ export default function AdminLayout({ children }) {
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
               </svg>
-
               <span className="absolute right-[6px] top-[5px] h-[6px] w-[6px] rounded-full bg-[#DA291C]" />
             </button>
 
@@ -345,23 +327,16 @@ export default function AdminLayout({ children }) {
               <div className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#DA291C] text-[14px] font-bold text-white">
                 A
               </div>
-
               <div>
-                <p className="text-[13px] font-medium">
-                  Administrator
-                </p>
-                <p className="text-[11px] text-[#999]">
-                  Super Admin
-                </p>
+                <p className="text-[13px] font-medium">Administrator</p>
+                <p className="text-[11px] text-[#999]">Super Admin</p>
               </div>
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="pt-[64px] lg:pt-0">
-          {children}
-        </main>
+        <main className="pt-[64px] lg:pt-0">{children}</main>
       </div>
     </div>
   );

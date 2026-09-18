@@ -61,7 +61,7 @@ export default function HotPicks() {
                 w-[460px]
                 shrink-0
                 overflow-hidden
-                bg-[#EDEFF4]
+                bg-red-100
               "
             >
 
