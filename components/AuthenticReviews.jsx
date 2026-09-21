@@ -49,7 +49,7 @@ const [muted, setMuted] = useState(
       }
     });
 
-    // New active video starts paused
+
     setPlayingIndex(null);
   }, [activeIndex]);
 
@@ -67,9 +67,7 @@ const [muted, setMuted] = useState(
     return position;
   };
 
-  /*
-   * Play / Pause video
-   */
+
  const togglePlay = (index) => {
   const video = videoRefs.current[index];
 
@@ -101,6 +99,7 @@ const [muted, setMuted] = useState(
   /*
    * Mute / Unmute
    */
+  
 const toggleMute = (e, index) => {
   e.stopPropagation();
 
@@ -191,7 +190,7 @@ const toggleMute = (e, index) => {
                     <div className="absolute inset-0 bg-black/10" />
                   )}
 
-                  {/* Play / Pause */}
+               
               <button
   onClick={(e) => {
     e.stopPropagation();

@@ -112,9 +112,13 @@ export default function ReviewsSlider() {
               
                   border
                   border-gray-200
-                  bg-red-100
+            
                   p-5
                 "
+                              style={{
+    backgroundColor: "#EDEFF4",
+    zIndex: 1,
+  }}
               >
                 {/* User */}
                 <div className="flex items-center gap-2">

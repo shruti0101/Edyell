@@ -114,16 +114,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
 "use client";
 
 import React from "react";
@@ -243,7 +233,7 @@ export default function Features() {
 
         </div>
 
-        {/* DIVIDER */}
+       
 
         <div className="h-px w-[1100px] bg-[#D9D9D9]" />
 

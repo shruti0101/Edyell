@@ -61,8 +61,12 @@ export default function HotPicks() {
                 w-[460px]
                 shrink-0
                 overflow-hidden
-                bg-red-100
+        
               "
+                style={{
+    backgroundColor: "#EDEFF4",
+    zIndex: 1,
+  }}
             >
 
               {/*  TITLE AREA  */}
