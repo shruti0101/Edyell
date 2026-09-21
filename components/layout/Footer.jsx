@@ -29,6 +29,9 @@ export default function Footer() {
             />
 
 
+            
+
+
 
 
             <h3 className="mb-[12px] text-[16px] font-normal">
@@ -146,7 +149,7 @@ export default function Footer() {
               <Link className="transition-colors hover:text-[#DA291C]" href="/support">support</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/user-manual">user manual</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/tutorial-videos">tutorial videos</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="sena-app">sena apps</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="edyell-app">Edyell apps</Link>
               
          
             </div>

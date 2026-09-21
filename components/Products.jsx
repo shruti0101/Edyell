@@ -85,7 +85,7 @@ function ProductCard({ product }) {
         h-[521px]
         w-[310px]
         flex-shrink-0
-        bg-white
+        bg-[#EDEFF4]
       
       `}
     >

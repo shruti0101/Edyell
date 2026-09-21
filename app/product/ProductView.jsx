@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+
 import Image from "next/image";
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,6 +15,7 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
+
 
 const benefits = [
   {
@@ -61,6 +64,8 @@ const reviews = [
     text: "The product feels premium and is comfortable to use for long rides.",
   },
 ];
+
+
 
 export default function ProductView({ slug }) {
   const [product, setProduct] = useState(null);
@@ -155,12 +160,12 @@ export default function ProductView({ slug }) {
 
 
   const productDetailImages = product.detailImages || [];
+
   return (
+    
     <main className="w-full bg-white text-[#111]">
 
-      {/* =====================================================
-          PRODUCT TOP SECTION
-      ===================================================== */}
+     
 
       <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
 
@@ -212,11 +217,11 @@ export default function ProductView({ slug }) {
 
           </div>
 
-          {/* ================= RIGHT PRODUCT INFO ================= */}
+ 
 
           <div className="pt-[2px]">
 
-            <h1 className="max-w-[470px] text-[26px] font-bold leading-[1.12] tracking-[-0.7px]">
+            <h1 className="max-w-[470px] text-[34px] font-semibold leading-[1.12] tracking-[-0.7px]">
               {product.name}
             </h1>
 
@@ -368,9 +373,7 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      {/* =====================================================
-          BENEFITS
-      ===================================================== */}
+      
 
       <section className="mx-auto w-full max-w-[1100px] border-t border-[#eee] py-[32px]">
 
@@ -408,9 +411,7 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      {/* =====================================================
-          FREQUENTLY BOUGHT TOGETHER
-      ===================================================== */}
+
 
       <section className="mx-auto w-full max-w-[1050px] pb-[45px] pt-[35px]">
 
@@ -478,9 +479,6 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      {/* =====================================================
-          PRODUCT DETAILS
-      ===================================================== */}
 
 <section className="mx-auto w-full max-w-[1100px]">
   <div className="mb-[20px] text-center">
@@ -507,9 +505,7 @@ export default function ProductView({ slug }) {
   </div>
 </section>
 
-      {/* =====================================================
-          RELATED PRODUCTS
-      ===================================================== */}
+
 
       <section className="mx-auto w-full max-w-[950px] px-5 pb-[55px] pt-[45px]">
 
@@ -585,9 +581,9 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      {/* =====================================================
-          REVIEWS HEADER
-      ===================================================== */}
+
+
+ 
 
       <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
 
@@ -663,9 +659,8 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      {/* =====================================================
-          REVIEWS LIST
-      ===================================================== */}
+    
+
 
       <section className="mx-auto w-full max-w-[900px] pb-[80px]">
 
@@ -754,6 +749,9 @@ export default function ProductView({ slug }) {
 
       </section>
 
+
+
     </main>
+
   );
 }

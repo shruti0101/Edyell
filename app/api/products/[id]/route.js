@@ -43,11 +43,9 @@ export async function GET(req, { params }) {
       }
     );
   }
-}
+}         
+          
 
-// =====================================================
-// UPDATE PRODUCT
-// =====================================================
 
 export async function PUT(req, { params }) {
   try {
@@ -97,9 +95,7 @@ export async function PUT(req, { params }) {
   }
 }
 
-// =====================================================
-// DELETE PRODUCT
-// =====================================================
+
 
 export async function DELETE(req, { params }) {
   try {

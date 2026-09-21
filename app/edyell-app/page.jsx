@@ -10,7 +10,7 @@ const categories = [
   "Bluetooth Earphones",
 ];
 
-export default function SenaApps() {
+export default function EdyellApps() {
   return (
 
 
@@ -31,7 +31,7 @@ export default function SenaApps() {
                           <section className="px-5 py-[28px] sm:pt-16">
                     <h1 className="text-center font-inter text-[68px] font-semibold
              leading-none ">
-                 Sena Apps
+                 Edyell Apps
                     </h1>
                   </section>
 
@@ -86,7 +86,7 @@ export default function SenaApps() {
             <div className="relative h-full w-full overflow-hidden">
               <Image
                 src="/app/2.png"
-                alt="Sena App"
+                alt="Edyell App"
                 fill
                 priority
                 className="object-cover"
@@ -97,7 +97,7 @@ export default function SenaApps() {
             <div className="absolute -right-[27px] bottom-[-20px] h-[255px] w-[122px]">
               <Image
                 src="/app/6.png"
-                alt="Sena mobile application"
+                alt="Edyell mobile application"
                 fill
                 className="object-contain"
               />
