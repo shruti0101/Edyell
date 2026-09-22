@@ -220,6 +220,11 @@ const productImage =
 
   <span className="text-[17px] cursor-pointer"> ${Number(product.price || 0).toFixed(2)}</span> 
   </button>
+
+
+
+
+
 </div>
   );
 }
@@ -378,7 +383,7 @@ useEffect(() => {
               </div>
             </div>
 
-            {/* Right Side: Grid View Switchers (2-col, 3-col, 4-col) */}
+           
             <div className="flex h-full items-center pr-2">
 
 

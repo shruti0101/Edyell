@@ -56,6 +56,13 @@ export default function AdminDashboard() {
       icon: "▦",
       href: "/admin/categories",
     },
+    {
+      title: "Review Approval",
+      value: "New",
+      description: "Approve customer ratings",
+      icon: "★",
+      href: "/admin/reviews",
+    },
   ];
 
   return (

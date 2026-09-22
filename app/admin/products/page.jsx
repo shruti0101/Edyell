@@ -112,6 +112,7 @@ const emptyProduct = {
   whatsIncluded: [],
 
   specifications: [],
+  reviews: [],
 
   metaTitle: "",
   metaDescription: "",
@@ -757,6 +758,22 @@ const removeDetailImage = (index) => {
     }));
   };
 
+  const updateReview = (index, field, value) => {
+    setProduct((prev) => ({
+      ...prev,
+      reviews: prev.reviews.map((review, reviewIndex) =>
+        reviewIndex === index ? { ...review, [field]: value } : review
+      ),
+    }));
+  };
+
+  const removeReview = (index) => {
+    setProduct((prev) => ({
+      ...prev,
+      reviews: prev.reviews.filter((_, reviewIndex) => reviewIndex !== index),
+    }));
+  };
+
   // ===================================================
   // EDIT
   // ===================================================
@@ -818,6 +835,10 @@ frequentlyBoughtImages:
 
       specifications:
         item.specifications ||
+        [],
+
+      reviews:
+        item.reviews ||
         [],
     });
 
@@ -1946,6 +1967,62 @@ frequentlyBoughtImages:
 
                   Add Specification
                 </button>
+              </Section>
+
+              <Section
+                title="Customer Reviews"
+                description="Approve, reject, edit, or delete customer ratings before they appear on the storefront."
+              >
+                <div className="space-y-4">
+                  {product.reviews.length === 0 && (
+                    <p className="text-[12px] text-[#888]">No reviews yet.</p>
+                  )}
+
+                  {product.reviews.map((review, index) => (
+                    <div key={review._id || index} className="border border-[#eee] p-4">
+                      <div className="grid gap-3 md:grid-cols-[1fr_1fr_90px_120px_40px]">
+                        <input
+                          value={review.name || ""}
+                          onChange={(event) => updateReview(index, "name", event.target.value)}
+                          placeholder="Name"
+                          className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
+                        />
+                        <input
+                          value={review.text || ""}
+                          onChange={(event) => updateReview(index, "text", event.target.value)}
+                          placeholder="Review"
+                          className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          max="5"
+                          value={review.rating || 5}
+                          onChange={(event) => updateReview(index, "rating", Number(event.target.value))}
+                          className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
+                        />
+                        <select
+                          value={review.status || "pending"}
+                          onChange={(event) => updateReview(index, "status", event.target.value)}
+                          className="h-[40px] rounded border border-[#ddd] bg-white px-3 text-[12px] outline-none"
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="approved">Approved</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => removeReview(index)}
+                          className="flex h-[40px] items-center justify-center bg-red-50 text-red-500"
+                          aria-label="Delete review"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      {review.email && <p className="mt-2 text-[11px] text-[#888]">{review.email}</p>}
+                    </div>
+                  ))}
+                </div>
               </Section>
 
               {/* SEO */}

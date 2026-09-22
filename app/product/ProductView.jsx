@@ -3,9 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 
 import Image from "next/image";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Thumbs, Autoplay } from "swiper/modules";
 
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/thumbs";
 import {
   ChevronLeft,
+  ChevronDown,
   ChevronRight,
   ShieldCheck,
   Truck,
@@ -19,60 +25,48 @@ import {
 
 const benefits = [
   {
-    icon: ShieldCheck,
-    title: "12 MONTHS WARRANTY",
-    text: "Reliable quality assured",
+    image: "/icons/Ellipse 1.png",
+    title: "FREE SHIPPING",
+    text: "Orders Over $99",
   },
   {
-    icon: Truck,
-    title: "FREE EXPRESS DELIVERY",
-    text: "Fast & secure delivery",
+    image: "/icons/Ellipse 2.png",
+    title: "EXTENDED WARRANTY",
+    text: "Long-term Peace of Mind",
   },
   {
-    icon: RotateCcw,
-    title: "7 DAYS EASY REPLACEMENT",
-    text: "Hassle-free replacement",
+    image: "/icons/Ellipse 3.png",
+    title: "SMOOTH RIDE GUARANTEE",
+    text: "Free & Easy Returns",
   },
   {
-    icon: Headphones,
-    title: "EXPERT CUSTOMER SUPPORT",
-    text: "We're here to help",
+    image: "/icons/Ellipse 4.png",
+    title: "LIFETIME RIDER SUPPORT",
+    text: "Dedicated Live Support",
   },
 ];
-
-
-
-const reviews = [
-  {
-    name: "Rahul",
-    rating: 5,
-    text: "Very good product. Sound quality is clear and the headset works perfectly during rides.",
-  },
-  {
-    name: "Rahul",
-    rating: 5,
-    text: "Build quality is really good. Battery backup is also impressive.",
-  },
-  {
-    name: "Rahul",
-    rating: 5,
-    text: "Good product for motorcycle rides. Connection is stable and sound is clear.",
-  },
-  {
-    name: "Rahul",
-    rating: 5,
-    text: "The product feels premium and is comfortable to use for long rides.",
-  },
-];
-
 
 
 export default function ProductView({ slug }) {
+
+
+
+
+
+
+
   const [product, setProduct] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [reviewForm, setReviewForm] = useState({ name: "", email: "", text: "", rating: 5 });
+  const [reviewPhoto, setReviewPhoto] = useState(null);
+  const [reviewPhotoPreview, setReviewPhotoPreview] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [openAccordion, setOpenAccordion] = useState("description");
 
   const [relatedProducts, setRelatedProducts] = useState([]);
 
@@ -105,6 +99,12 @@ export default function ProductView({ slug }) {
         setSelectedImage(0);
 
         if (item) {
+          const reviewsRes = await fetch(`/api/products/${item._id}/reviews`, {
+            cache: "no-store",
+          });
+          const reviewsData = await reviewsRes.json();
+          setReviews(Array.isArray(reviewsData) ? reviewsData : []);
+
           const related = list
             .filter((p) => String(p._id) !== String(item._id))
             .slice(0, 4);
@@ -122,6 +122,68 @@ export default function ProductView({ slug }) {
     loadProduct();
   }, [slug]);
 
+  const submitReview = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSubmittingReview(true);
+      let photo = "";
+
+      if (reviewPhoto) {
+        const uploadData = new FormData();
+        uploadData.append("files", reviewPhoto);
+
+        const uploadResponse = await fetch("/api/upload", {
+          method: "POST",
+          body: uploadData,
+        });
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok || !uploadResult.urls?.[0]) {
+          throw new Error(uploadResult.message || "Photo upload failed");
+        }
+
+        photo = uploadResult.urls[0];
+      }
+
+      const response = await fetch(`/api/products/${product._id}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...reviewForm, photo }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.message || "Failed to submit review");
+
+      setReviewForm({ name: "", email: "", text: "", rating: 5 });
+      setReviewPhoto(null);
+      setReviewPhotoPreview("");
+      window.alert("Thanks. Your review is waiting for approval.");
+    } catch (error) {
+      window.alert(error.message);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleReviewPhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      window.alert("Please choose an image file.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      window.alert("Photo must be smaller than 5MB.");
+      return;
+    }
+
+    setReviewPhoto(file);
+    setReviewPhotoPreview(URL.createObjectURL(file));
+  };
+
   const productImages = useMemo(() => {
     if (!product) return [];
 
@@ -133,11 +195,6 @@ export default function ProductView({ slug }) {
 
     return [...new Set(images)];
   }, [product]);
-
-  const mainImage =
-    productImages[selectedImage] ||
-    productImages[0] ||
-    "/singleprod/1.png";
 
   if (loading) {
     return (
@@ -162,70 +219,118 @@ export default function ProductView({ slug }) {
   const productDetailImages = product.detailImages || [];
 
   return (
-    
+
     <main className="w-full bg-white text-[#111]">
 
-     
+
 
       <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
 
         <div className="grid grid-cols-1 gap-[55px] lg:grid-cols-[58%_42%]">
 
-          {/* ================= LEFT IMAGE AREA ================= */}
 
-          <div className="min-w-0">
 
-            <div className="flex min-h-[510px] items-center justify-center bg-[#f7f7f7]">
+       <div className="min-w-0">
+  <div className="group relative overflow-hidden rounded-[22px] border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
+    {productImages.length > 1 && (
+      <>
+        <button
+          type="button"
+          className="gallery-prev absolute left-4 top-1/2 z-20 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e9e9e9] bg-white/90 text-[#111] shadow-[0_10px_20px_rgba(17,17,17,0.08)] transition hover:bg-black hover:text-white"
+          aria-label="Previous image"
+        >
+          <ChevronLeft size={20} strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          className="gallery-next absolute right-4 top-1/2 z-20 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e9e9e9] bg-white/90 text-[#111] shadow-[0_10px_20px_rgba(17,17,17,0.08)] transition hover:bg-black hover:text-white"
+          aria-label="Next image"
+        >
+          <ChevronRight size={20} strokeWidth={2} />
+        </button>
+      </>
+    )}
 
-              <Image
-                src={mainImage}
-                alt={product.name}
-                width={700}
-                height={600}
-                priority
-                className="h-auto max-h-[510px] w-full object-contain"
-              />
-
-            </div>
-
-            {/* THUMBNAILS */}
-
-            <div className="mt-[18px] flex gap-[8px] overflow-x-auto pb-2">
-
-              {productImages.map((image, index) => (
-                <button
-                  key={`${image}-${index}`}
-                  type="button"
-                  onClick={() => setSelectedImage(index)}
-                  className={`flex h-[62px] w-[62px] shrink-0 items-center justify-center overflow-hidden border bg-white ${
-                    selectedImage === index
-                      ? "border-black"
-                      : "border-[#dedede]"
-                  }`}
-                >
-                  <Image
-                    src={image}
-                    alt={`${product.name} ${index + 1}`}
-                    width={62}
-                    height={62}
-                    className="h-full w-full object-contain"
-                  />
-                </button>
-              ))}
-
-            </div>
-
+    <Swiper
+      modules={[Navigation, Thumbs, Autoplay]}
+      thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
+      navigation={{ prevEl: ".gallery-prev", nextEl: ".gallery-next" }}
+      autoplay={productImages.length > 1 ? { delay: 3500, disableOnInteraction: false } : false}
+      loop={productImages.length > 1}
+      slidesPerView={1}
+      spaceBetween={0}
+      onSlideChange={(swiper) => setSelectedImage(swiper.activeIndex)}
+      className="w-full"
+    >
+      {productImages.map((image, index) => (
+        <SwiperSlide key={`${image}-${index}`}>
+          <div className="group flex h-[510px] cursor-zoom-in items-center justify-center overflow-hidden bg-[#f7f7f7]">
+            <Image
+              src={image}
+              alt={`${product.name} ${index + 1}`}
+              width={1500}
+              height={1200}
+              priority={index === 0}
+              className="h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110 group-hover:brightness-[1.02]"
+            />
           </div>
+        </SwiperSlide>
+      ))}
+    </Swiper>
 
- 
+  </div>
+
+  {productImages.length > 0 && (
+    <div className="mt-[18px]">
+      <Swiper
+        modules={[Thumbs]}
+        onSwiper={setThumbsSwiper}
+        watchSlidesProgress={true}
+        slidesPerView={Math.min(productImages.length, 5)}
+        spaceBetween={12}
+        className="gallery-thumbs"
+      >
+        {productImages.map((image, index) => (
+          <SwiperSlide key={`thumb-${image}-${index}`} className="!h-auto !w-auto">
+            <button
+              type="button"
+              onClick={() => setSelectedImage(index)}
+              className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
+                selectedImage === index
+                  ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
+                  : "border-[#e5e5e5] hover:border-[#777]"
+              }`}
+            >
+              <Image
+                src={image}
+                alt={`${product.name} thumbnail ${index + 1}`}
+                width={90}
+                height={90}
+                className="h-full w-full object-contain"
+              />
+             
+            </button>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
+  )}
+</div>
+
+
 
           <div className="pt-[2px]">
 
-            <h1 className="max-w-[470px] text-[34px] font-semibold leading-[1.12] tracking-[-0.7px]">
+            <h2 className="max-w-[400px] my-3 text-[34px] font-semibold leading-[40px]">
               {product.name}
-            </h1>
+            </h2>
 
-            <div className="mt-[10px] flex items-center gap-[8px]">
+
+
+            <p className="text-[20px] mb-2 font-light leading-[40px] text-[#878787]"> SKU | {product.sku}</p>
+
+
+            {/* <div className="mt-[10px] flex items-center gap-[8px]">
 
               <div className="flex">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -242,33 +347,38 @@ export default function ProductView({ slug }) {
                 {product.reviews || 4} reviews
               </span>
 
-            </div>
+            </div> */}
+
 
             {/* PRICE */}
 
-            <div className="mt-[18px] flex items-center gap-[12px]">
+            <div className="mb-2 flex items-center gap-[12px]">
 
-              <span className="text-[25px] font-bold">
+              <span className="text-[28px] font-semibold text-[#464646]">
                 ₹{Number(product.price || 0).toFixed(2)}
               </span>
 
               {product.oldPrice && (
-                <span className="text-[16px] text-[#888] line-through">
+                <span className="text-[20px] text-[#464646] line-through">
                   ₹{Number(product.oldPrice).toFixed(2)}
                 </span>
               )}
 
             </div>
 
+            {/* pack */}
+
+            <p className="text-[#878787] text-[20px] leading-[40px]">Pack | Single</p>
+
             {/* TAX */}
 
-            <p className="mt-[5px] text-[10px] text-[#777]">
+            {/* <p className="mt-[5px] text-[10px] text-[#777]">
               Tax included.
-            </p>
+            </p> */}
 
             {/* VARIANT */}
 
-            <div className="mt-[25px]">
+            {/* <div className="mt-[25px]">
 
               <p className="mb-[8px] text-[11px] font-medium">
                 Color
@@ -286,13 +396,13 @@ export default function ProductView({ slug }) {
 
               </div>
 
-            </div>
+            </div> */}
 
             {/* QUANTITY */}
 
             <div className="mt-[20px]">
 
-              <p className="mb-[8px] text-[11px] font-medium">
+              <p className="mb-[8px] text-[12px] font-medium">
                 Quantity
               </p>
 
@@ -307,7 +417,7 @@ export default function ProductView({ slug }) {
                   <Minus size={12} />
                 </button>
 
-                <span className="flex flex-1 justify-center text-[12px]">
+                <span className="flex flex-1 justify-center text-[14px]">
                   {quantity}
                 </span>
 
@@ -324,47 +434,208 @@ export default function ProductView({ slug }) {
 
             {/* ADD TO CART */}
 
-            <button className="mt-[20px] h-[43px] w-full bg-black text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C]">
-              Add to cart
+            <button className="mt-[20px] h-[54px] w-full border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:bg-[#DA291C] hover:text-white  hover:border-white flex items-center justify-center gap-2">
+              <span>Add to cart</span>
+              <span className="text-[18px] leading-none">•</span>
+              <span>${product.price}</span>
             </button>
 
             {/* BUY NOW */}
 
-            <button className="mt-[9px] h-[43px] w-full border border-black bg-white text-[11px] font-semibold uppercase tracking-[0.08em] transition hover:bg-black hover:text-white">
+            {/* <button className="mt-[9px] h-[43px] w-full border border-black bg-white text-[11px] font-semibold uppercase tracking-[0.08em] transition hover:bg-black hover:text-white">
               Buy it now
-            </button>
+            </button> */}
 
             {/* DESCRIPTION */}
 
-            <div className="mt-[25px] border-t border-[#ddd] pt-[20px]">
 
-              <p className="text-[12px] font-semibold">
-                Description
-              </p>
 
-              <p className="mt-[10px] text-[11px] leading-[1.8] text-[#555]">
-                {product.shortDescription ||
-                  product.description ||
-                  "Premium motorcycle communication headset designed for clear sound, reliable connectivity and comfortable long rides."}
-              </p>
+            <div className="mt-[25px] border-t border-[#ddd]">
+
+              {/* DESCRIPTION */}
+
+              <div className="border-b border-[#ddd]">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion(
+                      openAccordion === "description"
+                        ? null
+                        : "description"
+                    )
+                  }
+                  className="flex w-full items-center justify-between py-[17px] text-left"
+                >
+                  <span className="text-[18px] font-semibold text-[#4E4E4E]">
+                    Description
+                  </span>
+
+                  {openAccordion === "description" ? (
+                    <ChevronDown
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  ) : (
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  )}
+                </button>
+
+                {openAccordion === "description" && (
+                  <div className="pb-[20px] pr-[10px]">
+
+                    <p className="text-[18px] font-normal leading-[26px] text-[#4E4E4E]">
+                      {product.shortDescription ||
+                        product.description ||
+                        "Premium motorcycle communication headset designed for clear sound, reliable connectivity and comfortable long rides."}
+                    </p>
+
+                  </div>
+                )}
+
+              </div>
+
+
+              {/* WHAT'S INCLUDED */}
+
+              <div className="border-b border-[#ddd]">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion(
+                      openAccordion === "included"
+                        ? null
+                        : "included"
+                    )
+                  }
+                  className="flex w-full items-center justify-between py-[17px] text-left"
+                >
+                  <span className="text-[18px] font-medium text-[#4E4E4E]">
+                    What&apos;s Included
+                  </span>
+
+                  {openAccordion === "included" ? (
+                    <ChevronDown
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  ) : (
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  )}
+                </button>
+
+                {openAccordion === "included" && (
+                  <div className="pb-[20px]">
+
+                    {product.whatsIncluded?.length > 0 ? (
+                      <ul className="space-y-[8px] pl-[16px]">
+                        {product.whatsIncluded.map(
+                          (item, index) => (
+                            <li
+                              key={index}
+                              className="list-disc text-[18px] font-normal leading-[26px] text-[#4E4E4E]"
+                            >
+                              {item}
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    ) : (
+                      <p className="text-[13px] leading-[1.7] text-[#555]">
+                        Product contents will be updated soon.
+                      </p>
+                    )}
+
+                  </div>
+                )}
+
+              </div>
+
+
+              {/* INFORMATION */}
+
+              <div className="border-b border-[#ddd]">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion(
+                      openAccordion === "information"
+                        ? null
+                        : "information"
+                    )
+                  }
+                  className="flex w-full items-center justify-between py-[17px] text-left"
+                >
+                  <span className="text-[18px] font-semibold text-[#4E4E4E]">
+                    Information
+                  </span>
+
+                  {openAccordion === "information" ? (
+                    <ChevronDown
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  ) : (
+                    <ChevronRight
+                      size={17}
+                      strokeWidth={1.5}
+                      className="text-[#444]"
+                    />
+                  )}
+                </button>
+
+                {openAccordion === "information" && (
+                  <div className="pb-[20px]">
+
+                    {product.specifications?.length > 0 ? (
+                      <div className="divide-y divide-[#eee]">
+
+                        {product.specifications.map(
+                          (spec, index) => (
+                            <div
+                              key={index}
+                              className="grid grid-cols-[40%_60%] py-[9px]"
+                            >
+                              <span className="text-[18px] text-[#4E4E4E]">
+                                {spec.label}
+                              </span>
+
+                              <span className="text-[18px] text-[#4E4E4E]">
+                                {spec.value}
+                              </span>
+                            </div>
+                          )
+                        )}
+
+                      </div>
+                    ) : (
+                      <p className="text-[13px] leading-[1.7] text-[#555]">
+                        Product information will be updated soon.
+                      </p>
+                    )}
+
+                  </div>
+                )}
+
+              </div>
 
             </div>
 
-            {/* ACCORDIONS */}
 
-            <div className="mt-[15px] border-t border-[#ddd]">
 
-              <button className="flex w-full items-center justify-between border-b border-[#ddd] py-[15px] text-[11px]">
-                <span>Shipping</span>
-                <ChevronRight size={14} />
-              </button>
-
-              <button className="flex w-full items-center justify-between border-b border-[#ddd] py-[15px] text-[11px]">
-                <span>Warranty</span>
-                <ChevronRight size={14} />
-              </button>
-
-            </div>
 
           </div>
 
@@ -373,60 +644,52 @@ export default function ProductView({ slug }) {
       </section>
 
 
-      
 
-      <section className="mx-auto w-full max-w-[1100px] border-t border-[#eee] py-[32px]">
 
+      <section className="mx-auto w-full max-w-[1450px] border-t border-[#eee] py-[32px]">
         <div className="grid grid-cols-2 gap-y-[30px] md:grid-cols-4">
+          {benefits.map((item) => (
+            <div
+              key={item.title}
+              className="flex flex-col items-center text-center"
+            >
+              <Image
+                src={item.image}
+                alt={item.title}
+                width={54}
+                height={54}
+                className="mb-[9px] object-contain"
+              />
 
-          {benefits.map((item) => {
-            const Icon = item.icon;
+              <p className="text-[18px] font-semibold text-[#353535]">
+                {item.title}
+              </p>
 
-            return (
-              <div
-                key={item.title}
-                className="flex flex-col items-center text-center"
-              >
-
-                <Icon
-                  size={25}
-                  strokeWidth={1.5}
-                  className="mb-[9px]"
-                />
-
-                <p className="text-[9px] font-bold">
-                  {item.title}
-                </p>
-
-                <p className="mt-[3px] text-[8px] text-[#777]">
-                  {item.text}
-                </p>
-
-              </div>
-            );
-          })}
-
+              <p className="mt-[3px] text-[16px] text-[#353535]">
+                {item.text}
+              </p>
+            </div>
+          ))}
         </div>
-
       </section>
 
 
 
 
-      <section className="mx-auto w-full max-w-[1050px] pb-[45px] pt-[35px]">
-
-        <div className="mb-[25px] text-center">
-
-          <p className="text-[9px] uppercase tracking-[0.12em] text-[#777]">
+      <section className="mx-auto w-full max-w-[1400px] px-[20px] mb-20 mt-20">
+        {/* Heading */}
+        <div className="mb-[38px] text-center">
+          <p className="text-[20px] mb-10 font-semibold uppercase tracking-[-0.01em] text-[#333]">
             Frequently bought together
           </p>
 
+          <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
         </div>
 
-        <div className="grid grid-cols-2 gap-[10px] md:grid-cols-4">
-
-          {[product, ...relatedProducts.slice(0, 3)].map(
-            (item, index) => {
+        <div className="flex w-full items-start gap-[25px] mt-20">
+          {/* Products */}
+          <div className="flex min-w-0 flex-1 items-start">
+            {[product, ...relatedProducts.slice(0, 2)].map((item, index) => {
               if (!item) return null;
 
               const image =
@@ -438,95 +701,171 @@ export default function ProductView({ slug }) {
               return (
                 <div
                   key={item._id || index}
-                  className="relative"
+                  className="flex min-w-0 flex-1 items-start"
                 >
+                  {/* Product */}
+                  <div className="relative min-w-0 flex-1">
+                    {/* Checkbox */}
+                    <div className="absolute left-0 top-0 z-10 flex h-[33px] w-[33px] items-center justify-center border border-[#bbb] bg-white">
+                      <input
+                        type="checkbox"
+                        defaultChecked={index !== 0}
+                        className="h-[15px] w-[15px] accent-black"
+                      />
+                    </div>
 
-                  <div className="flex h-[115px] items-center justify-center bg-[#f7f7f7]">
+                    {/* Image */}
+                    <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
+                      <Image
+                        src={image}
+                        alt={item.name || "Product"}
+                        width={300}
+                        height={250}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
 
-                    <Image
-                      src={image}
-                      alt={item.name || "Product"}
-                      width={180}
-                      height={115}
-                      className="h-full w-full object-contain"
-                    />
+                    {/* Product info */}
+                    <div className="mt-[8px]">
+                      <p className="line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.25]">
+                        {item.name}
+                      </p>
 
+                      {item.variant && (
+                        <select
+                          defaultValue={item.variant}
+                          className="mt-[7px] h-[32px] min-w-[70px] border border-[#ddd] bg-white px-[7px] text-[11px]"
+                        >
+                          <option value={item.variant}>
+                            {item.variant}
+                          </option>
+                        </select>
+                      )}
+
+                      <p className="mt-[7px] text-[12px]">
+                        ₹{Number(item.price || 0).toFixed(2)}
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="mt-[8px] line-clamp-2 text-[9px] font-medium leading-[1.3]">
-                    {item.name}
-                  </p>
-
-                  <p className="mt-[4px] text-[9px]">
-                    ₹{Number(item.price || 0).toFixed(2)}
-                  </p>
-
+                  {/* Plus */}
+                  {index < 2 && (
+                    <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
+                      <span className="text-[27px] font-light text-black">
+                        +
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
-            }
-          )}
+            })}
+          </div>
 
+          {/* Summary */}
+          <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
+            <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
+              TOTAL: ₹
+              {[product, ...relatedProducts.slice(0, 2)]
+                .filter(Boolean)
+                .reduce(
+                  (total, item) => total + Number(item.price || 0),
+                  0
+                )
+                .toFixed(0)}
+            </p>
+
+            <button
+              type="button"
+              className="h-[42px] w-full bg-black text-[12px] font-semibold uppercase text-white transition-opacity hover:opacity-90"
+            >
+              Add all to cart
+            </button>
+          </div>
         </div>
-
-        <div className="mt-[22px] flex justify-end">
-
-          <button className="bg-black px-[28px] py-[10px] text-[9px] font-semibold uppercase text-white">
-            Add all to cart
-          </button>
-
-        </div>
-
       </section>
 
 
 
-<section className="mx-auto w-full max-w-[1100px]">
-  <div className="mb-[20px] text-center">
-    <h2 className="text-[16px] font-bold">
-      {product.name?.split(" ").slice(0, 3).join(" ")}
-    </h2>
-  </div>
-
-  <div className="w-full space-y-3">
-    {productDetailImages.map((image, index) => (
-      <div
-        key={`${image}-${index}`}
-        className="w-full overflow-hidden"
-      >
-        <Image
-          src={image}
-          alt={`${product.name} detail ${index + 1}`}
-          width={1100}
-          height={650}
-          className="h-auto w-full"
-        />
-      </div>
-    ))}
-  </div>
-</section>
 
 
-
-      <section className="mx-auto w-full max-w-[950px] px-5 pb-[55px] pt-[45px]">
-
-        <div className="mb-[20px] text-center">
-
-          <p className="text-[9px] font-medium uppercase tracking-[0.12em]">
-            Related Products
-          </p>
-
+      <section className="mx-auto w-full max-w-[1460px]">
+        <div className="my-10 text-center">
+          <h2 className="text-[36px] font-semibold">
+            {product.name?.split(" ").slice(0, 3).join(" ")}
+          </h2>
         </div>
 
-        <div className="relative">
+        <div className="w-full space-y-3">
+          {productDetailImages.map((image, index) => (
+            <div
+              key={`${image}-${index}`}
+              className="w-full overflow-hidden"
+            >
+              <Image
+                src={image}
+                alt={`${product.name} detail ${index + 1}`}
+                width={1460}
+                height={650}
+                className="h-auto w-full"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
 
-          <button className="absolute -left-[25px] top-[70px] z-10">
-            <ChevronLeft size={17} strokeWidth={1.5} />
+
+
+      <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
+        {/* Heading */}
+        <div className="mb-[65px] text-center">
+          <h2 className="text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
+            Related Products
+          </h2>
+
+          <div className="mx-auto mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
+        </div>
+
+        <div className="relative px-[45px]">
+
+          {/* LEFT ARROW */}
+          <button
+            type="button"
+            className="related-prev absolute left-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
+            aria-label="Previous products"
+          >
+            <ChevronLeft
+              size={25}
+              strokeWidth={1.3}
+            />
           </button>
 
-          <div className="grid grid-cols-2 gap-[8px] md:grid-cols-4">
-
-            {relatedProducts.slice(0, 4).map((item) => {
-
+          {/* SWIPER */}
+          <Swiper
+            modules={[Navigation]}
+            navigation={{
+              prevEl: ".related-prev",
+              nextEl: ".related-next",
+            }}
+            spaceBetween={12}
+            slidesPerView={1}
+            watchOverflow={true}
+            breakpoints={{
+              480: {
+                slidesPerView: 2,
+                spaceBetween: 12,
+              },
+              768: {
+                slidesPerView: 3,
+                spaceBetween: 12,
+              },
+              1024: {
+                slidesPerView: 4,
+                spaceBetween: 12,
+              },
+            }}
+            className="related-products-swiper"
+          >
+            {relatedProducts.map((item) => {
               const image =
                 item.mainImage ||
                 item.image ||
@@ -534,220 +873,215 @@ export default function ProductView({ slug }) {
                 "/singleprod/1.png";
 
               return (
-                <div key={item._id}>
+                <SwiperSlide key={item._id}>
+                  <div className="group min-w-0">
 
-                  <div className="flex h-[110px] items-center justify-center bg-[#f7f7f7]">
+                    {/* PRODUCT IMAGE */}
+                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-[#f7f7f7]">
+                      <Image
+                        src={image}
+                        alt={item.name || "Related product"}
+                        width={300}
+                        height={195}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </div>
 
-                    <Image
-                      src={image}
-                      alt={item.name}
-                      width={180}
-                      height={110}
-                      className="h-full w-full object-contain"
-                    />
+                    {/* PRODUCT NAME */}
+                    <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
+                      {item.name}
+                    </p>
 
-                  </div>
+                    {/* RATING */}
+                    <div className="mt-[7px] flex items-center gap-[7px]">
+                      <div className="flex items-center">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            size={15}
+                            fill="currentColor"
+                            strokeWidth={1}
+                            className="text-black"
+                          />
+                        ))}
+                      </div>
 
-                  <p className="mt-[7px] line-clamp-2 text-[9px] leading-[1.35]">
-                    {item.name}
-                  </p>
-
-                  <div className="mt-[4px] flex items-center gap-[5px]">
-
-                    <span className="text-[9px] font-bold">
-                      ₹{Number(item.price || 0).toFixed(2)}
-                    </span>
-
-                    {item.oldPrice && (
-                      <span className="text-[8px] text-[#888] line-through">
-                        ₹{Number(item.oldPrice).toFixed(2)}
+                      <span className="text-[10px] text-[#555] underline">
+                    {Array.isArray(item.reviews)
+                      ? item.reviews.filter((review) => review.status === "approved").length
+                      : Number(item.reviews || 0)} reviews
                       </span>
-                    )}
+                    </div>
+
+                    {/* PRICE */}
+                    <div className="mt-[7px] flex items-center gap-[7px]">
+                      <span className="text-[20px] text-[#848484]">
+                        ₹{Number(item.price || 0).toFixed(2)}
+                      </span>
+
+                      {item.oldPrice && (
+                        <span className="text-[12px] text-[#999] line-through">
+                          ₹{Number(item.oldPrice).toFixed(2)}
+                        </span>
+                      )}
+                    </div>
 
                   </div>
-
-                </div>
+                </SwiperSlide>
               );
             })}
+          </Swiper>
 
-          </div>
-
-          <button className="absolute -right-[25px] top-[70px] z-10">
-            <ChevronRight size={17} strokeWidth={1.5} />
+          {/* RIGHT ARROW */}
+          <button
+            type="button"
+            className="related-next absolute right-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
+            aria-label="Next products"
+          >
+            <ChevronRight
+              size={25}
+              strokeWidth={1.3}
+            />
           </button>
 
         </div>
-
       </section>
 
 
 
 
- 
+
 
       <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
-
         <div className="text-center">
-
-          <h2 className="text-[18px] font-bold uppercase">
-            Customer Reviews
-          </h2>
-
+          <h2 className="text-[36px] font-bold uppercase">Customer Reviews</h2>
           <div className="mt-[5px] flex items-center justify-center gap-[5px]">
-
-            <span className="text-[24px] font-bold">
-              4.0
+            <span className="text-[64px] font-bold">
+              {reviews.length
+                ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
+                : "0.0"}
             </span>
-
             <div className="flex">
-
               {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  size={12}
-                  fill="currentColor"
-                  strokeWidth={1}
-                />
+                <Star key={star} size={37} fill="currentColor" strokeWidth={1} />
               ))}
-
             </div>
-
           </div>
-
-          <p className="mt-[4px] text-[8px] text-[#777]">
-            Based on customer reviews
-          </p>
-
-          <button className="mt-[10px] bg-black px-[15px] py-[6px] text-[8px] text-white">
-            Write a review
-          </button>
-
+          <p className="mt-[4px] text-[16px] text-[#353535]">Based on {reviews.length} approved reviews</p>
         </div>
 
+        <p className="bg-black p-2 mt-3 rounded-sm   text-[12px] w-fit mx-auto text-white">Write a Review!</p>
 
-        {/* REVIEW FORM */}
 
-        <div className="mx-auto mt-[25px] max-w-[600px]">
 
-          <div className="grid grid-cols-2 gap-[8px]">
 
+        <form onSubmit={submitReview} className="mx-auto mt-[25px] max-w-[600px]">
+          <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2">
             <input
+              required
               type="text"
+              value={reviewForm.name}
+              onChange={(event) => setReviewForm({ ...reviewForm, name: event.target.value })}
               placeholder="Your name"
-              className="h-[35px] border border-[#ccc] px-[10px] text-[10px] outline-none"
+              className="h-[35px] border border-[#7E7E7E] px-[10px] text-[13px] outline-none"
             />
-
             <input
               type="email"
-              placeholder="Your email"
-              className="h-[35px] border border-[#ccc] px-[10px] text-[10px] outline-none"
+              value={reviewForm.email}
+              onChange={(event) => setReviewForm({ ...reviewForm, email: event.target.value })}
+              placeholder="Your email (optional)"
+              className="h-[35px] border border-[#7E7E7E] px-[10px] text-[12px] outline-none"
             />
-
           </div>
-
+          <div className="mt-[10px] flex items-center gap-2 text-[15px]">
+            <span>Rating</span>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                aria-label={`${star} stars`}
+                onClick={() => setReviewForm({ ...reviewForm, rating: star })}
+              >
+                <Star size={14} fill={star <= reviewForm.rating ? "currentColor" : "none"} />
+              </button>
+            ))}
+          </div>
           <textarea
+            required
+            value={reviewForm.text}
+            onChange={(event) => setReviewForm({ ...reviewForm, text: event.target.value })}
             placeholder="Write your review..."
-            className="mt-[8px] h-[80px] w-full resize-none border border-[#ccc] p-[10px] text-[10px] outline-none"
+            className="mt-[8px] h-[80px] w-full resize-none border border-[#7E7E7E] p-[10px] text-[12px] outline-none"
           />
-
-          <button className="mt-[8px] bg-black px-[18px] py-[7px] text-[8px] text-white">
-            Submit review
-          </button>
-
-        </div>
-
-      </section>
-
-
-    
-
-
-      <section className="mx-auto w-full max-w-[900px] pb-[80px]">
-
-        <div className="mb-[15px] text-right text-[8px] text-[#777]">
-          {reviews.length} reviews
-        </div>
-
-        {reviews.map((review, index) => (
-
-          <div
-            key={index}
-            className="border-t border-[#e5e5e5] py-[20px]"
-          >
-
-            <div className="grid grid-cols-[100px_1fr_80px] gap-[20px]">
-
-              {/* NAME */}
-
-              <div>
-
-                <p className="text-[9px] font-semibold">
-                  {review.name}
-                </p>
-
-                <div className="mt-[5px] flex">
-
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={8}
-                      fill={
-                        star <= review.rating
-                          ? "currentColor"
-                          : "none"
-                      }
-                      strokeWidth={1}
-                    />
-                  ))}
-
-                </div>
-
+          <div className="mt-[10px]">
+            <label className="flex h-[42px] cursor-pointer items-center justify-center gap-2 border border-dashed border-[#7E7E7E] text-[12px] text-[#444]">
+              <span aria-hidden="true">⇧</span>
+              {reviewPhoto ? "Change photo" : "Add photo"}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleReviewPhotoChange}
+                className="hidden"
+              />
+            </label>
+            {reviewPhotoPreview && (
+              <div className="relative mt-2 h-[90px] w-[90px] overflow-hidden border border-[#ddd]">
+                <img src={reviewPhotoPreview} alt="Review preview" className="h-full w-full object-cover" />
               </div>
-
-              {/* REVIEW */}
-
-              <div>
-
-                <p className="text-[9px] leading-[1.7] text-[#444]">
-                  {review.text}
-                </p>
-
-              </div>
-
-              {/* IMAGE PLACEHOLDER */}
-
-              <div className="flex h-[55px] items-center justify-center bg-[#f5f5f5]">
-
-                <span className="text-[8px] text-[#aaa]">
-                  Image
-                </span>
-
-              </div>
-
-            </div>
-
+            )}
           </div>
-
-        ))}
-
-        {/* PAGINATION */}
-
-        <div className="flex items-center justify-center gap-[15px] pt-[20px] text-[9px]">
-
-          <ChevronLeft size={12} />
-
-          <button className="flex h-[20px] w-[20px] items-center justify-center bg-black text-white">
-            1
+          <button disabled={submittingReview} className="mt-[8px] bg-black px-[18px] py-[7px]  text-[12px] text-white disabled:opacity-50">
+            {submittingReview ? "Submitting..." : "Submit review"}
           </button>
-
-          <span>2</span>
-          <span>3</span>
-
-          <ChevronRight size={12} />
-
-        </div>
-
+          <p className="mt-2 text-[9px] text-[#777]">Reviews are published after admin approval.</p>
+        </form>
       </section>
+
+      <section className="mx-auto w-full max-w-[1000px] pb-[80px] space-y-6">
+        <div className="mb-[15px] text-right text-[8px] text-[#777]">{reviews.length} reviews</div>
+        {reviews.map((review) => (
+          <div key={review._id} className="border-t border-[#e5e5e5] py-[20px]">
+            <div className="grid grid-cols-[100px_1fr_90px] gap-[20px]">
+              <div>
+                <p className="text-[16px] capitalize font-bold">{review.name}</p>
+
+              </div>
+              
+              <div>
+
+
+
+                <div className=" flex">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} size={20} fill={star <= review.rating ? "currentColor" : "none"} strokeWidth={1} />
+                  ))}
+                </div>
+                <p className="mt-[3px] text-[16px] text-[#999]">
+                  {review.createdAt
+                    ? new Date(review.createdAt).toLocaleDateString("en-GB")
+                    : ""}
+                </p>
+                <p className="text-[16px] leading-[1.7] text-[#444]">{review.text}</p>
+
+              </div>
+
+
+
+
+              {review.photo ? (
+                <img src={review.photo} alt={`${review.name}'s review`} className="h-[80px] w-[80px] object-cover" />
+              ) : (
+                <div className="flex h-[80px] w-[80px] items-center justify-center bg-[#f5f5f5] text-[8px] text-[#aaa]">No photo</div>
+              )}
+            </div>
+          </div>
+        ))}
+      </section>
+
+
+
+
+
 
 
 
