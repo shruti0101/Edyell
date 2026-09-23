@@ -20,7 +20,10 @@ import {
   Star,
   Plus,
   Minus,
+  Heart,
 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { addItem, openCart, toggleItem } from "@/lib/store";
 
 
 const benefits = [
@@ -50,11 +53,6 @@ const benefits = [
 export default function ProductView({ slug }) {
 
 
-
-
-
-
-
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,6 +60,9 @@ export default function ProductView({ slug }) {
   const [reviewPhoto, setReviewPhoto] = useState(null);
   const [reviewPhotoPreview, setReviewPhotoPreview] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewPage, setReviewPage] = useState(1);
+  const dispatch = useDispatch();
+  const wishlist = useSelector((state) => state.wishlist);
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -196,6 +197,17 @@ export default function ProductView({ slug }) {
     return [...new Set(images)];
   }, [product]);
 
+  const reviewsPerPage = 5;
+  const reviewPageCount = Math.max(1, Math.ceil(reviews.length / reviewsPerPage));
+  const visibleReviews = reviews.slice(
+    (reviewPage - 1) * reviewsPerPage,
+    reviewPage * reviewsPerPage
+  );
+  const reviewPages = reviewPageCount <= 5
+    ? Array.from({ length: reviewPageCount }, (_, index) => index + 1)
+    : [1, 2, 3, "ellipsis", reviewPageCount];
+  const isWishlisted = product?._id && wishlist.includes(String(product._id));
+
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-white">
@@ -226,60 +238,80 @@ export default function ProductView({ slug }) {
 
       <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
 
-        <div className="grid grid-cols-1 gap-[55px] lg:grid-cols-[58%_42%]">
+        <div className="grid grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
 
 
 
-       <div className="min-w-0">
+   <div className="min-w-0">
   <div className="group relative overflow-hidden rounded-[22px] border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
+
     {productImages.length > 1 && (
       <>
+        {/* Previous Arrow */}
         <button
           type="button"
-          className="gallery-prev absolute left-4 top-1/2 z-20 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e9e9e9] bg-white/90 text-[#111] shadow-[0_10px_20px_rgba(17,17,17,0.08)] transition hover:bg-black hover:text-white"
+          className="gallery-prev absolute left-[18px] top-1/2 z-20 flex h-[48px] w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[#111] shadow-[0_8px_20px_rgba(0,0,0,0.10)] transition-all duration-300 hover:bg-black hover:text-white"
           aria-label="Previous image"
         >
-          <ChevronLeft size={20} strokeWidth={2} />
+          <ChevronLeft size={22} strokeWidth={1.8} />
         </button>
+
+        {/* Next Arrow */}
         <button
           type="button"
-          className="gallery-next absolute right-4 top-1/2 z-20 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e9e9e9] bg-white/90 text-[#111] shadow-[0_10px_20px_rgba(17,17,17,0.08)] transition hover:bg-black hover:text-white"
+          className="gallery-next absolute right-[18px] top-1/2 z-20 flex h-[48px] w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[#111] shadow-[0_8px_20px_rgba(0,0,0,0.10)] transition-all duration-300 hover:bg-black hover:text-white"
           aria-label="Next image"
         >
-          <ChevronRight size={20} strokeWidth={2} />
+          <ChevronRight size={22} strokeWidth={1.8} />
         </button>
       </>
     )}
 
     <Swiper
       modules={[Navigation, Thumbs, Autoplay]}
-      thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
-      navigation={{ prevEl: ".gallery-prev", nextEl: ".gallery-next" }}
-      autoplay={productImages.length > 1 ? { delay: 3500, disableOnInteraction: false } : false}
+      thumbs={{
+        swiper:
+          thumbsSwiper && !thumbsSwiper.destroyed
+            ? thumbsSwiper
+            : null,
+      }}
+      navigation={{
+        prevEl: ".gallery-prev",
+        nextEl: ".gallery-next",
+      }}
+      autoplay={
+        productImages.length > 1
+          ? {
+              delay: 3500,
+              disableOnInteraction: false,
+            }
+          : false
+      }
       loop={productImages.length > 1}
       slidesPerView={1}
       spaceBetween={0}
-      onSlideChange={(swiper) => setSelectedImage(swiper.activeIndex)}
+      onSlideChange={(swiper) =>
+        setSelectedImage(swiper.realIndex)
+      }
       className="w-full"
     >
       {productImages.map((image, index) => (
         <SwiperSlide key={`${image}-${index}`}>
-          <div className="group flex h-[510px] cursor-zoom-in items-center justify-center overflow-hidden bg-[#f7f7f7]">
+          <div className="flex aspect-square w-full  items-center justify-center overflow-hidden bg-[#f7f7f7]">
             <Image
               src={image}
               alt={`${product.name} ${index + 1}`}
-              width={1500}
-              height={1200}
+            fill
               priority={index === 0}
-              className="h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110 group-hover:brightness-[1.02]"
+              className="h-full w-full object-contain transition-all duration-700"
             />
           </div>
         </SwiperSlide>
       ))}
     </Swiper>
-
   </div>
 
+  {/* Thumbnails */}
   {productImages.length > 0 && (
     <div className="mt-[18px]">
       <Swiper
@@ -291,7 +323,10 @@ export default function ProductView({ slug }) {
         className="gallery-thumbs"
       >
         {productImages.map((image, index) => (
-          <SwiperSlide key={`thumb-${image}-${index}`} className="!h-auto !w-auto">
+          <SwiperSlide
+            key={`thumb-${image}-${index}`}
+            className="!h-auto !w-auto"
+          >
             <button
               type="button"
               onClick={() => setSelectedImage(index)}
@@ -308,7 +343,6 @@ export default function ProductView({ slug }) {
                 height={90}
                 className="h-full w-full object-contain"
               />
-             
             </button>
           </SwiperSlide>
         ))}
@@ -321,9 +355,19 @@ export default function ProductView({ slug }) {
 
           <div className="pt-[2px]">
 
-            <h2 className="max-w-[400px] my-3 text-[34px] font-semibold leading-[40px]">
-              {product.name}
-            </h2>
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="my-3 max-w-[400px] text-[34px] font-semibold leading-[40px]">
+                {product.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => dispatch(toggleItem(product._id))}
+                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                className={`mt-4 flex h-[42px] w-[42px] shrink-0 items-center justify-center border transition ${isWishlisted ? "border-[#DA291C] text-[#DA291C]" : "border-[#ccc] text-[#444] hover:border-black hover:text-black"}`}
+              >
+                <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
+              </button>
+            </div>
 
 
 
@@ -434,7 +478,23 @@ export default function ProductView({ slug }) {
 
             {/* ADD TO CART */}
 
-            <button className="mt-[20px] h-[54px] w-full border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:bg-[#DA291C] hover:text-white  hover:border-white flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(addItem({
+                  item: {
+                    id: product._id,
+                    slug: product.slug,
+                    name: product.name,
+                    price: Number(product.price || 0),
+                    image: productImages[0] || "/singleprod/1.png",
+                  },
+                  quantity,
+                }));
+                dispatch(openCart());
+              }}
+              className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white"
+            >
               <span>Add to cart</span>
               <span className="text-[18px] leading-none">•</span>
               <span>${product.price}</span>
@@ -1039,7 +1099,7 @@ export default function ProductView({ slug }) {
 
       <section className="mx-auto w-full max-w-[1000px] pb-[80px] space-y-6">
         <div className="mb-[15px] text-right text-[8px] text-[#777]">{reviews.length} reviews</div>
-        {reviews.map((review) => (
+        {visibleReviews.map((review) => (
           <div key={review._id} className="border-t border-[#e5e5e5] py-[20px]">
             <div className="grid grid-cols-[100px_1fr_90px] gap-[20px]">
               <div>
@@ -1076,6 +1136,39 @@ export default function ProductView({ slug }) {
             </div>
           </div>
         ))}
+        <nav aria-label="Reviews pagination" className="mt-[28px] flex items-center justify-center gap-[15px] border-t border-[#e5e5e5] pt-[20px] text-[11px]">
+            <button
+              type="button"
+              onClick={() => setReviewPage((page) => Math.max(1, page - 1))}
+              disabled={reviewPage === 1}
+              className="px-1 text-black disabled:cursor-not-allowed disabled:text-[#bbb]"
+              aria-label="Previous review page"
+            >
+              &lt;
+            </button>
+            {reviewPages.map((page, index) => page === "ellipsis" ? (
+              <span key={`${page}-${index}`} className="px-1 text-black" aria-hidden="true">...</span>
+            ) : (
+              <button
+                type="button"
+                key={page}
+                onClick={() => setReviewPage(page)}
+                aria-current={reviewPage === page ? "page" : undefined}
+                className={`flex h-[22px] min-w-[22px] items-center justify-center px-1 ${reviewPage === page ? "rounded-[3px] bg-black text-white" : "text-black"}`}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setReviewPage((page) => Math.min(reviewPageCount, page + 1))}
+              disabled={reviewPage === reviewPageCount}
+              className="px-1 text-black disabled:cursor-not-allowed disabled:text-[#bbb]"
+              aria-label="Next review page"
+            >
+              &gt;
+            </button>
+        </nav>
       </section>
 
 

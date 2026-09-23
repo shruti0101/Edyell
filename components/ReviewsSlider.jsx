@@ -176,22 +176,36 @@ export default function ReviewsSlider() {
       </div>
 
       {/* Button */}
-      <div className="mt-20 flex justify-center">
-        <button
-          className="
-            bg-[#f32720]
-            px-6
-            py-2.5
-            text-sm
-            font-medium
-            text-white
-            transition
-            hover:bg-[#d91e18]
-          "
-        >
-          View real reviews »
-        </button>
-      </div>
+     <div className="mt-20 flex justify-center">
+  <button
+    type="button"
+    className="
+      flex
+      items-center
+      justify-center
+      bg-[#f32720]
+      px-6
+      py-2.5
+      text-sm
+      font-medium
+      text-white
+      transition
+      hover:bg-[#d91e18]
+    "
+  >
+    <span>View real reviews</span>
+
+    <span className="ml-2 flex items-center ">
+  <svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 8 14" fill="none">
+  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
+</svg>
+
+ <svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 8 14" fill="none">
+  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
+</svg>
+    </span>
+  </button>
+</div>
     </section>
   );
 }

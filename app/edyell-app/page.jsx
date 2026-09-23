@@ -18,7 +18,7 @@ export default function EdyellApps() {
 <>
     <section className="relative h-[180px] w-full overflow-hidden sm:h-[220px] lg:h-[300px]">
                           <Image
-                            src="/app/1.png"
+                            src="/app/1.webp"
                             alt="EDYELL riders"
                             fill
                             priority
@@ -85,7 +85,7 @@ export default function EdyellApps() {
             {/* BACKGROUND IMAGE */}
             <div className="relative h-full w-full overflow-hidden">
               <Image
-                src="/app/2.png"
+                src="/app/2.webp"
                 alt="Edyell App"
                 fill
                 priority
@@ -96,7 +96,7 @@ export default function EdyellApps() {
             {/* PHONE */}
             <div className="absolute -right-[27px] bottom-[-20px] h-[255px] w-[122px]">
               <Image
-                src="/app/6.png"
+                src="/app/6.webp"
                 alt="Edyell mobile application"
                 fill
                 className="object-contain"
@@ -110,7 +110,7 @@ export default function EdyellApps() {
             {/* APP ICON */}
             <div className="relative mb-8 h-[60px] w-[60px]">
               <Image
-                src="/app/5.png"
+                src="/app/5.webp"
                 alt="C8 Max application"
                 fill
                 className="object-contain"
@@ -134,7 +134,7 @@ export default function EdyellApps() {
 
               <div className="relative h-[96px] w-[92px]">
                 <Image
-                  src="/app/3.png"
+                  src="/app/3.webp"
                   alt="Download app QR code"
                   fill
                   className="object-contain"
@@ -143,7 +143,7 @@ export default function EdyellApps() {
 
               <div className="relative h-[96px] w-[92px]">
                 <Image
-                  src="/app/4.png"
+                  src="/app/4.webp"
                   alt="Download app QR code"
                   fill
                   className="object-contain"

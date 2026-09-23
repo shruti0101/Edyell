@@ -11,23 +11,23 @@ const scienceGothic = Science_Gothic({
 
 const categories = [
   {
-    image: "/perfect-ride/1.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155882/1.png",
     title: "Motorcycle",
   },
   {
-    image: "/perfect-ride/2.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/2.png",
     title: "Cycling",
   },
   {
-    image: "/perfect-ride/3.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/3.png",
     title: "Outdoor",
   },
   {
-    image: "/perfect-ride/4.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155884/4.png",
     title: "Off-Road Vehicles",
   },
   {
-    image: "/perfect-ride/5.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/5.png",
     title: "Snowmobiles",
   },
 ];
@@ -37,19 +37,19 @@ const categories = [
 
 const riderTypes = [
   {
-    image: "/1.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156693/34.png",
     title: "Solo Riders",
   },
   {
-    image: "/2.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156692/22.png",
     title: "Group Riders",
   },
   {
-    image: "/3.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156696/67.png",
     title: "Daily Commuters",
   },
   {
-    image: "/4.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156698/344.png",
     title: "Cycling Users",
   },
 ];
@@ -239,9 +239,9 @@ export default function PerfectRide() {
               items-center
               justify-center
               bg-[#DA291C]
-              px-[18px]
+          cursor-pointer
               text-[12px]
-              font-medium
+              font-semibold
               text-white
               transition-all
               duration-300
@@ -249,8 +249,17 @@ export default function PerfectRide() {
               hover:scale-105
             "
           >
-            Buy Now
-            <span className="ml-[6px]">»</span>
+          <span>Buy Now</span>
+
+    <span className="ml-2 flex items-center ">
+  <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 8 14" fill="none">
+  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
+</svg>
+
+ <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 8 14" fill="none">
+  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
+</svg>
+    </span>
           </button>
         </div>
       </div>

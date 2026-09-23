@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 const videos = [
-  "/testimonial1.mp4",
-  "/testimonial2.mp4",
-  "/testimonial3.mp4",
-  "/testimonial4.mp4",
-  "/testimonial5.mp4",
-  "/testimonial6.mp4",
-  "/testimonial7.mp4",
-   "/testimonial8.mp4",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157352/testimonial7.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157352/testimonial8.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157348/testimonial5.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157349/testimonial6.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157348/testimonial3.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157345/testimonial4.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial2.mov",
+   "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial1.mov",
 ];
 
 export default function AuthenticReviews() {

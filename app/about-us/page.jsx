@@ -7,7 +7,7 @@ const mainSections = [
     number: "01",
     title: "EDYELL’s Story",
     text: `EDYELL is an Indian brand specializing in audio and electronic  products, including helmet headsets, earphones, speakers,  smartwatches, and hubs. It is recognized as the leading brand  for helmet wireless earbuds in India and ranks among the top 20  earwear brands on Amazon.`,
-    image: "/about/img2.png",
+    image: "/about/img2.webp",
   },
   {
     number: "02",
@@ -19,7 +19,7 @@ const mainSections = [
       </>
     ),
     text: `Our products are thoughtfully designed for optimal performance,  durability, and comfort, helping you stay connected and  energized. Committed to quality and customer satisfaction, we  offer innovative solutions tailored for fitness enthusiasts, tech  lovers, and busy professionals`,
-    image: "/about/img3.png",
+    image: "/about/img3.webp",
   },
   {
     number: "03",
@@ -34,21 +34,21 @@ const productSections = [
     label: "BLUETOOTH HEADPHONES",
     title: "All Bluetooth headphones",
     text: `This is a Bluetooth headset engineered for daily motorcycle commuting. Centered on three core strengths — steady signal connection, user-friendly controls, and lightweight comfortable wear — it enables riders to play audio and receive various voice alerts while riding, with no extra strain at all.`,
-    image: "/about/img4.png",
+    image: "/about/img4.webp",
     reverse: false,
   },
   {
     label: "INTERCOM HEADPHONES",
     title: "All Intercom Headsets",
     text: `A helmet intercom headset engineered for long-distance rides and team fleet coordination. We prioritize steady signal linkage, user-friendly operation, and extended battery endurance, delivering crisp, uninterrupted calls with hands-free, distraction-free control. Whether for city daily commutes, cross-country touring or group formation rides, EDYELL stands as your dependable riding partner on every mile.`,
-    image: "/about/img5.png",
+    image: "/about/img5.webp",
     reverse: true,
   },
   {
     label: "SPORTS HEADPHONES",
     title: "All Cycling Headphones",
     text: `A communication device engineered for riding and outdoor sports. We prioritize lightweight fit, intuitive operation and instant connection — enabling natural communication while you’re on the move. Whether for motorcycling, skiing or other outdoor activities, EDYELL keeps you freely mobile and connected at all times.`,
-    image: "/about/img6.png",
+    image: "/about/img6.webp",
     reverse: false,
   },
 ];
@@ -61,7 +61,7 @@ export default function AboutPage() {
       {/*  HERO  */}
       <section className="relative h-[180px] w-full overflow-hidden sm:h-[220px] lg:h-[300px]">
         <Image
-          src="/about/img1.png"
+          src="/about/img1.webp"
           alt="EDYELL riders"
           fill
           priority

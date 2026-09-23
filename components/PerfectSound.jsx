@@ -6,19 +6,19 @@ import Image from "next/image";
 const soundImages = [
   {
     type: "image",
-    image: "/toggle/3.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157064/445.png",
   },
   {
     type: "image",
-    image: "/toggle/2-2.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157068/435345.png",
   },
   {
     type: "image",
-    image: "/toggle/1.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157065/4445.png",
   },
   {
     type: "video",
-    image: "/toggle/4.mp4",
+    image: "https://res.cloudinary.com/t0tptukr/video/upload/v1790157077/44322.mp4",
   },
 ];
 

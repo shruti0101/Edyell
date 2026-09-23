@@ -9,7 +9,7 @@ const hotPicks = [
  {
     title: "Music, Calls",
     subtitle: "Communication System",
-    image: "/hotpicks3.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156878/hotpicks3.png",
   },
 
 
@@ -19,12 +19,12 @@ const hotPicks = [
   {
     title: "Cycling",
     subtitle: "Communication System",
-    image: "/hotpicks1.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156877/hotpicks1.png",
   },
   {
     title: "Warning light",
     subtitle: "Smart Brake Flash",
-    image: "/hotpicks2.png",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156877/hotpicks2.png",
   },
  
 ];

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useDispatch } from "react-redux";
+import { addItem, openCart } from "@/lib/store";
 
 
 
@@ -108,6 +110,7 @@ function FilterGroup({ title, options }) {
 function ProductCard({ product }) {
 const productImage =
   product.image || product.mainImage || product.images?.[0];
+  const dispatch = useDispatch();
 
   return (
 <div className="group relative">
@@ -209,8 +212,17 @@ const productImage =
       e.preventDefault();
       e.stopPropagation();
 
-      // Add your cart logic here
-      console.log("Add to cart:", product);
+      dispatch(addItem({
+        item: {
+          id: product.id || product._id || product.slug,
+          slug: product.slug,
+          name: product.name,
+          price: Number(product.price || 0),
+          image: productImage || "/singleprod/1.png",
+        },
+        quantity: 1,
+      }));
+      dispatch(openCart());
     }}
   >
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 26 26" fill="none">

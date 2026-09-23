@@ -49,7 +49,7 @@ const page = () => {
          {/*  HERO  */}
             <section className="relative h-[180px] w-full overflow-hidden sm:h-[220px] lg:h-[300px]">
               <Image
-                src="/contactbg.png"
+                src="/contactbg.webp"
                 alt="EDYELL riders"
                 fill
                 priority

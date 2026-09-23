@@ -107,7 +107,7 @@ export default function FAQ() {
 
      <section className="relative h-[180px] w-full overflow-hidden sm:h-[220px] lg:h-[300px]">
                           <Image
-                            src="/faq.png"
+                            src="/faq.webp"
                             alt="EDYELL riders"
                             fill
                             priority

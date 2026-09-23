@@ -11,7 +11,7 @@ import "swiper/css/pagination";
 
 const slides = [
   {
-    image: "/hero/hero1.webp",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero1.webp",
     title: "Pleasant Sound",
     subtitle: "Clearer Audio · Richer Detail",
     description: (
@@ -23,7 +23,7 @@ const slides = [
     ),
   },
   {
-    image: "/hero/hero2.webp",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero3.webp",
     title: "Powerful Performance",
     subtitle: "Built for Every Ride",
     description: (
@@ -35,7 +35,7 @@ const slides = [
     ),
   },
   {
-    image: "/hero/hero3.webp",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero2.webp",
     title: "Premium Experience",
     subtitle: "Designed for Adventure",
     description: (
@@ -47,7 +47,7 @@ const slides = [
     ),
   },
   {
-    image: "/hero/hero4.webp",
+    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero4.webp",
     
     
   },
