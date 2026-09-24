@@ -130,8 +130,8 @@ export default function Footer() {
 
             <div className="flex flex-col gap-[10px] text-[13px]">
               <Link className="transition-colors hover:text-[#DA291C]" href="#">My Account</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">Cart</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">Shop</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/cart">Cart</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/shop">Shop</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/warranty-terms">Warranty Terms</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="#">Become A Edyell Dealer</Link>
             </div>

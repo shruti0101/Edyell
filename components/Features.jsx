@@ -114,6 +114,8 @@
 
 
 
+
+
 "use client";
 
 import React from "react";
@@ -154,6 +156,8 @@ const features = [
 
 export default function Features() {
   return (
+
+
     <section className="mt-32 mb-27 w-full bg-white">
       <div className="mx-auto w-[1105px]">
 
@@ -239,5 +243,7 @@ export default function Features() {
 
       </div>
     </section>
+
+
   );
 }

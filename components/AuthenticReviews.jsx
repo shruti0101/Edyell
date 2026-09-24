@@ -227,7 +227,10 @@ const toggleMute = (e, index) => {
     </svg>
   )}
 </button>
+
 {/* Volume button remains in bottom-right corner */}
+
+
 <button
   onClick={(e) => toggleMute(e, index)}
   className="
@@ -259,6 +262,9 @@ const toggleMute = (e, index) => {
             );
           })}
         </div>
+
+
+        
       </div>
     </section>
   );

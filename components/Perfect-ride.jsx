@@ -55,14 +55,14 @@ const riderTypes = [
 ];
 
 export default function PerfectRide() {
-  return (
+return (
 
 
 <>
 
 
 
-    <section className=" bg-white py-[60px] ">
+<section className=" bg-white py-[60px] ">
       
       {/* SECTION CONTAINER */}
 
@@ -138,13 +138,7 @@ export default function PerfectRide() {
         </div>
 
       </div>
-    </section>
-
-
-
-
-
-
+</section>
 
 
 <section className="w-full bg-white py-[80px]">
@@ -185,7 +179,7 @@ export default function PerfectRide() {
           "
         />
 
-        {/* DARK GRADIENT OVERLAY */}
+        
         <div
           className="
             absolute
@@ -272,3 +266,13 @@ export default function PerfectRide() {
 
   );
 }
+
+
+
+
+
+
+
+
+
+
