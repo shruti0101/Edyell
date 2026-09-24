@@ -49,7 +49,7 @@ export default function WishlistPage() {
             <Heart size={38} strokeWidth={1.2} className="mb-4 text-[#999]" />
             <h2 className="text-[18px] font-medium">Your wishlist is empty</h2>
             <p className="mt-2 text-[13px] text-[#777]">Tap the heart on a product to save it here.</p>
-            <Link href="/" className="mt-6 bg-black px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C]">Explore products</Link>
+            <Link href="/shop" className="mt-6 bg-black px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C]">Explore products</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">

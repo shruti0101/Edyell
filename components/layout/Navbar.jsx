@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart, Search, ShoppingBag, X } from "lucide-react";
 import { useSelector } from "react-redux";
 
 export default function Navbar() {
   const [navItems, setNavItems] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState("");
   const pathname = usePathname();
   const cartCount = useSelector((state) =>
@@ -42,8 +45,29 @@ export default function Navbar() {
     fetchCategories();
   }, []);
 
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("/api/products", { cache: "no-store" });
+        if (!response.ok) throw new Error("Failed to fetch products");
+        const data = await response.json();
+        setProducts(Array.isArray(data) ? data.filter((product) => product.active !== false) : []);
+      } catch (error) {
+        console.error("Error fetching products for search:", error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const searchResults = searchQuery.trim()
+    ? products
+      .filter((product) => `${product.name} ${product.shortDescription || ""} ${product.description || ""}`.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+      .slice(0, 5)
+    : [];
+
   return (
-    <header className="w-full bg-white">
+    <header className="w-full bg-white ">
       {/* Offer Bar */}
       <div className="flex h-[40px] w-full items-center justify-center bg-[#DA291C]">
         <p className="font-roboto text-center text-[14px] font-normal leading-none text-white">
@@ -146,28 +170,59 @@ export default function Navbar() {
          
           <div className="flex h-full w-[260px] shrink-0 items-center justify-end gap-[40px] ">
             {/* Search */}
-            <button
-              type="button"
-              aria-label="Search"
-              className="flex items-center justify-center cursor-pointer"
+            <div
+              className="relative z-30 flex items-center"
+              onMouseEnter={() => setSearchOpen(true)}
+              onMouseLeave={() => {
+                if (!searchQuery) setSearchOpen(false);
+              }}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="21"
-                height="21"
-                viewBox="0 0 18 18"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="8" cy="8" r="6.5" stroke="#000" strokeWidth="2" />
-                <path
-                  d="M13 13L17 17"
-                  stroke="#000"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
+              {searchOpen ? (
+                <div className="absolute right-0 top-1/2 w-[280px] translate-y-1/2 bg-white shadow-[0_8px_25px_rgba(0,0,0,0.12)]">
+                  <div className="flex h-11 items-center border border-black/15 px-3">
+                    <Search size={18} className="shrink-0 text-black/50" />
+                    <input
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      onFocus={() => setSearchOpen(true)}
+                      placeholder="Search products"
+                      aria-label="Search products"
+                      className="min-w-0 flex-1 px-2 text-sm outline-none"
+                    />
+                    {searchQuery && (
+                      <button type="button" aria-label="Clear search" onClick={() => setSearchQuery("")} className="text-black/45 hover:text-black">
+                        <X size={16} />
+                      </button>
+                    )}
+                  </div>
+                  {searchQuery && (
+                    <div className="border-x border-b border-black/10 bg-white">
+                      {searchResults.length ? searchResults.map((product) => (
+                        <Link
+                          key={product._id}
+                          href={`/product/${product.slug || product._id}`}
+                          onClick={() => {
+                            setSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="flex items-center gap-3 border-b border-black/5 px-3 py-3 transition hover:bg-[#f7f7f5]"
+                        >
+                          <div className="relative h-10 w-10 shrink-0 bg-[#f0f0ee]">
+                            <Image src={product.mainImage || product.images?.[0] || "/navbar/logo.png"} alt="" fill sizes="40px" className="object-contain p-1" />
+                          </div>
+                          <span className="line-clamp-2 text-xs font-medium text-black">{product.name}</span>
+                        </Link>
+                      )) : <p className="px-3 py-4 text-xs text-black/55">No products found.</p>}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button type="button" aria-label="Search" onFocus={() => setSearchOpen(true)} className="flex cursor-pointer items-center justify-center">
+                  <Search size={21} strokeWidth={2} />
+                </button>
+              )}
+            </div>
 
             {/* Account */}
             <button
@@ -192,7 +247,7 @@ export default function Navbar() {
                   height="9"
                   viewBox="0 0 20 9"
                   fill="none"
-                >
+                > 
                   <path
                     d="M19 8V5C19 2.79086 17.2091 1 15 1H5C2.79086 1 1 2.79086 1 5V8"
                     stroke="black"

@@ -245,31 +245,7 @@ export default function ProductView({ slug }) {
    <div className="min-w-0">
   <div className="group relative overflow-hidden rounded-[22px] border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
 
-{productImages.length > 1 && (
-  <>
-    <button
-      type="button"
-      className="gallery-prev absolute left-[18px] top-1/2 z-20 flex h-[48px] w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[#111] shadow-[0_8px_20px_rgba(0,0,0,0.10)] transition-all duration-300 hover:bg-black hover:text-white"
-      aria-label="Previous image"
-    >
-      <ChevronLeft
-        className="h-[22px] w-[22px]"
-        strokeWidth={1.8}
-      />
-    </button>
 
-    <button
-      type="button"
-      className="gallery-next absolute right-[18px] top-1/2 z-20 flex h-[48px] w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[#111] shadow-[0_8px_20px_rgba(0,0,0,0.10)] transition-all duration-300 hover:bg-black hover:text-white"
-      aria-label="Next image"
-    >
-      <ChevronRight
-        className="h-[22px] w-[22px]"
-        strokeWidth={1.8}
-      />
-    </button>
-  </>
-)}
 
     <Swiper
       modules={[Navigation, Thumbs, Autoplay]}
@@ -297,6 +273,8 @@ export default function ProductView({ slug }) {
       onSlideChange={(swiper) =>
         setSelectedImage(swiper.realIndex)
       }
+
+      
       className="w-full"
     >
       {productImages.map((image, index) => (

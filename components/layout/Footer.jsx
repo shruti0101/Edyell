@@ -178,12 +178,11 @@ export default function Footer() {
             </Link>
 
             <p className="mt-[8px] max-w-[180px]">
-              7th Floor, Unit C7-14, B-8 Noida One,
+             184 - Ground Floor, G Block, Sector 63 Noida,
               <br />
-              Sector-62, Gautam Buddha Nagar,
-              <br />
+        
 
-              Uttar Pradesh, 201309
+           Uttar Pradesh 201309
             </p>
           </div>
         </div>

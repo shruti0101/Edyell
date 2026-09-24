@@ -30,7 +30,7 @@ export default function CartPage() {
             <ShoppingBag size={38} strokeWidth={1.2} className="mb-4 text-[#999]" />
             <h2 className="text-[18px] font-medium">Your cart is empty</h2>
             <p className="mt-2 text-[13px] text-[#777]">Find something you love and it will appear here.</p>
-            <Link href="/" className="mt-6 bg-black px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C]">
+            <Link href="/shop" className="mt-6 bg-black px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C]">
               Continue shopping
             </Link>
           </div>
