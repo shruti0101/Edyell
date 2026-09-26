@@ -185,7 +185,9 @@ export default function ProductView({ slug }) {
     setReviewPhotoPreview(URL.createObjectURL(file));
   };
 
+
   const productImages = useMemo(() => {
+    
     if (!product) return [];
 
     const images = [
@@ -229,6 +231,8 @@ export default function ProductView({ slug }) {
 
 
   const productDetailImages = product.detailImages || [];
+
+  
 
   return (
 
@@ -277,6 +281,8 @@ export default function ProductView({ slug }) {
       
       className="w-full"
     >
+
+      
       {productImages.map((image, index) => (
         <SwiperSlide key={`${image}-${index}`}>
           <div className="flex aspect-square w-full  items-center justify-center overflow-hidden bg-[#f7f7f7]">
@@ -290,47 +296,75 @@ export default function ProductView({ slug }) {
           </div>
         </SwiperSlide>
       ))}
+
+
     </Swiper>
   </div>
 
   {/* Thumbnails */}
-  {productImages.length > 0 && (
-    <div className="mt-[18px]">
-      <Swiper
-        modules={[Thumbs]}
-        onSwiper={setThumbsSwiper}
-        watchSlidesProgress={true}
-        slidesPerView={Math.min(productImages.length, 5)}
-        spaceBetween={12}
-        className="gallery-thumbs"
+{productImages.length > 0 && (
+  <div className="relative mt-[18px] px-[28px]">
+    {/* Left Arrow */}
+    {productImages.length > 5 && (
+      <button
+        type="button"
+        className="thumb-prev absolute left-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
+        aria-label="Previous thumbnails"
       >
-        {productImages.map((image, index) => (
-          <SwiperSlide
-            key={`thumb-${image}-${index}`}
-            className="!h-auto !w-auto"
+        <span className="text-[22px] font-light leading-none">‹</span>
+      </button>
+    )}
+
+    <Swiper
+      modules={[Thumbs, Navigation]}
+      onSwiper={setThumbsSwiper}
+      watchSlidesProgress={true}
+      navigation={{
+        prevEl: ".thumb-prev",
+        nextEl: ".thumb-next",
+      }}
+      slidesPerView={Math.min(productImages.length, 5)}
+      spaceBetween={12}
+      className="gallery-thumbs"
+    >
+      {productImages.map((image, index) => (
+        <SwiperSlide
+          key={`thumb-${image}-${index}`}
+          className="!h-auto !w-auto"
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedImage(index)}
+            className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
+              selectedImage === index
+                ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
+                : "border-[#e5e5e5] hover:border-[#777]"
+            }`}
           >
-            <button
-              type="button"
-              onClick={() => setSelectedImage(index)}
-              className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
-                selectedImage === index
-                  ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
-                  : "border-[#e5e5e5] hover:border-[#777]"
-              }`}
-            >
-              <Image
-                src={image}
-                alt={`${product.name} thumbnail ${index + 1}`}
-                width={90}
-                height={90}
-                className="h-full w-full object-contain"
-              />
-            </button>
-          </SwiperSlide>
-        ))}
-      </Swiper>
-    </div>
-  )}
+            <Image
+              src={image}
+              alt={`${product.name} thumbnail ${index + 1}`}
+              width={90}
+              height={90}
+              className="h-full w-full object-contain"
+            />
+          </button>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+
+    {/* Right Arrow */}
+    {productImages.length > 5 && (
+      <button
+        type="button"
+        className="thumb-next absolute right-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
+        aria-label="Next thumbnails"
+      >
+        <span className="text-[22px] font-light leading-none">›</span>
+      </button>
+    )}
+  </div>
+)}
 </div>
 
 
@@ -605,7 +639,7 @@ export default function ProductView({ slug }) {
               </div>
 
 
-              {/* INFORMATION */}
+
 
               <div className="border-b border-[#ddd]">
 
@@ -1163,4 +1197,4 @@ export default function ProductView({ slug }) {
     </main>
 
   );
-}
+}      

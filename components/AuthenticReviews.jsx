@@ -117,7 +117,6 @@ const toggleMute = (e, index) => {
     return updated;
   });
 };
-
   return (
     <section className="w-full overflow-hidden bg-white py-19">
       <div className="mx-auto w-full">
@@ -146,7 +145,7 @@ const toggleMute = (e, index) => {
                   w-[180px]
                   md:w-[220px]
                   lg:w-[260px]
-                  xl:w-[302px]
+                  xl:w-[302px]0
                   overflow-hidden
                   cursor-pointer
                   transition-all
@@ -230,7 +229,7 @@ const toggleMute = (e, index) => {
 
 {/* Volume button remains in bottom-right corner */}
 
-
+{/* Volume / Music Control */}
 <button
   onClick={(e) => toggleMute(e, index)}
   className="
@@ -242,20 +241,48 @@ const toggleMute = (e, index) => {
     h-9
     w-9
     items-center
-                      justify-center
-                      rounded-full
-                      border
-                      border-white/80
-                      bg-black/40
-                      text-white
-                      backdrop-blur-sm
-                      transition
-                      hover:scale-110
-                    "
-                  aria-label={muted[index] ? "Unmute video" : "Mute video"}
-                  >
-                {muted[index] ? "🔇" : "🔊"}
-                  </button>
+    justify-center
+    rounded-full
+    bg-black/50
+    text-white
+    backdrop-blur-sm
+    transition-all
+    duration-200
+    hover:scale-110
+    active:scale-95
+  "
+  aria-label={muted[index] ? "Unmute video" : "Mute video"}
+>
+  {muted[index] ? (
+    /* Muted */
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className="h-5 w-5 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <line x1="23" y1="9" x2="17" y2="15" />
+      <line x1="17" y1="9" x2="23" y2="15" />
+    </svg>
+  ) : (
+    /* Unmuted */
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className="h-5 w-5 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    </svg>
+  )}
+</button>
 
                 </div>
               </div>

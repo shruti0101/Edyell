@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import Category from "@/models/category";
 
-//  CREATE
+//  CREATE api
 export async function POST(req) {
   await connectDB();
   const data = await req.json();

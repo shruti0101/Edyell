@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import Product from "@/models/product";
+import { NextResponse } from "next/server";
 
 export async function GET(req, { params }) {
   try {
@@ -66,3 +67,10 @@ export async function POST(req, { params }) {
     return Response.json({ success: false, message: "Failed to submit review" }, { status: 500 });
   }
 }
+
+
+
+
+
+
+

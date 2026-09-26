@@ -95,6 +95,7 @@ function FilterGroup({ title, options }) {
 
               <input
                 type="checkbox"
+
                 className="h-3 w-3 appearance-none rounded-[1px] border border-[#d2d2d2] bg-white transition-colors checked:border-black checked:bg-black hover:border-black"
               />
             </label>
@@ -108,6 +109,23 @@ function FilterGroup({ title, options }) {
 
 
 function ProductCard({ product }) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
 const productImage =
   product.image || product.mainImage || product.images?.[0];
   const dispatch = useDispatch();
@@ -244,14 +262,67 @@ const productImage =
 
 
 export default function CategoryClient({ slug }) {
+
+  const [products, setProducts] = useState([]);
+
+
+const [categories, setCategories] = useState([]);
+
   const categoryName = decodeURIComponent(slug || "all-motorcycling")
     .replace(/-/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
+
+
+
+
+
+const currentCategory = categories.find(
+  (category) =>
+    String(category.slug || "").toLowerCase() ===
+    String(slug || "").toLowerCase()
+);
+
+const categoryImage = currentCategory?.image || "/prodbg.png";
+
+
+
   const [columns, setColumns] = useState(3); // Default is 2 columns as shown in screenshot
   const [sort, setSort] = useState("Date, new to old");
   const [mobileFilters, setMobileFilters] = useState(false);
-const [products, setProducts] = useState([]);
+
+
+
+
+
+useEffect(() => {
+  const loadCategories = async () => {
+    try {
+      const res = await fetch("/api/categories", {
+        cache: "no-store",
+      });
+
+      const data = await res.json();
+
+      setCategories(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Failed to load categories", error);
+      setCategories([]);
+    }
+  };
+
+  loadCategories();
+}, []);
+
+
+
+
+
+
+
+
+
+
 
 useEffect(() => {
   let isMounted = true;
@@ -328,16 +399,13 @@ useEffect(() => {
     <main className="min-h-screen bg-white pb-16 pt-6 font-roboto">
       <div className="mx-auto w-full max-w-[1240px] px-4">
       
-        <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[390px]">
-          <Image
-            src="/prodbg.png"
-            alt={categoryName}
-            fill
-            priority
-            sizes="1240px"
-            className="object-cover"
-          />
-        </section>
+  <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[390px]">
+  <img
+    src={categoryImage}
+    alt={categoryName}
+    className="h-full w-full object-cover"
+  />
+</section>
 
       
         <section className="mt-4 border border-[#e5e5e5] bg-white">
@@ -362,6 +430,8 @@ useEffect(() => {
                   strokeLinecap="round"
                 >
                   <line x1="3" y1="6" x2="21" y2="6" />
+
+                  
                   <line x1="6" y1="12" x2="18" y2="12" />
                   <line x1="10" y1="18" x2="14" y2="18" />
                 </svg>

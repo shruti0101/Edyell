@@ -106,6 +106,7 @@ export default function SupportSection() {
               {/* ICON */}
               <div className="absolute right-[25px] top-[25px] flex h-[77px] w-[77px] items-center justify-center rounded-full bg-black">
                 <Icon
+                
                   size={19}
                   strokeWidth={1.5}
                   className="text-white"

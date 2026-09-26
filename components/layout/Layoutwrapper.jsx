@@ -5,8 +5,7 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import CartDrawer from "./CartDrawer";
 import ReduxProvider from "@/components/ReduxProvider";
-// import Whatsapp from "@/Component/Whatsapp";
-// import Stickyfooter from "@/Component/Stickyfooter";
+import SocialSupportActions from "@/components/social/page";
 
 const Layoutwrapper = ({children}) => {
   const pathname = usePathname();
@@ -20,10 +19,7 @@ const Layoutwrapper = ({children}) => {
   return <ReduxProvider>
   {!shouldHideHeader && <Navbar />}
   {!shouldHideHeader && <CartDrawer />}
-     
-{/* {!shouldHideHeader &&  <Whatsapp/>}
-{!shouldHideHeader &&  <Stickyfooter/>} */}
-
+  {!shouldHideHeader && <SocialSupportActions />}
 
   {children}
 
