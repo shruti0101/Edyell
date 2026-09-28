@@ -179,10 +179,7 @@ const page = () => {
                 information.
               </li>
 
-              <p className="text-[14px] mt-6 font-light leading-[24px]">
-                Note: If a product fails warranty inspection and is returned as
-                original, the return freight shall still be borne by the user.
-              </p>
+           
             </ul>
           </section>
 
