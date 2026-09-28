@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { useDispatch } from "react-redux";
+import { addItem, openCart } from "@/lib/store";
 
 const products = [
   {
@@ -78,6 +80,8 @@ export default function RidingBluetoothHeadset() {
 /* Product Card */
 
 function ProductCard({ product }) {
+  const dispatch = useDispatch();
+
   return (
     <div
       className={`
@@ -217,6 +221,21 @@ function ProductCard({ product }) {
 {/* Bottom Buttons */}
 <div className="absolute bottom-[6px] left-[12px] flex h-[30px] w-[270px]">
   <button
+    type="button"
+    aria-label={`Add ${product.name} to cart`}
+    onClick={() => {
+      dispatch(
+        addItem({
+          item: {
+            id: product.id || product.slug || product.name,
+            name: product.name,
+            price: Number(product.price.replace(/[^\d.]/g, "")) || 0,
+            image: product.image,
+          },
+        }),
+      );
+      dispatch(openCart());
+    }}
     className="
       flex-1
       bg-[#f32720]

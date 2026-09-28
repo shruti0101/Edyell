@@ -10,7 +10,7 @@ const videos = [
   "https://res.cloudinary.com/t0tptukr/video/upload/v1790157348/testimonial3.mov",
   "https://res.cloudinary.com/t0tptukr/video/upload/v1790157345/testimonial4.mov",
   "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial2.mov",
-   "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial1.mov",
+  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial1.mov",
 ];
 
 export default function AuthenticReviews() {
@@ -81,6 +81,9 @@ const [muted, setMuted] = useState(
       }
     });
 
+
+
+    
     // Apply this video's own mute state
     video.muted = muted[index];
 
@@ -96,9 +99,7 @@ const [muted, setMuted] = useState(
   }
 };
 
-  /*
-   * Mute / Unmute
-   */
+  // function for the sound control
   
 const toggleMute = (e, index) => {
   e.stopPropagation();
@@ -117,6 +118,9 @@ const toggleMute = (e, index) => {
     return updated;
   });
 };
+
+
+
   return (
     <section className="w-full overflow-hidden bg-white py-19">
       <div className="mx-auto w-full">

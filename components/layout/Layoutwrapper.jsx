@@ -6,6 +6,7 @@ import Navbar from "./Navbar";
 import CartDrawer from "./CartDrawer";
 import ReduxProvider from "@/components/ReduxProvider";
 import SocialSupportActions from "@/components/social/page";
+import { Toaster } from "react-hot-toast";
 
 const Layoutwrapper = ({children}) => {
   const pathname = usePathname();
@@ -17,6 +18,27 @@ const Layoutwrapper = ({children}) => {
    
 
   return <ReduxProvider>
+
+
+
+
+  <Toaster
+    position="top-right"
+    toastOptions={{
+      duration: 2500,
+      style: {
+        background: "#111",
+        color: "#fff",
+        borderRadius: "2px",
+        fontSize: "14px",
+      },
+      success: {
+        iconTheme: { primary: "#DA291C", secondary: "#fff" },
+      },
+    }}
+  />
+
+  
   {!shouldHideHeader && <Navbar />}
   {!shouldHideHeader && <CartDrawer />}
   {!shouldHideHeader && <SocialSupportActions />}
