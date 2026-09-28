@@ -63,8 +63,8 @@ export default function SupportSection() {
         />
       </section>
 
-      <section className="w-full bg-[#F4F4F4] px-5 py-[8px] sm:px-0">
-        <section className="px-5 py-[28px] ">
+      <section className="w-full bg-[#F4F4F4]  py-[8px] ">
+        <section className=" my-[30px] ">
           <h1
             className="text-center font-inter text-[68px] font-semibold
        leading-none "
@@ -72,7 +72,7 @@ export default function SupportSection() {
             Support
           </h1>
         </section>
-        <div className="mx-auto grid w-full max-w-[1100px] py-10 grid-cols-1 gap-[26px] sm:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-[1200px] mb-[230px] grid-cols-1 justify-items-center gap-3 py-10 sm:grid-cols-2">
           {supportItems.map((item) => {
             const Icon = item.icon;
 
@@ -82,7 +82,7 @@ export default function SupportSection() {
                 className="relative h-[289px] w-[537px] bg-white px-[29px] pt-[28px]"
               >
                 {/* TEXT */}
-                <div className="pr-[65px]">
+                <div className="">
                   <h3 className="font-roboto text-[28px] font-semibold leading-[18px] text-black">
                     {item.title}
                   </h3>
@@ -104,20 +104,32 @@ export default function SupportSection() {
                 </div>
 
                 {/* BUTTON */}
-                <button
-                  type="button"
-                  className={`absolute bottom-[29px] left-[29px] flex h-[37px] w-[135px] items-center justify-center gap-[8px] rounded-full border font-roboto text-[11px] font-normal transition ${
-                    item.active
-                      ? "border-[#DA291C] bg-[#DA291C] text-white"
-                      : "border-[#D8D8D8] bg-white text-black hover:border-black"
-                  }`}
-                >
-                  <span className="leading-none">{item.button}</span>
+<button
+  type="button"
+  className="group absolute bottom-[29px] left-[29px] flex h-[37px] w-[133px] cursor-pointer items-center justify-center gap-[8px] rounded-full border border-[#D2D2D2] bg-white font-roboto text-[10px] font-normal text-black transition hover:border-[#DA291C] hover:bg-[#DA291C] hover:text-white"
+>
+  <span className="text-[10px] font-semibold leading-none">
+    {item.button}
+  </span>
 
-                  <span className="flex items-center justify-center text-[17px] leading-none">
-                    ›
-                  </span>
-                </button>
+  <span className="flex items-center justify-center">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="5"
+      height="8"
+      viewBox="0 0 5 8"
+      fill="none"
+    >
+      <path
+        d="M0.599609 6.60001L3.59961 3.59999L0.599609 0.600006"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+</button>
               </div>
             );
           })}

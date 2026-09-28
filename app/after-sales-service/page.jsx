@@ -24,7 +24,7 @@ const page = () => {
       </section>
 
 <main className="w-full bg-white mb-[230px] text-black">
-  <section className="mx-auto w-full max-w-[900px]  py-[28px]">
+  <section className="mx-auto w-full max-w-[904px] px-5 py-[28px] text-justify">
 
 
 
