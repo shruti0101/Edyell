@@ -23,8 +23,10 @@ const page = () => {
         </h1>
       </section>
 
-      <main className="w-full bg-white mb-[230px] text-black">
-        <section className="mx-auto w-full max-w-[1000px] px-[40px] py-[28px]">
+<main className="w-full min-h-screen bg-white mb-[230px] text-black">
+  <section className="mx-auto w-full max-w-[900px]  py-[28px]">
+
+
           {/* TITLE */}
 
           <h2 className="font-roboto text-[24px] font-semibold leading-[36px]">
@@ -238,6 +240,7 @@ const page = () => {
 
 
 {/* section VI */}
+
 
 
 
