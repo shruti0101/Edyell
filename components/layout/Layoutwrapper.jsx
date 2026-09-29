@@ -13,6 +13,7 @@ const Layoutwrapper = ({children}) => {
 
   const shouldHideHeader =
     pathname === "/login" ||
+    pathname === "/forgot-password" ||
     pathname === "/register" || 
     pathname.startsWith("/admin");
    

@@ -105,18 +105,21 @@ function ProductCard({ product }) {
       >
         <article>
           {/* Image Container */}
-          {/* Image Container */}
-          <div className="relative aspect-square w-full overflow-hidden bg-[#f6f7f9]">
+
+          <div
+            className="relative aspect-square w-full overflow-hidden bg-[#f6f7f9]"
+            style={{ containerType: "inline-size" }}
+          >
             {/* SALE RIBBON */}
             {product.sale && (
-              <div className="absolute left-0 top-0 z-10 h-[63px] w-[76px]">
+              <div className="absolute left-0 top-0 z-10 aspect-[76/63] w-[18%]">
                 <img
                   src="/sale.png"
                   alt="Sale"
                   className="h-full w-full object-contain"
                 />
 
-                <span className="absolute inset-0 flex items-start justify-center pt-[14px] text-[18px] font-medium text-white">
+                <span className="absolute inset-0 flex items-start justify-center pt-[22%] text-[clamp(10px,4cqw,18px)] font-medium text-white">
                   Sale
                 </span>
               </div>
@@ -137,6 +140,7 @@ function ProductCard({ product }) {
             </h3>
 
             {/* Rating */}
+
             <div className="mt-1 flex items-center gap-1">
               <div className="flex text-black">
                 {[...Array(5)].map((_, i) => (
@@ -248,6 +252,11 @@ export default function CategoryClient({ slug }) {
       String(category.slug || "").toLowerCase() ===
       String(slug || "").toLowerCase(),
   );
+
+
+
+
+
 
   const categoryImage = currentCategory?.image || "/prodbg.png";
 
@@ -378,6 +387,8 @@ export default function CategoryClient({ slug }) {
                 <svg
                   width="13"
                   height="13"
+                  d
+                  
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
