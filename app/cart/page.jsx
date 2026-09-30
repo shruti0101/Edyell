@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateQuantity } from "@/lib/store";
@@ -9,10 +10,61 @@ import { updateQuantity } from "@/lib/store";
 export default function CartPage() {
   const dispatch = useDispatch();
   const cart = useSelector((state) => state.cart);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState("");
+  const [couponNotice, setCouponNotice] = useState("");
   const subtotal = cart.reduce(
     (total, item) => total + Number(item.price || 0) * item.quantity,
     0
   );
+  const couponEligible = appliedCoupon && subtotal >= appliedCoupon.minimumOrderAmount;
+  const discountAmount = couponEligible
+    ? Math.min(
+        subtotal,
+        appliedCoupon.discountType === "percent"
+          ? Math.round(subtotal * appliedCoupon.discountValue) / 100
+          : appliedCoupon.discountValue,
+      )
+    : 0;
+  const total = Math.max(0, subtotal - discountAmount);
+
+  async function applyCoupon(event) {
+    event.preventDefault();
+    setCouponLoading(true);
+    setCouponError("");
+    setCouponNotice("");
+
+    try {
+      const response = await fetch("/api/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode, subtotal }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        setAppliedCoupon(null);
+        setCouponError(data.message || "This coupon could not be applied.");
+        return;
+      }
+
+      setAppliedCoupon(data.coupon);
+      setCouponCode(data.coupon.code);
+      setCouponNotice("Coupon applied to your cart.");
+    } catch {
+      setCouponError("Unable to check this coupon. Please try again.");
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError("");
+    setCouponNotice("");
+  }
 
   return (
     <main className="min-h-[65vh] bg-white px-5 py-12 text-[#111] lg:px-10">
@@ -65,11 +117,37 @@ export default function CartPage() {
 
             <aside className="h-fit border border-[#e5e5e5] p-6">
               <h2 className="text-[18px] font-semibold">Order summary</h2>
+              <form onSubmit={applyCoupon} className="mt-5 border-b border-[#e5e5e5] pb-5">
+                <label htmlFor="coupon-code" className="text-xs font-semibold text-[#555]">Discount code</label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    id="coupon-code"
+                    value={couponCode}
+                    onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
+                    disabled={couponLoading || Boolean(appliedCoupon)}
+                    placeholder="Enter coupon code"
+                    className="h-10 min-w-0 flex-1 border border-[#ccc] px-3 text-sm uppercase outline-none focus:border-[#DA291C] disabled:bg-[#f7f7f7]"
+                  />
+                  {appliedCoupon ? (
+                    <button type="button" onClick={removeCoupon} className="h-10 border border-[#ccc] px-3 text-xs font-semibold hover:border-[#DA291C] hover:text-[#DA291C]">Remove</button>
+                  ) : (
+                    <button type="submit" disabled={couponLoading || !couponCode.trim()} className="h-10 bg-black px-4 text-xs font-semibold text-white hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:opacity-50">
+                      {couponLoading ? "Checking" : "Apply"}
+                    </button>
+                  )}
+                </div>
+                {couponNotice && <p role="status" className="mt-2 text-xs text-green-700">{couponNotice}</p>}
+                {couponError && <p role="alert" className="mt-2 text-xs text-[#DA291C]">{couponError}</p>}
+                {appliedCoupon && !couponEligible && (
+                  <p className="mt-2 text-xs text-[#DA291C]">Cart subtotal is below the ₹{Number(appliedCoupon.minimumOrderAmount).toFixed(2)} minimum for this coupon.</p>
+                )}
+              </form>
               <div className="mt-6 space-y-3 border-b border-[#e5e5e5] pb-5 text-[14px]">
                 <div className="flex justify-between"><span className="text-[#666]">Subtotal</span><span>₹{subtotal.toFixed(2)}</span></div>
+                {appliedCoupon && <div className="flex justify-between text-green-700"><span>Discount ({appliedCoupon.code})</span><span>−₹{discountAmount.toFixed(2)}</span></div>}
                 <div className="flex justify-between"><span className="text-[#666]">Shipping</span><span>Free</span></div>
               </div>
-              <div className="mt-5 flex justify-between text-[17px] font-semibold"><span>Total</span><span>₹{subtotal.toFixed(2)}</span></div>
+              <div className="mt-5 flex justify-between text-[17px] font-semibold"><span>Total</span><span>₹{total.toFixed(2)}</span></div>
               <button type="button" className="mt-6 h-[48px] w-full bg-black text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#DA291C]">Proceed to checkout</button>
               <Link href="/" className="mt-4 block text-center text-[12px] text-[#555] underline underline-offset-4">Continue shopping</Link>
             </aside>

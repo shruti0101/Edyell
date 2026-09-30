@@ -10,6 +10,7 @@ export async function POST(req) {
     const { email, password } = await req.json();
 
     // Check fields
+    
     if (!email || !password) {
       return Response.json(
         {
@@ -46,7 +47,7 @@ export async function POST(req) {
     );
 
     if (!passwordMatch) {
-      return Response.json(
+      return Response.json(  
         {
           success: false,
           message: "Invalid email or password",

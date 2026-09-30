@@ -19,6 +19,7 @@ export default function RegisterPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     password: "",
     confirmPassword: "",
   });
@@ -44,6 +45,7 @@ export default function RegisterPage() {
     if (
       !formData.name ||
       !formData.email ||
+      !formData.phone ||
       !formData.password ||
       !formData.confirmPassword
     ) {
@@ -67,6 +69,7 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
+          phone: formData.phone,
           password: formData.password,
         }),
       });
@@ -90,14 +93,14 @@ export default function RegisterPage() {
   return (
     <main className="min-h-screen bg-[#f6f6f5]">
 
-      <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="flex min-h-screen items-center justify-center px-4 py-5">
 
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
 
           {/* =========================================
               BRAND SECTION
           ========================================== */}
-          <div className="relative hidden bg-[#151515] p-10 lg:flex lg:flex-col lg:justify-between xl:p-12">
+          <div className="relative hidden bg-[#151515] p-10 lg:flex lg:flex-col xl:p-12">
 
             {/* Subtle Accent */}
             <div className="absolute right-0 top-0 h-[220px] w-[220px] rounded-full bg-[#DA291C]/10 blur-[90px]" />
@@ -106,7 +109,7 @@ export default function RegisterPage() {
             <div className="relative z-10">
 
               <Link href="/" className="inline-flex">
-                <div className="rounded-lg px-5 py-3">
+                <div className="rounded-lg px-5 py-3 mb-15  ">
                   <Image
                   src="/edyell-logoo.png"
                     alt="Company Logo"
@@ -187,7 +190,7 @@ export default function RegisterPage() {
             </div>
 
             {/* Footer */}
-            <p className="relative z-10 text-[11px] text-white/30">
+            <p className="relative z-10 mt-10 text-[11px] text-white/30">
               © Edyell {new Date().getFullYear()} All rights reserved.
             </p>
 
@@ -227,7 +230,7 @@ export default function RegisterPage() {
                   Create your account
                 </h1>
 
-                <p className="mt-2.5 text-sm leading-6 text-[#777]">
+                <p className="mt-2 text-sm leading-6 text-[#777]">
                   Enter your details below to get started.
                 </p>
 
@@ -235,7 +238,7 @@ export default function RegisterPage() {
 
               {/* Error */}
               {error && (
-                <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
                   {error}
                 </div>
               )}
@@ -290,6 +293,31 @@ export default function RegisterPage() {
                     className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 text-sm text-[#111] outline-none transition duration-200 placeholder:text-[#aaa] hover:border-[#bbb] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10"
                   />
 
+                </div>
+
+                {/* Mobile Number */}
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="mb-2 block text-[13px] font-medium text-[#222]"
+                  >
+                    Mobile Number
+                  </label>
+
+                  <input
+                    id="phone"
+                    type="tel"
+                    name="phone"
+                    required
+                    minLength={7}
+                    maxLength={20}
+                    pattern="[+]?[0-9() -]{7,20}"
+                    placeholder="Enter your mobile number"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    autoComplete="tel"
+                    className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 text-sm text-[#111] outline-none transition duration-200 placeholder:text-[#aaa] hover:border-[#bbb] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10"
+                  />
                 </div>
 
                 {/* Password */}
@@ -412,7 +440,7 @@ export default function RegisterPage() {
 
               </form>
 
-              <div className="my-6 flex items-center gap-4 text-xs text-[#999]">
+              <div className="my-4 flex items-center gap-4 text-xs text-[#999]">
                 <span className="h-px flex-1 bg-[#e8e8e8]" />
                 <span>OR</span>
                 <span className="h-px flex-1 bg-[#e8e8e8]" />
@@ -424,7 +452,7 @@ export default function RegisterPage() {
               />
 
               {/* Login */}
-              <div className="mt-7 border-t border-[#eeeeee] pt-6 text-center">
+              <div className="mt-3 border-t border-[#eeeeee] pt-6 text-center">
 
                 <p className="text-sm text-[#777]">
                   Already have an account?{" "}

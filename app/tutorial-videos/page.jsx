@@ -112,6 +112,7 @@ export default function ProductVideos() {
             ))}
           </div>
 
+
           {/* SEARCH */}
           <div className="relative h-[45px] w-[310px]">
             <input
@@ -121,6 +122,7 @@ export default function ProductVideos() {
               placeholder="Search Model Name"
               className="h-full w-full rounded-[23px] border border-[#D9D9D9] bg-white px-[25px] pr-[50px] font-roboto text-[12px] outline-none placeholder:text-[#B8B8B8]"
             />
+
 
             <Search
               size={20}
@@ -137,6 +139,8 @@ export default function ProductVideos() {
 
           {filteredProducts.map((product, index) => {
             const isPlaying = activeVideo === product.id;
+
+
 
             return (
             <div
@@ -194,6 +198,12 @@ export default function ProductVideos() {
   </div>
 </div>
             );
+
+
+
+            
+
+
           })}
         </div>
 

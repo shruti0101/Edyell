@@ -14,6 +14,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
+  const [featuredCoupon, setFeaturedCoupon] = useState(null);
   const pathname = usePathname();
   const cartCount = useSelector((state) =>
     state.cart.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
@@ -65,6 +66,17 @@ export default function Navbar() {
     fetchProducts();
   }, []);
 
+  useEffect(() => {
+    fetch("/api/coupons", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && data.coupons?.length) {
+          setFeaturedCoupon(data.coupons[0]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const searchResults = searchQuery.trim()
     ? products
         .filter((product) =>
@@ -79,8 +91,10 @@ export default function Navbar() {
     <header className="w-full bg-white ">
       {/* Offer Bar */}
       <div className="flex h-[40px] w-full items-center justify-center bg-[#DA291C]">
-        <p className="font-roboto text-center text-[14px] font-normal leading-none text-white">
-          Welcome Offer - Rs.100/- Off On Every Purchase !! Use Coupon "Welcome"
+        <p className="font-roboto text-center text-[14px] font-normal leading-none text-white uppercase ">
+          {featuredCoupon
+            ? `${featuredCoupon.title} : ${featuredCoupon.discountType === "percent" ? `${featuredCoupon.discountValue}% off` : `₹${Number(featuredCoupon.discountValue).toFixed(0)} off`} - Use code "${featuredCoupon.code}" on Every Purchase `
+            : "Shop EDYELL for the latest offers"}
         </p>
       </div>
 
@@ -276,6 +290,9 @@ export default function Navbar() {
               <button
                 type="button"
                 aria-label="Account"
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                onClick={() => setAccountOpen((open) => !open)}
                 className="flex h-[30px] w-[30px] items-center justify-center text-black"
               >
                 <div className="flex flex-col items-center justify-center gap-[2px]">
@@ -314,17 +331,28 @@ export default function Navbar() {
 
               {/* Account Dropdown */}
               {accountOpen && (
-                <div className="absolute -right-20 top-[60px] z-[999] w-[170px] overflow-hidden border border-[#eeeeee] bg-white shadow-[0_8px_25px_rgba(0,0,0,0.12)]">
+                <div role="menu" className="absolute -right-20 top-[60px] z-[999] w-[170px] overflow-hidden border border-[#eeeeee] bg-white shadow-[0_8px_25px_rgba(0,0,0,0.12)]">
                   <Link
-                    href="/login"
+                    href="/account"
+                    role="menuitem"
                     onClick={() => setAccountOpen(false)}
                     className="block px-5 py-3 font-roboto text-[15px] font-medium text-black transition hover:bg-[#f7f7f7] hover:text-[#DA291C]"
+                  >
+                    My Account
+                  </Link>
+
+                  <Link
+                    href="/login"
+                    role="menuitem"
+                    onClick={() => setAccountOpen(false)}
+                    className="block border-t border-[#eeeeee] px-5 py-3 font-roboto text-[15px] font-medium text-black transition hover:bg-[#f7f7f7] hover:text-[#DA291C]"
                   >
                     Login
                   </Link>
 
                   <Link
                     href="/register"
+                    role="menuitem"
                     onClick={() => setAccountOpen(false)}
                     className="block border-t border-[#eeeeee] px-5 py-3 font-roboto text-[15px] font-medium text-black transition hover:bg-[#f7f7f7] hover:text-[#DA291C]"
                   >
