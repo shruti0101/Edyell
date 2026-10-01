@@ -13,6 +13,9 @@ const categories = [
 export default function EdyellApps() {
   return (
     <>
+
+    
+
       <section className="relative h-[180px] w-full overflow-hidden sm:h-[220px] lg:h-[300px]">
         <Image
           src="/app/1.webp"
@@ -22,6 +25,7 @@ export default function EdyellApps() {
           className="object-cover"
         />
       </section>
+
 
       <section className="px-5 py-[28px] sm:pt-16">
         <h2
@@ -74,10 +78,10 @@ export default function EdyellApps() {
             <div className="relative h-[361px] w-[631px] shrink-0">
               {/* BACKGROUND IMAGE */}
               <div className="relative h-full w-full overflow-hidden">
-                <Image
+                <Image                                                                                                                                                          
                   src="/app/2.webp"
                   alt="Edyell App"
-                  fill
+                  fill                                          
                   priority
                   className="object-cover"
                 />
@@ -143,6 +147,8 @@ export default function EdyellApps() {
           </section>
         </section>
       </main>
+
+
     </>
   );
 }

@@ -66,6 +66,7 @@ export default function Footer() {
                   height={26}
                 />
               </Link>
+              
 
 
               <Link href="#" aria-label="YouTube">
@@ -150,11 +151,15 @@ export default function Footer() {
             
               <Link className="transition-colors hover:text-[#DA291C]" href="/support">support</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/user-manual">user manual</Link>
+               <Link className="transition-colors hover:text-[#DA291C]" href="/blog">Articles</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/tutorial-videos">tutorial videos</Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="/edyell-app">Edyell apps</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="/blog">Stories &amp; Guides</Link>
               
          
             </div>
+
+
           </div>
 
           {/* Company Details */}

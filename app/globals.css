@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --primary-color: #DA291C;
-  --secondary-color: #EDEFF4;
+  --primary-color: #da291c;
+  --secondary-color: #edeff4;
 }
 
 body {
@@ -41,11 +41,6 @@ body {
   line-height: normal;
 }
 
-
-
-
-
-
 .hero-pagination {
   position: absolute;
   bottom: 19px !important;
@@ -79,26 +74,12 @@ body {
   opacity: 1 !important;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- .perfect-ride-subtitle{
+.perfect-ride-subtitle {
   color: #000;
-text-align: center;
-font-family: Roboto;
-font-size: 24px;
-font-style: normal;
-font-weight: 500;
-line-height: normal;
- }
+  text-align: center;
+  font-family: Roboto;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}

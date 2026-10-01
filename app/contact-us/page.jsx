@@ -93,6 +93,8 @@ const page = () => {
                 {/* TITLE */}
                 <h3 className="mt-[5px] font-roboto text-[24px] font-semibold leading-normal text-black">
                   {item.title}
+
+                  
                 </h3>
 
                 {/* DETAILS */}
