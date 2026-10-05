@@ -1,7 +1,7 @@
 import { Roboto ,Science_Gothic} from "next/font/google";
 import "./globals.css";
 
-import Navbar from "@/components/layout/Navbar";
+
 import Layoutwrapper from "@/components/layout/Layoutwrapper";
 
 const roboto = Roboto({

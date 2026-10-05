@@ -23,6 +23,7 @@ const Layoutwrapper = ({children}) => {
 
 
 
+
   <Toaster
     position="top-right"
     toastOptions={{
@@ -33,9 +34,12 @@ const Layoutwrapper = ({children}) => {
         borderRadius: "2px",
         fontSize: "14px",
       },
-      success: {
-        iconTheme: { primary: "#DA291C", secondary: "#fff" },
-      },
+     success: {
+  iconTheme: {
+    primary: "#16A34A",
+    secondary: "#fff",
+  },
+},
     }}
   />
 

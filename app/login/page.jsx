@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
@@ -52,6 +53,7 @@ export default function LoginPage() {
         return;
       }
 
+      toast.success(`Welcome ${data.user.name || "back"}!`);
       if (data.user.role === "admin") {
         router.push("/admin");
       } else {
@@ -111,6 +113,7 @@ export default function LoginPage() {
         setError(data.message || "That code is invalid or expired.");
         return;
       }
+      toast.success(`Welcome ${data.user.name || "back"}!`);
       router.push(data.user.role === "admin" ? "/admin" : "/");
     } catch (error) {
       console.error("OTP verification error:", error);

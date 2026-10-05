@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Thumbs, Autoplay } from "swiper/modules";
-
+import Link from "next/link";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/thumbs";
@@ -68,7 +68,7 @@ export default function ProductView({ slug }) {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState("description");
-
+const [selectedBundleItems, setSelectedBundleItems] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   useEffect(() => {
@@ -218,13 +218,261 @@ export default function ProductView({ slug }) {
     : [1, 2, 3, "ellipsis", reviewPageCount];
   const isWishlisted = product?._id && wishlist.includes(String(product._id));
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-white">
-        <p className="text-[13px] text-[#555]">Loading product...</p>
-      </div>
-    );
-  }
+if (loading) {
+  return (
+    <main
+      aria-busy="true"
+      aria-label="Loading product details"
+      className="w-full bg-white text-[#111]"
+    >
+      <span className="sr-only">Loading product details...</span>
+
+      {/* PRODUCT TOP SECTION */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
+        <div className="grid animate-pulse grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
+
+          {/* LEFT - PRODUCT IMAGE */}
+          <div className="min-w-0">
+            <div className="aspect-square w-full rounded-[22px] bg-[#f1f1f1]" />
+
+            {/* THUMBNAILS */}
+            <div className="mt-[18px] flex gap-3 px-[28px]">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-[78px] w-[78px] shrink-0 bg-[#ededed]"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* RIGHT - PRODUCT DETAILS */}
+          <div className="pt-[2px]">
+
+            {/* PRODUCT NAME + WISHLIST */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="h-[80px] w-[75%] rounded bg-[#ededed]  " />
+
+              <div className="h-[42px] w-[42px] shrink-0 border border-[#eee] bg-[#f1f1f1]" />
+            </div>
+
+            {/* SKU */}
+            <div className="mt-[15px] h-[25px] w-[45%] rounded bg-[#f0f0f0]" />
+
+            {/* PRICE */}
+            <div className="mt-[15px] flex gap-3">
+              <div className="h-[35px] w-[130px] rounded bg-[#ededed]" />
+              <div className="h-[28px] w-[90px] rounded bg-[#f0f0f0]" />
+            </div>
+
+            {/* PACK */}
+            <div className="mt-[15px] h-[25px] w-[25%] rounded bg-[#f0f0f0]" />
+
+            {/* QUANTITY */}
+            <div className="mt-[25px]">
+              <div className="mb-[8px] h-[15px] w-[60px] rounded bg-[#ededed]" />
+
+              <div className="h-[38px] w-[115px] border border-[#eee] bg-[#f5f5f5]" />
+            </div>
+
+            {/* ADD TO CART */}
+            <div className="mt-[20px] h-[54px] w-full rounded bg-[#ededed]" />
+
+            {/* ACCORDIONS */}
+            <div className="mt-[25px] border-t border-[#eee]">
+
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex h-[58px] items-center justify-between border-b border-[#eee]"
+                >
+                  <div
+                    className={`h-[20px] rounded bg-[#ededed] ${
+                      index === 0
+                        ? "w-[110px]"
+                        : index === 1
+                        ? "w-[135px]"
+                        : "w-[105px]"
+                    }`}
+                  />
+
+                  <div className="h-[16px] w-[16px] rounded bg-[#ededed]" />
+                </div>
+              ))}
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BENEFITS SKELETON */}
+      <section className="mx-auto w-full max-w-[1450px] border-t border-[#eee] py-[32px]">
+        <div className="grid animate-pulse grid-cols-2 gap-y-[30px] md:grid-cols-4">
+
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex flex-col items-center text-center"
+            >
+              <div className="mb-[9px] h-[54px] w-[54px] rounded-full bg-[#ededed]" />
+
+              <div className="h-[20px] w-[150px] rounded bg-[#ededed]" />
+
+              <div className="mt-[8px] h-[16px] w-[120px] rounded bg-[#f0f0f0]" />
+            </div>
+          ))}
+
+        </div>
+      </section>
+
+      {/* FREQUENTLY BOUGHT TOGETHER */}
+      <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
+        <div className="mb-[38px] text-center">
+          <div className="mx-auto h-[24px] w-[260px] animate-pulse rounded bg-[#ededed]" />
+
+          <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
+        </div>
+
+        <div className="mt-20 flex w-full items-start gap-[25px] animate-pulse">
+
+          {/* PRODUCTS */}
+          <div className="flex min-w-0 flex-1 items-start gap-[40px]">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="min-w-0 flex-1"
+              >
+                <div className="h-[250px] w-full bg-[#f1f1f1]" />
+
+                <div className="mt-[12px] h-[30px] w-[90%] rounded bg-[#ededed]" />
+
+                <div className="mt-[8px] h-[15px] w-[70px] rounded bg-[#f0f0f0]" />
+              </div>
+            ))}
+          </div>
+
+          {/* SUMMARY */}
+          <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
+            <div className="mb-[10px] h-[18px] w-[120px] rounded bg-[#ededed]" />
+
+            <div className="h-[42px] w-full rounded bg-[#ededed]" />
+          </div>
+
+        </div>
+      </section>
+
+      {/* DETAIL IMAGES */}
+      <section className="mx-auto w-full max-w-[1460px]">
+        <div className="my-10 flex justify-center">
+          <div className="h-[42px] w-[350px] animate-pulse rounded bg-[#ededed]" />
+        </div>
+
+        <div className="space-y-3 animate-pulse">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-[500px] w-full bg-[#f1f1f1]"
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* RELATED PRODUCTS */}
+      <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
+        <div className="mb-[65px] flex flex-col items-center">
+          <div className="h-[24px] w-[180px] animate-pulse rounded bg-[#ededed]" />
+
+          <div className="mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
+        </div>
+
+        <div className="grid animate-pulse grid-cols-2 gap-[12px] md:grid-cols-3 lg:grid-cols-4">
+
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index}>
+
+              {/* IMAGE */}
+              <div className="h-[195px] w-full bg-[#f1f1f1]" />
+
+              {/* NAME */}
+              <div className="mt-[10px] h-[40px] w-[90%] rounded bg-[#ededed]" />
+
+              {/* RATING */}
+              <div className="mt-[10px] h-[15px] w-[100px] rounded bg-[#f0f0f0]" />
+
+              {/* PRICE */}
+              <div className="mt-[10px] h-[20px] w-[90px] rounded bg-[#ededed]" />
+
+            </div>
+          ))}
+
+        </div>
+      </section>
+
+      {/* CUSTOMER REVIEWS */}
+      <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
+
+        <div className="flex flex-col items-center animate-pulse">
+
+          {/* TITLE */}
+          <div className="h-[42px] w-[300px] rounded bg-[#ededed]" />
+
+          {/* RATING */}
+          <div className="mt-[15px] h-[70px] w-[180px] rounded bg-[#ededed]" />
+
+          {/* REVIEW COUNT */}
+          <div className="mt-[10px] h-[18px] w-[180px] rounded bg-[#f0f0f0]" />
+
+        </div>
+
+        {/* REVIEW FORM */}
+        <div className="mx-auto mt-[30px] max-w-[600px] animate-pulse">
+
+          <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2">
+            <div className="h-[35px] bg-[#ededed]" />
+            <div className="h-[35px] bg-[#ededed]" />
+          </div>
+
+          <div className="mt-[10px] h-[20px] w-[120px] rounded bg-[#f0f0f0]" />
+
+          <div className="mt-[8px] h-[80px] w-full bg-[#ededed]" />
+
+          <div className="mt-[10px] h-[42px] w-full bg-[#f0f0f0]" />
+
+          <div className="mt-[8px] h-[35px] w-[110px] bg-[#ededed]" />
+
+        </div>
+      </section>
+
+      {/* REVIEWS LIST */}
+      <section className="mx-auto w-full max-w-[1000px] space-y-6 pb-[80px] animate-pulse">
+
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className="border-t border-[#e5e5e5] py-[20px]"
+          >
+            <div className="grid grid-cols-[100px_1fr_90px] gap-[20px]">
+
+              <div className="h-[20px] w-[70px] rounded bg-[#ededed]" />
+
+              <div>
+                <div className="h-[20px] w-[120px] rounded bg-[#ededed]" />
+
+                <div className="mt-[8px] h-[15px] w-[80px] rounded bg-[#f0f0f0]" />
+
+                <div className="mt-[8px] h-[50px] w-full rounded bg-[#f0f0f0]" />
+              </div>
+
+              <div className="h-[80px] w-[80px] bg-[#ededed]" />
+
+            </div>
+          </div>
+        ))}
+
+      </section>
+    </main>
+  );
+}
 
   if (!product) {
     return (
@@ -239,6 +487,65 @@ export default function ProductView({ slug }) {
 
 
   const productDetailImages = product.detailImages || [];
+
+
+
+
+
+
+
+
+
+
+const frequentlyBoughtProducts = [product, ...relatedProducts.slice(0, 2)].filter(Boolean);
+
+const toggleBundleItem = (productId) => {
+  setSelectedBundleItems((prev) =>
+    prev.includes(String(productId))
+      ? prev.filter((id) => id !== String(productId))
+      : [...prev, String(productId)]
+  );
+};
+
+const bundleTotal = frequentlyBoughtProducts
+  .filter((item) => selectedBundleItems.includes(String(item._id)))
+  .reduce((total, item) => total + Number(item.price || 0), 0);
+
+const handleAddAllToCart = () => {
+  const selectedProducts = frequentlyBoughtProducts.filter((item) =>
+    selectedBundleItems.includes(String(item._id))
+  );
+
+  if (!selectedProducts.length) {
+    window.alert("Please select at least one product.");
+    return;
+  }
+
+  selectedProducts.forEach((item) => {
+    const image =
+      item.mainImage ||
+      item.image ||
+      item.images?.[0] ||
+      "/singleprod/1.png";
+
+    dispatch(
+      addItem({
+        item: {
+          id: item._id,
+          slug: item.slug,
+          name: item.name,
+          price: Number(item.price || 0),
+          image,
+        },
+        quantity: 1,
+      })
+    );
+  });
+
+  dispatch(openCart());
+};
+
+
 
   
 
@@ -380,7 +687,7 @@ export default function ProductView({ slug }) {
           <div className="pt-[2px]">
 
             <div className="flex items-start justify-between gap-4">
-              <h2 className="my-3 max-w-[400px] text-[34px] font-semibold leading-[40px]">
+              <h2 className="my-3 max-w-[400px] text-[34px] font-semibold leading-[40px] capitalize">
                 {product.name}
               </h2>
               <button
@@ -760,113 +1067,117 @@ export default function ProductView({ slug }) {
 
 
 
-      <section className="mx-auto w-full max-w-[1400px] px-[20px] mb-20 mt-20">
-        {/* Heading */}
-        <div className="mb-[38px] text-center">
-          <p className="text-[20px] mb-10 font-semibold uppercase tracking-[-0.01em] text-[#333]">
-            Frequently bought together
-          </p>
+   <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
+  {/* Heading */}
+  <div className="mb-[38px] text-center">
+    <p className="mb-10 text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
+      Frequently bought together
+    </p>
 
-          <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
-        </div>
+    <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
+  </div>
 
-        <div className="flex w-full items-start gap-[25px] mt-20">
-          {/* Products */}
-          <div className="flex min-w-0 flex-1 items-start">
-            {[product, ...relatedProducts.slice(0, 2)].map((item, index) => {
-              if (!item) return null;
+  <div className="mt-20 flex w-full items-start gap-[25px]">
+    {/* Products */}
+    <div className="flex min-w-0 flex-1 items-start">
+      {frequentlyBoughtProducts.map((item, index) => {
+        const image =
+          item.mainImage ||
+          item.image ||
+          item.images?.[0] ||
+          "/singleprod/1.png";
 
-              const image =
-                item.mainImage ||
-                item.image ||
-                item.images?.[0] ||
-                "/singleprod/1.png";
+        const itemId = String(item._id);
 
-              return (
-                <div
-                  key={item._id || index}
-                  className="flex min-w-0 flex-1 items-start"
-                >
-                  {/* Product */}
-                  <div className="relative min-w-0 flex-1">
-                    {/* Checkbox */}
-                    <div className="absolute left-0 top-0 z-10 flex h-[33px] w-[33px] items-center justify-center border border-[#bbb] bg-white">
-                      <input
-                        type="checkbox"
-                        defaultChecked={index !== 0}
-                        className="h-[15px] w-[15px] accent-black"
-                      />
-                    </div>
+        const isSelected = selectedBundleItems.includes(itemId);
 
-                    {/* Image */}
-                    <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
-                      <Image
-                        src={image}
-                        alt={item.name || "Product"}
-                        width={300}
-                        height={250}
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
+        return (
+          <div
+            key={item._id || index}
+            className="flex min-w-0 flex-1 items-start"
+          >
+            {/* Product */}
+            <div className="relative min-w-0 flex-1">
+              {/* Checkbox */}
+              <label
+                className={`absolute left-0 top-0 z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center border bg-white ${
+                  isSelected
+                    ? "border-black"
+                    : "border-[#bbb]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => toggleBundleItem(item._id)}
+                  className="h-[15px] w-[15px] cursor-pointer accent-black"
+                />
+              </label>
 
-                    {/* Product info */}
-                    <div className="mt-[8px]">
-                      <p className="line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.25]">
-                        {item.name}
-                      </p>
+              {/* Image */}
+              <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
+                <Image
+                  src={image}
+                  alt={item.name || "Product"}
+                  width={300}
+                  height={250}
+                  className="h-full w-full object-contain"
+                />
+              </div>
 
-                      {item.variant && (
-                        <select
-                          defaultValue={item.variant}
-                          className="mt-[7px] h-[32px] min-w-[70px] border border-[#ddd] bg-white px-[7px] text-[11px]"
-                        >
-                          <option value={item.variant}>
-                            {item.variant}
-                          </option>
-                        </select>
-                      )}
+              {/* Product info */}
+              <div className="mt-[8px]">
+                <p className="line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.25]">
+                  {item.name}
+                </p>
 
-                      <p className="mt-[7px] text-[12px]">
-                        ₹{Number(item.price || 0).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
+                {item.variant && (
+                  <select
+                    defaultValue={item.variant}
+                    className="mt-[7px] h-[32px] min-w-[70px] border border-[#ddd] bg-white px-[7px] text-[11px]"
+                  >
+                    <option value={item.variant}>
+                      {item.variant}
+                    </option>
+                  </select>
+                )}
 
-                  {/* Plus */}
-                  {index < 2 && (
-                    <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
-                      <span className="text-[27px] font-light text-black">
-                        +
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                <p className="mt-[7px] text-[12px]">
+                  ₹{Number(item.price || 0).toFixed(2)}
+                </p>
+              </div>
+            </div>
+
+            {/* Plus */}
+            {index < frequentlyBoughtProducts.length - 1 && (
+              <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
+                <span className="text-[27px] font-light text-black">
+                  +
+                </span>
+              </div>
+            )}
           </div>
+        );
+      })}
+    </div>
 
-          {/* Summary */}
-          <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
-            <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
-              TOTAL: ₹
-              {[product, ...relatedProducts.slice(0, 2)]
-                .filter(Boolean)
-                .reduce(
-                  (total, item) => total + Number(item.price || 0),
-                  0
-                )
-                .toFixed(0)}
-            </p>
+    {/* Summary */}
+    <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
+      <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
+        TOTAL: ₹{bundleTotal.toFixed(0)}
+      </p>
 
-            <button
-              type="button"
-              className="h-[42px] w-full bg-black text-[12px] font-semibold uppercase text-white transition-opacity hover:opacity-90"
-            >
-              Add all to cart
-            </button>
-          </div>
-        </div>
-      </section>
+      <button
+        type="button"
+        onClick={handleAddAllToCart}
+        disabled={selectedBundleItems.length === 0}
+        className="h-[42px] w-full bg-black text-[12px] font-semibold uppercase text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Add all to cart
+      </button>
+    </div>
+  </div>
+</section>
 
 
 
@@ -949,71 +1260,78 @@ export default function ProductView({ slug }) {
             }}
             className="related-products-swiper"
           >
-            {relatedProducts.map((item) => {
-              const image =
-                item.mainImage ||
-                item.image ||
-                item.images?.[0] ||
-                "/singleprod/1.png";
+         
+{relatedProducts.map((item) => {
+  const image =
+    item.mainImage ||
+    item.image ||
+    item.images?.[0] ||
+    "/singleprod/1.png";
 
-              return (
-                <SwiperSlide key={item._id}>
-                  <div className="group min-w-0">
+  return (
+    <SwiperSlide key={item._id}>
+      <Link
+        href={`/product/${item.slug}`}
+        className="group block min-w-0"
+      >
+        {/* PRODUCT IMAGE */}
+        <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-[#f7f7f7]">
+          <Image
+            src={image}
+            alt={item.name || "Related product"}
+            width={300}
+            height={195}
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </div>
 
-                    {/* PRODUCT IMAGE */}
-                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-[#f7f7f7]">
-                      <Image
-                        src={image}
-                        alt={item.name || "Related product"}
-                        width={300}
-                        height={195}
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
+        {/* PRODUCT NAME */}
+        <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
+          {item.name}
+        </p>
 
-                    {/* PRODUCT NAME */}
-                    <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
-                      {item.name}
-                    </p>
+        {/* RATING */}
+        <div className="mt-[7px] flex items-center gap-[7px]">
+          <div className="flex items-center">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                size={15}
+                fill="currentColor"
+                strokeWidth={1}
+                className="text-black"
+              />
+            ))}
+          </div>
 
-                    {/* RATING */}
-                    <div className="mt-[7px] flex items-center gap-[7px]">
-                      <div className="flex items-center">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            size={15}
-                            fill="currentColor"
-                            strokeWidth={1}
-                            className="text-black"
-                          />
-                        ))}
-                      </div>
+          <span className="text-[10px] text-[#555] underline">
+            {Array.isArray(item.reviews)
+              ? item.reviews.filter(
+                  (review) => review.status === "approved"
+                ).length
+              : Number(item.reviews || 0)}{" "}
+            reviews
+          </span>
+        </div>
 
-                      <span className="text-[10px] text-[#555] underline">
-                    {Array.isArray(item.reviews)
-                      ? item.reviews.filter((review) => review.status === "approved").length
-                      : Number(item.reviews || 0)} reviews
-                      </span>
-                    </div>
+        {/* PRICE */}
+        <div className="mt-[7px] flex items-center gap-[7px]">
+          <span className="text-[20px] text-[#848484]">
+            ₹{Number(item.price || 0).toFixed(2)}
+          </span>
 
-                    {/* PRICE */}
-                    <div className="mt-[7px] flex items-center gap-[7px]">
-                      <span className="text-[20px] text-[#848484]">
-                        ₹{Number(item.price || 0).toFixed(2)}
-                      </span>
+          {item.oldPrice && (
+            <span className="text-[12px] text-[#999] line-through">
+              ₹{Number(item.oldPrice).toFixed(2)}
+            </span>
+          )}
+        </div>
+      </Link>
+    </SwiperSlide>
+  );
+})}
 
-                      {item.oldPrice && (
-                        <span className="text-[12px] text-[#999] line-through">
-                          ₹{Number(item.oldPrice).toFixed(2)}
-                        </span>
-                      )}
-                    </div>
 
-                  </div>
-                </SwiperSlide>
-              );
-            })}
           </Swiper>
 
           {/* RIGHT ARROW */}

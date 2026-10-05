@@ -282,7 +282,7 @@ export default function Hero() {
         ))}
 
         {/*  LEFT ARROW  */}
-      {/* LEFT ARROW */}
+      
 <button
   className="
     hero-prev
@@ -357,7 +357,7 @@ export default function Hero() {
   </svg>
 </button>
         {/*  RIGHT ARROW  */}
-      {/* RIGHT ARROW */}
+     
 <button
   className="
     hero-next

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogOut } from "lucide-react";
+import toast from "react-hot-toast";
 
 const menuItems = [
   {
@@ -24,6 +26,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Categories",
     href: "/admin/categories",
@@ -45,6 +49,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+  
   {
     name: "Products",
     href: "/admin/products",
@@ -63,6 +69,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Reviews",
     href: "/admin/reviews",
@@ -72,6 +80,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Orders",
     href: "/admin/orders",
@@ -91,6 +101,9 @@ const menuItems = [
       </svg>
     ),
   },
+
+
+
   {
     name: "Customers",
     href: "/admin/customers",
@@ -108,6 +121,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Banners",
     href: "/admin/banners",
@@ -126,6 +141,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Blogs & Stories",
     href: "/admin/blogs",
@@ -145,6 +162,8 @@ const menuItems = [
       </svg>
     ),
   },
+
+
   {
     name: "Coupons",
     href: "/admin/coupons",
@@ -163,28 +182,49 @@ const menuItems = [
       </svg>
     ),
   },
-  {
-    name: "Settings",
-    href: "/admin/settings",
-    icon: (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.5-1H6v-2.4h.9a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.4v.8a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.8v2.4h-.8a1.7 1.7 0 0 0-1.5 1Z" />
-      </svg>
-    ),
-  },
+
+
+  // {
+  //   name: "Settings",
+  //   href: "/admin/settings",
+  //   icon: (
+  //     <svg
+  //       width="20"
+  //       height="20"
+  //       viewBox="0 0 24 24"
+  //       fill="none"
+  //       stroke="currentColor"
+  //       strokeWidth="2"
+  //     >
+  //       <circle cx="12" cy="12" r="3" />
+  //       <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.5-1H6v-2.4h.9a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.4v.8a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.8v2.4h-.8a1.7 1.7 0 0 0-1.5 1Z" />
+  //     </svg>
+  //   ),
+  // },
 ];
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    try {
+      setLoggingOut(true);
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to sign out.");
+      }
+
+      toast.success("Signed out successfully.");
+      router.replace("/login");
+    } catch (error) {
+      toast.error(error.message || "Unable to sign out. Please try again.");
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] font-roboto">
@@ -284,7 +324,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* Bottom */}
-        <div className="border-t border-[#222] p-5">
+        <div className="space-y-5 border-t border-[#222] p-5">
           <Link
             href="/"
             className="flex items-center gap-3 text-[13px] text-[#888] transition hover:text-white"
@@ -302,7 +342,18 @@ export default function AdminLayout({ children }) {
             </svg>
             View Website
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="flex w-full p-2 items-center gap-3 text-left text-[15px] cursor-pointer text-black bg-white transition hover:text-red-500 disabled:cursor-wait disabled:opacity-60"
+          >
+            <LogOut size={18} />
+            {loggingOut ? "Signing out..." : "Log out"}
+          </button>
         </div>
+
+
       </aside>
 
       {/* Main Content Area */}
@@ -347,6 +398,9 @@ export default function AdminLayout({ children }) {
         {/* Page Content */}
         <main className="pt-[64px] lg:pt-0">{children}</main>
       </div>
+
+
+
     </div>
   );
 }

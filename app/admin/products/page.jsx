@@ -386,9 +386,7 @@ export default function ProductsPage() {
     }));
   };
 
-  // ===================================================
-  // UPLOAD
-  // ===================================================
+  
 
   const uploadImages = async (
     files
@@ -1605,6 +1603,7 @@ frequentlyBoughtImages:
                               "#000000"
                             }
                             onChange={(
+                              
                               e
                             ) =>
                               updateColor(
