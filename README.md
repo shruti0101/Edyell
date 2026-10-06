@@ -16,6 +16,17 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Razorpay test checkout
+
+Copy the Razorpay variables from `.env.example` into your ignored `.env.local` and set
+`RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to your Razorpay test credentials. Keep
+the secret private and never prefix it with `NEXT_PUBLIC_`. Restart the development
+server after changing environment variables.
+
+Checkout creates an order record in MongoDB before opening Razorpay Checkout. The
+server calculates prices from active products in MongoDB and marks an order paid
+only after verifying Razorpay's payment signature.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -1,0 +1,320 @@
+import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+import { connectDB } from "@/lib/db";
+import {
+  calculateCouponDiscountPaise,
+  couponAvailabilityFilter,
+} from "@/lib/couponPricing";
+import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay";
+import Coupon from "@/models/Coupon";
+import Order from "@/models/Order";
+import Product from "@/models/product";
+
+function validateCustomer(customer, address) {
+  const cleanCustomer = {
+    name: typeof customer?.name === "string" ? customer.name.trim() : "",
+    email:
+      typeof customer?.email === "string"
+        ? customer.email.trim().toLowerCase()
+        : "",
+    phone: typeof customer?.phone === "string" ? customer.phone.trim() : "",
+  };
+  const cleanAddress = {
+    addressLine1:
+      typeof address?.addressLine1 === "string"
+        ? address.addressLine1.trim()
+        : "",
+    addressLine2:
+      typeof address?.addressLine2 === "string"
+        ? address.addressLine2.trim()
+        : "",
+    city: typeof address?.city === "string" ? address.city.trim() : "",
+    state: typeof address?.state === "string" ? address.state.trim() : "",
+    postalCode:
+      typeof address?.postalCode === "string" ? address.postalCode.trim() : "",
+    country:
+      typeof address?.country === "string" ? address.country.trim() : "",
+  };
+
+  if (
+    cleanCustomer.name.length < 2 ||
+    cleanCustomer.name.length > 100 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanCustomer.email) ||
+    cleanCustomer.email.length > 254 ||
+    !/^[+\d\s()-]{7,20}$/.test(cleanCustomer.phone)
+  ) {
+    return { error: "Enter a valid name, email address, and phone number." };
+  }
+
+  if (
+    !cleanAddress.addressLine1 ||
+    cleanAddress.addressLine1.length > 150 ||
+    cleanAddress.addressLine2.length > 150 ||
+    !cleanAddress.city ||
+    cleanAddress.city.length > 80 ||
+    !cleanAddress.state ||
+    cleanAddress.state.length > 80 ||
+    !/^[A-Za-z0-9\s-]{3,12}$/.test(cleanAddress.postalCode) ||
+    !cleanAddress.country ||
+    cleanAddress.country.length > 80
+  ) {
+    return { error: "Enter a valid shipping address and postal code." };
+  }
+
+  return { customer: cleanCustomer, shippingAddress: cleanAddress };
+}
+
+export async function POST(request) {
+  let credentials;
+  try {
+    credentials = getRazorpayCredentials();
+  } catch (error) {
+    console.error("RAZORPAY CONFIGURATION ERROR:", error.message);
+    return Response.json(
+      { success: false, message: "Online payment is not configured yet." },
+      { status: 503 },
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const validated = validateCustomer(
+      body?.customer,
+      body?.shippingAddress,
+    );
+    if (validated.error) {
+      return Response.json(
+        { success: false, message: validated.error },
+        { status: 400 },
+      );
+    }
+    const { customer, shippingAddress } = validated;
+
+    const cookieStore = await cookies();
+    const sessionToken = cookieStore.get("token")?.value;
+    let userId = null;
+    if (sessionToken) {
+      let decoded;
+      try {
+        decoded = jwt.verify(sessionToken, process.env.JWT_SECRET);
+      } catch {
+        return Response.json(
+          { success: false, message: "Your session has expired. Please sign in again." },
+          { status: 401 },
+        );
+      }
+
+      if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        typeof decoded.userId !== "string" ||
+        !mongoose.Types.ObjectId.isValid(decoded.userId)
+      ) {
+        return Response.json(
+          { success: false, message: "Your session is invalid. Please sign in again." },
+          { status: 401 },
+        );
+      }
+      userId = decoded.userId;
+    }
+
+    if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 30) {
+      return Response.json(
+        { success: false, message: "Your cart is empty or contains too many items." },
+        { status: 400 },
+      );
+    }
+
+    const quantities = new Map();
+    for (const item of body.items) {
+      const productId = String(item?.productId || item?.id || "");
+      const quantity = Number(item?.quantity);
+      if (
+        !mongoose.Types.ObjectId.isValid(productId) ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 99
+      ) {
+        return Response.json(
+          { success: false, message: "Your cart contains an invalid item or quantity." },
+          { status: 400 },
+        );
+      }
+
+      quantities.set(productId, (quantities.get(productId) || 0) + quantity);
+    }
+
+    if ([...quantities.values()].some((quantity) => quantity > 99)) {
+      return Response.json(
+        { success: false, message: "An item quantity cannot exceed 99." },
+        { status: 400 },
+      );
+    }
+
+    await connectDB();
+    const products = await Product.find({
+      _id: { $in: [...quantities.keys()] },
+      active: true,
+    })
+      .select("name sku price images mainImage stock trackInventory")
+      .lean();
+
+    if (products.length !== quantities.size) {
+      return Response.json(
+        { success: false, message: "One or more products are no longer available." },
+        { status: 409 },
+      );
+    }
+
+    const items = products.map((product) => {
+      const quantity = quantities.get(String(product._id));
+      if (product.trackInventory && quantity > Number(product.stock || 0)) {
+        throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
+      }
+      const unitPricePaise = Math.round(Number(product.price) * 100);
+      if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
+        throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
+      }
+      const lineTotalPaise = unitPricePaise * quantity;
+      if (!Number.isSafeInteger(lineTotalPaise)) {
+        throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
+      }
+
+      return {
+        productId: product._id,
+        name: product.name,
+        sku: product.sku || "",
+        image: product.mainImage || product.images?.[0] || "",
+        unitPricePaise,
+        quantity,
+        lineTotalPaise,
+      };
+    });
+
+    const subtotalPaise = items.reduce(
+      (total, item) => total + item.lineTotalPaise,
+      0,
+    );
+    let discountPaise = 0;
+    let couponCode = "";
+    const requestedCoupon =
+      typeof body.couponCode === "string"
+        ? body.couponCode.trim().toUpperCase()
+        : "";
+
+    if (requestedCoupon) {
+      if (requestedCoupon.length > 40) {
+        return Response.json(
+          { success: false, message: "Enter a valid discount code." },
+          { status: 400 },
+        );
+      }
+
+      const coupon = await Coupon.findOne({
+        ...couponAvailabilityFilter(),
+        code: requestedCoupon,
+      }).lean();
+
+      if (!coupon || subtotalPaise < Math.round(Number(coupon.minimumOrderAmount) * 100)) {
+        return Response.json(
+          { success: false, message: "This discount code is invalid or no longer eligible." },
+          { status: 400 },
+        );
+      }
+
+      discountPaise = calculateCouponDiscountPaise(subtotalPaise, coupon);
+      couponCode = coupon.code;
+    }
+
+    const totalPaise = subtotalPaise - discountPaise;
+    if (!Number.isSafeInteger(totalPaise) || totalPaise < 100) {
+      return Response.json(
+        { success: false, message: "The order total must be at least ₹1.00 to pay online." },
+        { status: 400 },
+      );
+    }
+
+    const order = await Order.create({
+      userId,
+      customer,
+      shippingAddress,
+      items,
+      currency: "INR",
+      subtotalPaise,
+      discountPaise,
+      couponCode,
+      totalPaise,
+      status: "payment_pending",
+    });
+
+    try {
+      const razorpayOrder = await createRazorpayOrder({
+        amountPaise: totalPaise,
+        receipt: order._id.toString(),
+        ...credentials,
+      });
+      order.payment.razorpayOrderId = razorpayOrder.id;
+      await order.save();
+    } catch (error) {
+      order.status = "payment_failed";
+      await order.save();
+      console.error("ORDER PAYMENT INITIALIZATION ERROR:", error);
+      return Response.json(
+        { success: false, message: "Unable to start payment. Please try again." },
+        { status: 502 },
+      );
+    }
+
+    return Response.json({
+      success: true,
+      orderId: order._id.toString(),
+      razorpayOrderId: order.payment.razorpayOrderId,
+      keyId: credentials.keyId,
+      amountPaise: totalPaise,
+      currency: "INR",
+      summary: {
+        subtotalPaise,
+        discountPaise,
+        totalPaise,
+        couponCode,
+      },
+      items: items.map((item) => ({
+        productId: item.productId.toString(),
+        name: item.name,
+        unitPricePaise: item.unitPricePaise,
+        quantity: item.quantity,
+        lineTotalPaise: item.lineTotalPaise,
+      })),
+    });
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return Response.json(
+        { success: false, message: "Invalid checkout request." },
+        { status: 400 },
+      );
+    }
+    if (error.message?.startsWith("INSUFFICIENT_STOCK:")) {
+      return Response.json(
+        {
+          success: false,
+          message: `${error.message.slice("INSUFFICIENT_STOCK:".length)} does not have enough stock.`,
+        },
+        { status: 409 },
+      );
+    }
+    if (error.message?.startsWith("INVALID_PRODUCT_PRICE:")) {
+      console.error("INVALID PRODUCT PRICE IN ORDER:", error.message);
+      return Response.json(
+        { success: false, message: "A product in your cart has an invalid price." },
+        { status: 500 },
+      );
+    }
+
+    console.error("CREATE ORDER ERROR:", error);
+    return Response.json(
+      { success: false, message: "Unable to create your order." },
+      { status: 500 },
+    );
+  }
+}

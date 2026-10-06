@@ -1,20 +1,14 @@
 import { connectDB } from "@/lib/db";
 import Coupon from "@/models/Coupon";
-
-function availabilityFilter(now = new Date()) {
-  return {
-    active: true,
-    $and: [
-      { $or: [{ startsAt: null }, { startsAt: { $lte: now } }] },
-      { $or: [{ endsAt: null }, { endsAt: { $gte: now } }] },
-    ],
-  };
-}
+import {
+  calculateCouponDiscountPaise,
+  couponAvailabilityFilter,
+} from "@/lib/couponPricing";
 
 export async function GET() {
   try {
     await connectDB();
-    const coupons = await Coupon.find(availabilityFilter())
+    const coupons = await Coupon.find(couponAvailabilityFilter())
       .select(
         "code title description discountType discountValue minimumOrderAmount startsAt endsAt",
       )
@@ -52,7 +46,7 @@ export async function POST(request) {
 
     await connectDB();
     const coupon = await Coupon.findOne({
-      ...availabilityFilter(),
+      ...couponAvailabilityFilter(),
       code: normalizedCode,
     }).lean();
     if (!coupon) {
@@ -74,14 +68,11 @@ export async function POST(request) {
       );
     }
 
-    const rawDiscount =
-      coupon.discountType === "percent"
-        ? (cleanSubtotal * coupon.discountValue) / 100
-        : coupon.discountValue;
-    const discountAmount = Math.min(
-      cleanSubtotal,
-      Math.round(rawDiscount * 100) / 100,
-    );
+    const discountAmount =
+      calculateCouponDiscountPaise(
+        Math.round(cleanSubtotal * 100),
+        coupon,
+      ) / 100;
 
     return Response.json({
       success: true,

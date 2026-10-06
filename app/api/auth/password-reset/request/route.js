@@ -35,7 +35,7 @@ export async function POST(req) {
         requestedAt: now,
         expiresAt: new Date(now.getTime() + 30 * 60_000),
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;

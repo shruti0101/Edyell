@@ -1,49 +1,73 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
 
-const products = [
-  {
-    name: "EDYELL C5S Bluetooth Dual Earphone for Helmet",
-    image: "/prod1.png",
-    price: "₹1,749.00",
-    oldPrice: "₹2499.00",
-    reviews: "1403 reviews",
-    rating: 5,
-    hot: true,
-  },
-  {
-    name: "EDYELL C5S Bluetooth Dual Earphone for Helmet",
-   image: "/prod1.png",
-    price: "₹1,749.00",
-    oldPrice: "₹2499.00",
-    reviews: "532 reviews",
-    rating: 4,
-  },
-  {
-    name: "EDYELL C5S Bluetooth Dual Earphone for Helmet",
-   image: "/prod1.png",
-    price: "₹1,749.00",
-    oldPrice: "₹2499.00",
-    reviews: "468 reviews",
-    rating: 4,
-    hot: true,
-    active: true,
-  },
-  {
-    name: "EDYELL C5S Bluetooth Dual Earphone for Helmet",
-    image: "/prod1.png",
-    price: "₹1,749.00",
-    oldPrice: "₹2499.00",
-    reviews: "120 reviews",
-    rating: 4,
-    newRelease: true,
-  },
-];
+const formatPrice = (price) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(Number(price || 0));
 
 export default function RidingBluetoothHeadset() {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProducts() {
+      try {
+        const response = await fetch("/api/products", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load storefront products.");
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("The storefront products response was invalid.");
+        }
+
+        if (!cancelled) {
+          setProducts(
+            data
+              .filter((product) => product.active)
+              .slice(0, 4)
+              .map((product) => {
+                const approvedReviews = (product.reviews || []).filter(
+                  (review) => review.status === "approved",
+                );
+                const rating =
+                  approvedReviews.length > 0
+                    ? approvedReviews.reduce(
+                        (total, review) => total + Number(review.rating || 0),
+                        0,
+                      ) / approvedReviews.length
+                    : 0;
+
+                return {
+                  ...product,
+                  id: product._id,
+                  image:
+                    product.mainImage ||
+                    product.images?.[0] ||
+                    "/prod1.png",
+                  reviews: `${approvedReviews.length} reviews`,
+                  rating,
+                };
+              }),
+          );
+        }
+      } catch (error) {
+        console.error("HOME PRODUCTS LOAD ERROR:", error);
+      }
+    }
+
+    loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section                               style={{
     backgroundColor: "#EDEFF4",
@@ -189,7 +213,7 @@ function ProductCard({ product }) {
             height-[14px]
             leading-none
             ${
-              star <= product.rating
+              star <= Math.round(product.rating)
                 ? "text-[#FFC23D]"
                 : "text-gray-300"
             }
@@ -208,12 +232,14 @@ function ProductCard({ product }) {
   {/* Price */}
   <div className="mt-[10px] flex items-center gap-[8px]">
     <span className="text-[16px] font-medium text-black">
-      {product.price}
+      {formatPrice(product.price)}
     </span>
 
-    <span className="text-[12px] text-gray-400 line-through">
-      {product.oldPrice}
-    </span>
+    {Number(product.oldPrice) > Number(product.price) && (
+      <span className="text-[12px] text-gray-400 line-through">
+        {formatPrice(product.oldPrice)}
+      </span>
+    )}
   </div>
 
 </div>
@@ -227,9 +253,9 @@ function ProductCard({ product }) {
       dispatch(
         addItem({
           item: {
-            id: product.id || product.slug || product.name,
+            id: product.id,
             name: product.name,
-            price: Number(product.price.replace(/[^\d.]/g, "")) || 0,
+            price: Number(product.price || 0),
             image: product.image,
           },
         }),

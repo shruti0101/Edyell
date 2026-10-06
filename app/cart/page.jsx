@@ -20,13 +20,16 @@ export default function CartPage() {
     0
   );
   const couponEligible = appliedCoupon && subtotal >= appliedCoupon.minimumOrderAmount;
+  const subtotalPaise = Math.round(subtotal * 100);
   const discountAmount = couponEligible
     ? Math.min(
-        subtotal,
+        subtotalPaise,
         appliedCoupon.discountType === "percent"
-          ? Math.round(subtotal * appliedCoupon.discountValue) / 100
-          : appliedCoupon.discountValue,
-      )
+          ? Math.round(
+              (subtotalPaise * Number(appliedCoupon.discountValue)) / 100,
+            )
+          : Math.round(Number(appliedCoupon.discountValue) * 100),
+      ) / 100
     : 0;
   const total = Math.max(0, subtotal - discountAmount);
 
@@ -49,7 +52,10 @@ export default function CartPage() {
         return;
       }
 
-      setAppliedCoupon(data.coupon);
+      setAppliedCoupon({
+        ...data.coupon,
+        discountAmount: data.discountAmount,
+      });
       setCouponCode(data.coupon.code);
       setCouponNotice("Coupon applied to your cart.");
     } catch {
@@ -148,7 +154,16 @@ export default function CartPage() {
                 <div className="flex justify-between"><span className="text-[#666]">Shipping</span><span>Free</span></div>
               </div>
               <div className="mt-5 flex justify-between text-[17px] font-semibold"><span>Total</span><span>₹{total.toFixed(2)}</span></div>
-              <button type="button" className="mt-6 h-[48px] w-full bg-black text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#DA291C]">Proceed to checkout</button>
+              <Link
+                href={
+                  appliedCoupon && couponEligible
+                    ? `/checkout?coupon=${encodeURIComponent(appliedCoupon.code)}`
+                    : "/checkout"
+                }
+                className="mt-6 flex h-[48px] w-full items-center justify-center bg-black text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#DA291C]"
+              >
+                Proceed to checkout
+              </Link>
               <Link href="/" className="mt-4 block text-center text-[12px] text-[#555] underline underline-offset-4">Continue shopping</Link>
             </aside>
           </div>

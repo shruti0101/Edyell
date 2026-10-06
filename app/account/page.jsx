@@ -27,6 +27,39 @@ const accountSections = [
 const fieldClass =
   "mt-2 h-12 w-full border border-black/15 bg-white px-3 text-sm outline-none transition focus:border-[#DA291C]";
 
+const orderStatusLabels = {
+  payment_pending: "Payment pending",
+  paid: "Paid",
+  payment_failed: "Payment failed",
+};
+
+function formatOrderDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatOrderPrice(value, currency = "INR") {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "Price unavailable";
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+  }).format(amount / 100);
+}
+
+function orderStatusClass(status) {
+  if (status === "paid") return "border-green-200 bg-green-50 text-green-800";
+  if (status === "payment_failed") return "border-red-200 bg-red-50 text-red-800";
+  return "border-amber-200 bg-amber-50 text-amber-800";
+}
+
 export default function AccountPage() {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
@@ -40,6 +73,10 @@ export default function AccountPage() {
   const [copiedCode, setCopiedCode] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [logoutNotice, setLogoutNotice] = useState("");
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersLoaded, setOrdersLoaded] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
 
   useEffect(() => {
     async function loadAccount() {
@@ -105,6 +142,27 @@ export default function AccountPage() {
     }
   }
 
+  async function loadOrders() {
+    setOrdersLoading(true);
+    setOrdersError("");
+
+    try {
+      const response = await fetch("/api/account/orders", { cache: "no-store" });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load your orders.");
+      }
+
+      setOrders(data.orders || []);
+      setOrdersLoaded(true);
+    } catch (loadError) {
+      setOrdersError(loadError.message || "Unable to load your orders. Please try again.");
+    } finally {
+      setOrdersLoading(false);
+    }
+  }
+
   async function signOut() {
     setSigningOut(true);
     setError("");
@@ -120,6 +178,9 @@ export default function AccountPage() {
       setUser(null);
       setForm({ name: "", email: "", phone: "" });
       setActiveSection("profile");
+      setOrders([]);
+      setOrdersLoaded(false);
+      setOrdersError("");
       setLogoutNotice("You have been signed out.");
     } catch {
       setError("Unable to sign out. Please try again.");
@@ -207,6 +268,9 @@ export default function AccountPage() {
                       setActiveSection(item.id);
                       setMessage("");
                       setError("");
+                      if (item.id === "orders" && !ordersLoaded && !ordersLoading) {
+                        loadOrders();
+                      }
                     }}
                     aria-current={selected ? "page" : undefined}
                     className={`flex h-11 shrink-0 items-center gap-3 border-l-2 px-3 text-left text-sm transition md:w-full ${selected ? "border-[#DA291C] bg-white font-semibold text-black" : "border-transparent text-black/60 hover:bg-white hover:text-black"}`}
@@ -252,15 +316,111 @@ export default function AccountPage() {
               )}
 
               {activeSection === "orders" && (
-                <div className="max-w-155 border border-black/10 bg-white px-6 py-10 text-center sm:px-10">
-                  <Package size={28} strokeWidth={1.5} className="mx-auto text-black/45" />
-                  <h3 className="mt-4 text-lg font-semibold">No orders to show yet</h3>
-                  <p className="mx-auto mt-2 max-w-97.5 text-sm leading-6 text-black/55">
-                    Order history will appear here once orders are available on your account.
-                  </p>
-                  <Link href="/shop" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#DA291C] hover:text-black">
-                    Explore the shop <ArrowUpRight size={16} />
-                  </Link>
+                <div className="max-w-190 space-y-4">
+                  {ordersLoading ? (
+                    <p className="py-8 text-sm text-black/55">Loading your orders...</p>
+                  ) : ordersError ? (
+                    <div className="border border-red-200 bg-red-50 px-5 py-5">
+                      <p role="alert" className="text-sm text-red-700">{ordersError}</p>
+                      <button
+                        type="button"
+                        onClick={loadOrders}
+                        className="mt-3 text-sm font-semibold text-[#DA291C] hover:text-black"
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  ) : ordersLoaded && orders.length === 0 ? (
+                    <div className="border border-black/10 bg-white px-6 py-10 text-center sm:px-10">
+                      <Package size={28} strokeWidth={1.5} className="mx-auto text-black/45" />
+                      <h3 className="mt-4 text-lg font-semibold">No orders to show yet</h3>
+                      <p className="mx-auto mt-2 max-w-97.5 text-sm leading-6 text-black/55">
+                        Orders placed using the email on this account will appear here.
+                      </p>
+                      <Link href="/shop" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#DA291C] hover:text-black">
+                        Explore the shop <ArrowUpRight size={16} />
+                      </Link>
+                    </div>
+                  ) : (
+                    orders.map((order) => {
+                      const address = order.shippingAddress || {};
+                      const addressLines = [
+                        address.addressLine1,
+                        address.addressLine2,
+                        [address.city, address.state, address.postalCode].filter(Boolean).join(", "),
+                        address.country,
+                      ].filter(Boolean);
+
+                      return (
+                        <article key={order._id} className="border border-black/10 bg-white">
+                          <div className="flex flex-col gap-3 border-b border-black/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <p className="text-xs text-black/50">Order #{order._id}</p>
+                              <p className="mt-1 text-sm font-semibold">{formatOrderDate(order.createdAt)}</p>
+                            </div>
+                            <span className={`w-fit border px-2.5 py-1 text-xs font-semibold ${orderStatusClass(order.status)}`}>
+                              {orderStatusLabels[order.status] || order.status}
+                            </span>
+                          </div>
+
+                          <div className="space-y-5 px-5 py-5">
+                            <section>
+                              <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Items</h3>
+                              <ul className="mt-3 divide-y divide-black/10">
+                                {(order.items || []).map((item, index) => (
+                                  <li key={`${item.productId || item.name}-${index}`} className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                                    <div>
+                                      <p className="text-sm font-medium">{item.name}</p>
+                                      <p className="mt-1 text-xs text-black/50">
+                                        {item.quantity} × {formatOrderPrice(item.unitPricePaise, order.currency)}
+                                      </p>
+                                    </div>
+                                    <p className="shrink-0 text-sm font-medium">
+                                      {formatOrderPrice(item.lineTotalPaise, order.currency)}
+                                    </p>
+                                  </li>
+                                ))}
+                              </ul>
+                            </section>
+
+                            <div className="grid gap-5 border-t border-black/10 pt-5 sm:grid-cols-2">
+                              <section>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Delivery address</h3>
+                                <p className="mt-2 text-sm font-medium">{order.customer?.name}</p>
+                                <p className="mt-1 text-sm leading-5 text-black/60">{addressLines.join(", ") || "Address unavailable"}</p>
+                                <p className="mt-1 text-sm text-black/60">{order.customer?.phone}</p>
+                              </section>
+
+                              <section>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Payment summary</h3>
+                                <dl className="mt-2 space-y-1.5 text-sm">
+                                  <div className="flex justify-between gap-3">
+                                    <dt className="text-black/55">Subtotal</dt>
+                                    <dd>{formatOrderPrice(order.subtotalPaise, order.currency)}</dd>
+                                  </div>
+                                  {Number(order.discountPaise) > 0 && (
+                                    <div className="flex justify-between gap-3">
+                                      <dt className="text-black/55">Discount{order.couponCode ? ` (${order.couponCode})` : ""}</dt>
+                                      <dd>-{formatOrderPrice(order.discountPaise, order.currency)}</dd>
+                                    </div>
+                                  )}
+                                  <div className="flex justify-between gap-3 border-t border-black/10 pt-2 font-semibold">
+                                    <dt>Total</dt>
+                                    <dd>{formatOrderPrice(order.totalPaise, order.currency)}</dd>
+                                  </div>
+                                </dl>
+                                {order.payment?.razorpayPaymentId && (
+                                  <p className="mt-2 break-all text-xs text-black/45">
+                                    Payment ID: {order.payment.razorpayPaymentId}
+                                  </p>
+                                )}
+                              </section>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })
+                  )}
                 </div>
               )}
 

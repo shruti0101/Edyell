@@ -1,0 +1,463 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  CreditCard,
+  Mail,
+  MapPin,
+  Package,
+  Phone,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+} from "lucide-react";
+
+const STATUS_LABELS = {
+  payment_pending: "Payment pending",
+  paid: "Paid",
+  payment_failed: "Payment failed",
+};
+
+function formatDate(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatPrice(paise, currency = "INR") {
+  const amount = Number(paise);
+  if (!Number.isFinite(amount)) return "Not available";
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+  }).format(amount / 100);
+}
+
+function getStatusClass(status) {
+  if (status === "paid") return "border-green-200 bg-green-50 text-green-800";
+  if (status === "payment_failed") return "border-red-200 bg-red-50 text-red-800";
+  return "border-amber-200 bg-amber-50 text-amber-800";
+}
+
+function DetailSection({ title, icon: Icon, children }) {
+  return (
+    <section className="border-t border-[#eceef1] pt-5 first:border-0 first:pt-0">
+      <h3 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8a9099]">
+        <Icon size={15} />
+        {title}
+      </h3>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, pages: 0, total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "25",
+      search,
+      status,
+    });
+
+    fetch(`/api/admin/orders?${params}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load orders.");
+        }
+        setOrders(data.orders || []);
+        setPagination(data.pagination || { page: 1, pages: 0, total: 0 });
+        setError("");
+      })
+      .catch((fetchError) => {
+        if (fetchError.name !== "AbortError") {
+          setError(fetchError.message || "Unable to load orders.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [page, search, status]);
+
+  function updateSearch(value) {
+    setSearch(value);
+    setPage(1);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  function updateStatus(value) {
+    setStatus(value);
+    setPage(1);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  function changePage(nextPage) {
+    setPage(nextPage);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  const shippingAddress = selectedOrder?.shippingAddress;
+  const addressLines = shippingAddress
+    ? [
+        shippingAddress.addressLine1,
+        shippingAddress.addressLine2,
+        [shippingAddress.city, shippingAddress.state, shippingAddress.postalCode]
+          .filter(Boolean)
+          .join(", "),
+        shippingAddress.country,
+      ].filter(Boolean)
+    : [];
+
+  return (
+    <div className="min-h-screen bg-[#f5f6f8] px-4 py-7 text-[#17191d] sm:px-7 lg:px-10 lg:py-10">
+      <div className="mx-auto max-w-[1500px]">
+        <header className="mb-7 flex flex-col justify-between gap-4 border-b border-[#dfe2e7] pb-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DA291C]">
+              Order management
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold">Orders</h1>
+            <p className="mt-2 text-sm text-[#69707c]">
+              Payment, customer, delivery, and item details for each order.
+            </p>
+          </div>
+          <p className="text-sm text-[#69707c]">
+            {loading
+              ? "Loading orders..."
+              : `${pagination.total} ${pagination.total === 1 ? "order" : "orders"}`}
+          </p>
+        </header>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_390px]">
+          <section className="min-w-0">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+              <label className="flex h-11 min-w-0 flex-1 items-center gap-3 border border-[#dfe2e7] bg-white px-3 focus-within:border-[#DA291C]">
+                <Search size={17} className="shrink-0 text-[#818894]" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => updateSearch(event.target.value)}
+                  placeholder="Search order, customer, email or payment ID"
+                  aria-label="Search orders"
+                  className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9aa0a9]"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    aria-label="Clear order search"
+                    onClick={() => updateSearch("")}
+                    className="flex h-8 w-8 items-center justify-center text-[#777e89] hover:text-black"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </label>
+              <select
+                value={status}
+                onChange={(event) => updateStatus(event.target.value)}
+                aria-label="Filter orders by payment status"
+                className="h-11 border border-[#dfe2e7] bg-white px-3 text-sm text-[#454b55] outline-none focus:border-[#DA291C]"
+              >
+                <option value="">All statuses</option>
+                <option value="payment_pending">Payment pending</option>
+                <option value="paid">Paid</option>
+                <option value="payment_failed">Payment failed</option>
+              </select>
+            </div>
+
+            <div className="overflow-x-auto border border-[#e1e4e9] bg-white">
+              <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+                <thead className="bg-[#f8f9fa] text-[11px] uppercase tracking-[0.08em] text-[#747b86]">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Order</th>
+                    <th className="px-4 py-3 font-semibold">Customer</th>
+                    <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Items</th>
+                    <th className="px-4 py-3 font-semibold">Total</th>
+                    <th className="px-4 py-3 font-semibold">Payment status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#eceef1]">
+                  {orders.map((order) => (
+                    <tr
+                      key={order._id}
+                      className={
+                        selectedOrder?._id === order._id
+                          ? "bg-[#fff8f7]"
+                          : "hover:bg-[#fafafa]"
+                      }
+                    >
+                      <td className="px-4 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(order)}
+                          className="text-left font-semibold text-[#17191d] hover:text-[#DA291C]"
+                        >
+                          #{order._id}
+                        </button>
+                      </td>
+                      <td className="px-4 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(order)}
+                          className="text-left"
+                        >
+                          <span className="block font-medium">{order.customer?.name}</span>
+                          <span className="mt-1 block text-xs text-[#737985]">
+                            {order.customer?.email}
+                          </span>
+                        </button>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">
+                        {formatDate(order.createdAt)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">
+                        {order.items?.reduce(
+                          (quantity, item) => quantity + Number(item.quantity || 0),
+                          0,
+                        ) || 0}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-4 font-medium">
+                        {formatPrice(order.totalPaise, order.currency)}
+                      </td>
+                      <td className="px-4 py-4">
+                        <span
+                          className={`inline-flex whitespace-nowrap border px-2 py-1 text-[11px] font-semibold ${getStatusClass(order.status)}`}
+                        >
+                          {STATUS_LABELS[order.status] || order.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {!loading && orders.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-14 text-center">
+                        <ShoppingBag size={24} className="mx-auto text-[#9298a2]" />
+                        <p className="mt-3 text-sm font-semibold">No orders found</p>
+                        <p className="mt-1 text-xs text-[#737985]">
+                          Try another search or payment status.
+                        </p>
+                      </td>
+                    </tr>
+                  )}
+                  {loading && orders.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-14 text-center text-sm text-[#737985]">
+                        Loading order records...
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-4">
+              <p className="text-xs text-[#737985]">
+                Page {pagination.pages ? pagination.page : 0} of {pagination.pages}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={loading || page <= 1}
+                  onClick={() => changePage(page - 1)}
+                  aria-label="Previous order page"
+                  className="flex h-9 w-9 items-center justify-center border border-[#dfe2e7] bg-white text-[#4d535e] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <button
+                  type="button"
+                  disabled={loading || page >= pagination.pages}
+                  onClick={() => changePage(page + 1)}
+                  aria-label="Next order page"
+                  className="flex h-9 w-9 items-center justify-center border border-[#dfe2e7] bg-white text-[#4d535e] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <aside className="border border-[#e1e4e9] bg-white">
+            {selectedOrder ? (
+              <>
+                <div className="flex items-start justify-between border-b border-[#eceef1] p-5">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8a9099]">
+                      Order details
+                    </p>
+                    <h2 className="mt-1 break-all text-lg font-semibold">
+                      #{selectedOrder._id}
+                    </h2>
+                    <span
+                      className={`mt-2 inline-flex border px-2 py-1 text-[11px] font-semibold ${getStatusClass(selectedOrder.status)}`}
+                    >
+                      {STATUS_LABELS[selectedOrder.status] || selectedOrder.status}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close order details"
+                    onClick={() => setSelectedOrder(null)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center text-[#737985] hover:text-black"
+                  >
+                    <X size={17} />
+                  </button>
+                </div>
+
+                <div className="space-y-5 p-5">
+                  <DetailSection title="Order timeline" icon={CalendarDays}>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#737985]">Placed</dt>
+                        <dd className="text-right">{formatDate(selectedOrder.createdAt)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#737985]">Last updated</dt>
+                        <dd className="text-right">{formatDate(selectedOrder.updatedAt)}</dd>
+                      </div>
+                    </dl>
+                  </DetailSection>
+
+                  <DetailSection title="Customer" icon={UserRound}>
+                    <p className="text-sm font-semibold">{selectedOrder.customer?.name}</p>
+                    <a
+                      href={`mailto:${selectedOrder.customer?.email || ""}`}
+                      className="mt-2 flex items-start gap-2 break-all text-sm hover:text-[#DA291C]"
+                    >
+                      <Mail size={15} className="mt-0.5 shrink-0 text-[#737985]" />
+                      {selectedOrder.customer?.email || "Email not available"}
+                    </a>
+                    <a
+                      href={`tel:${selectedOrder.customer?.phone || ""}`}
+                      className="mt-2 flex items-start gap-2 text-sm hover:text-[#DA291C]"
+                    >
+                      <Phone size={15} className="mt-0.5 shrink-0 text-[#737985]" />
+                      {selectedOrder.customer?.phone || "Phone not available"}
+                    </a>
+                  </DetailSection>
+
+                  <DetailSection title="Shipping address" icon={MapPin}>
+                    <address className="space-y-1 text-sm not-italic leading-5 text-[#4f5661]">
+                      {addressLines.length
+                        ? addressLines.map((line, index) => <p key={`${index}-${line}`}>{line}</p>)
+                        : <p>Address not available</p>}
+                    </address>
+                  </DetailSection>
+
+                  <DetailSection title="Items" icon={Package}>
+                    <div className="space-y-4">
+                      {(selectedOrder.items || []).map((item, index) => (
+                        <div
+                          key={`${item.productId}-${index}`}
+                          className="border-b border-[#f0f1f3] pb-3 last:border-0 last:pb-0"
+                        >
+                          <div className="flex justify-between gap-3 text-sm">
+                            <p className="font-medium">{item.name}</p>
+                            <p className="shrink-0 font-medium">
+                              {formatPrice(item.lineTotalPaise, selectedOrder.currency)}
+                            </p>
+                          </div>
+                          <p className="mt-1 text-xs text-[#737985]">
+                            {item.quantity} × {formatPrice(item.unitPricePaise, selectedOrder.currency)}
+                            {item.sku ? ` · SKU ${item.sku}` : ""}
+                          </p>
+                          <p className="mt-1 break-all text-[10px] text-[#9298a2]">
+                            Product ID: {item.productId}
+                          </p>
+                        </div>
+                      ))}
+                      {(selectedOrder.items || []).length === 0 && (
+                        <p className="text-sm text-[#737985]">No items recorded.</p>
+                      )}
+                    </div>
+                  </DetailSection>
+
+                  <DetailSection title="Payment and totals" icon={CreditCard}>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#737985]">Subtotal</dt>
+                        <dd>{formatPrice(selectedOrder.subtotalPaise, selectedOrder.currency)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#737985]">
+                          Discount{selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ""}
+                        </dt>
+                        <dd>-{formatPrice(selectedOrder.discountPaise, selectedOrder.currency)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3 border-t border-[#eceef1] pt-3 font-semibold">
+                        <dt>Total paid / due</dt>
+                        <dd>{formatPrice(selectedOrder.totalPaise, selectedOrder.currency)}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-4 space-y-2 border-t border-[#eceef1] pt-4 text-xs">
+                      <p>
+                        <span className="text-[#737985]">Gateway: </span>
+                        {selectedOrder.payment?.gateway || "Not available"}
+                      </p>
+                      <p className="break-all">
+                        <span className="text-[#737985]">Razorpay order ID: </span>
+                        {selectedOrder.payment?.razorpayOrderId || "Not available"}
+                      </p>
+                      <p className="break-all">
+                        <span className="text-[#737985]">Razorpay payment ID: </span>
+                        {selectedOrder.payment?.razorpayPaymentId || "Not available"}
+                      </p>
+                    </div>
+                  </DetailSection>
+                </div>
+              </>
+            ) : (
+              <div className="px-6 py-12 text-center">
+                <ShoppingBag size={24} className="mx-auto text-[#9298a2]" />
+                <h2 className="mt-3 text-sm font-semibold">Order details</h2>
+                <p className="mt-1 text-xs leading-5 text-[#737985]">
+                  Select an order to view customer, shipping, items, payment, and total details.
+                </p>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

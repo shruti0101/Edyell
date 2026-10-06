@@ -182,7 +182,8 @@ export default function CustomersPage() {
                       <UserRound size={20} />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold">{selectedCustomer.name}</h2>
+                      
+                      
                       <p className="mt-0.5 text-xs text-[#737985]">Customer profile</p>
                     </div>
                   </div>
