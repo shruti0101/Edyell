@@ -204,6 +204,7 @@ const menuItems = [
 ];
 
 export default function AdminLayout({ children }) {
+  
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);

@@ -17,10 +17,10 @@ export default function Footer() {
       {/* Main Footer */}
       <div className="mx-auto flex min-h-[560px] max-w-[1500px] flex-col justify-between px-6 py-[45px] lg:px-10">
 
-        {/* Footer Content */}
+        
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
 
-          {/* Logo + Information */}
+         
           <div>
             <Image
               src="/edyell-logoo.png"

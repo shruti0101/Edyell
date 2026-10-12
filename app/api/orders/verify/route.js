@@ -1,5 +1,7 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { sendOrderConfirmation } from "@/lib/email";
+import { formatOrderNumber } from "@/lib/orderNumber";
 import { getRazorpayCredentials, verifyRazorpaySignature } from "@/lib/razorpay";
 import Order from "@/models/Order";
 
@@ -55,6 +57,7 @@ export async function POST(request) {
       );
     }
 
+    let confirmationEmailError;
     if (order.status === "paid") {
       if (order.payment.razorpayPaymentId !== razorpay_payment_id) {
         return Response.json(
@@ -75,8 +78,18 @@ export async function POST(request) {
             "payment.razorpayPaymentId": razorpay_payment_id,
           },
         },
-        { new: true },
+        { returnDocument: "after" },
       );
+
+      if (updatedOrder) {
+        try {
+          await sendOrderConfirmation(updatedOrder);
+        } catch (error) {
+          console.error("ORDER CONFIRMATION EMAIL ERROR:", error.message);
+          confirmationEmailError =
+            "Your payment was confirmed, but we couldn't send the confirmation email. Please contact support.";
+        }
+      }
 
       if (!updatedOrder) {
         const currentOrder = await Order.findById(order._id).select(
@@ -97,10 +110,12 @@ export async function POST(request) {
     return Response.json({
       success: true,
       order: {
-        id: order._id.toString(),
+        id: formatOrderNumber(order.orderNumber ?? order._id),
+        orderNumber: order.orderNumber,
         status: "paid",
         totalPaise: order.totalPaise,
         currency: order.currency,
+        ...(confirmationEmailError ? { confirmationEmailError } : {}),
       },
     });
   } catch (error) {

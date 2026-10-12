@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatOrderNumber } from "@/lib/orderNumber";
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Download,
+  LoaderCircle,
   Mail,
   MapPin,
   Package,
   Phone,
   Search,
   ShoppingBag,
+  Trash2,
   UserRound,
   X,
 } from "lucide-react";
@@ -46,7 +50,8 @@ function formatPrice(paise, currency = "INR") {
 
 function getStatusClass(status) {
   if (status === "paid") return "border-green-200 bg-green-50 text-green-800";
-  if (status === "payment_failed") return "border-red-200 bg-red-50 text-red-800";
+  if (status === "payment_failed")
+    return "border-red-200 bg-red-50 text-red-800";
   return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
@@ -67,10 +72,89 @@ export default function OrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [month, setMonth] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [view, setView] = useState("orders");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ page: 1, pages: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [movingToBin, setMovingToBin] = useState(null);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(null);
+
+  async function handleDownloadInvoice(order) {
+    setDownloadingInvoice(order._id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/invoice`);
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || "Unable to download invoice.");
+      }
+
+      const invoice = await response.blob();
+      const downloadUrl = URL.createObjectURL(invoice);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `invoice-${formatOrderNumber(
+        order.orderNumber ?? order._id,
+      ).replace("#", "")}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (downloadError) {
+      setError(downloadError.message || "Unable to download invoice.");
+    } finally {
+      setDownloadingInvoice(null);
+    }
+  }
+
+  async function handleMoveToBin(order) {
+    const orderNumber = formatOrderNumber(order.orderNumber ?? order._id);
+
+    const confirmed = window.confirm(`Move order ${orderNumber} to Bin?`);
+
+    if (!confirmed) return;
+
+    setMovingToBin(order._id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/bin`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to move order to Bin.");
+      }
+
+      setOrders((previousOrders) =>
+        previousOrders.filter((item) => item._id !== order._id),
+      );
+
+      setPagination((previous) => ({
+        ...previous,
+        total: Math.max(0, previous.total - 1),
+      }));
+
+      setSelectedOrder((previous) =>
+        previous?._id === order._id ? null : previous,
+      );
+    } catch (error) {
+      setError(error.message || "Unable to move order to Bin.");
+    } finally {
+      setMovingToBin(null);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,6 +163,10 @@ export default function OrdersPage() {
       limit: "25",
       search,
       status,
+      month,
+      dateFrom,
+      dateTo,
+      view,
     });
 
     fetch(`/api/admin/orders?${params}`, {
@@ -104,7 +192,7 @@ export default function OrdersPage() {
       });
 
     return () => controller.abort();
-  }, [page, search, status]);
+  }, [page, search, status, month, dateFrom, dateTo, view]);
 
   function updateSearch(value) {
     setSearch(value);
@@ -115,6 +203,29 @@ export default function OrdersPage() {
 
   function updateStatus(value) {
     setStatus(value);
+    setPage(1);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  function updateDateFilter(setFilter, value) {
+    setFilter(value);
+    setPage(1);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  function clearDateFilters() {
+    setMonth("");
+    setDateFrom("");
+    setDateTo("");
+    setPage(1);
+    setLoading(true);
+    setSelectedOrder(null);
+  }
+
+  function updateView(value) {
+    setView(value);
     setPage(1);
     setLoading(true);
     setSelectedOrder(null);
@@ -131,7 +242,11 @@ export default function OrdersPage() {
     ? [
         shippingAddress.addressLine1,
         shippingAddress.addressLine2,
-        [shippingAddress.city, shippingAddress.state, shippingAddress.postalCode]
+        [
+          shippingAddress.city,
+          shippingAddress.state,
+          shippingAddress.postalCode,
+        ]
           .filter(Boolean)
           .join(", "),
         shippingAddress.country,
@@ -153,8 +268,10 @@ export default function OrdersPage() {
           </div>
           <p className="text-sm text-[#69707c]">
             {loading
-              ? "Loading orders..."
-              : `${pagination.total} ${pagination.total === 1 ? "order" : "orders"}`}
+              ? view === "bin"
+                ? "Loading bin..."
+                : "Loading orders..."
+              : `${pagination.total} ${view === "bin" ? "in bin" : pagination.total === 1 ? "order" : "orders"}`}
           </p>
         </header>
 
@@ -169,6 +286,33 @@ export default function OrdersPage() {
 
         <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_390px]">
           <section className="min-w-0">
+            <div className="mb-4 flex gap-2" aria-label="Order views">
+              <button
+                type="button"
+                aria-pressed={view === "orders"}
+                onClick={() => updateView("orders")}
+                className={`h-10 border px-4 text-sm font-medium transition-colors ${
+                  view === "orders"
+                    ? "border-[#17191d] bg-[#17191d] text-white"
+                    : "border-[#dfe2e7] bg-white text-[#4d535e] hover:bg-[#f8f9fa]"
+                }`}
+              >
+                Orders
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "bin"}
+                onClick={() => updateView("bin")}
+                className={`inline-flex h-10 items-center gap-2 border px-4 text-sm font-medium transition-colors ${
+                  view === "bin"
+                    ? "border-[#17191d] bg-[#17191d] text-white"
+                    : "border-[#dfe2e7] bg-white text-[#4d535e] hover:bg-[#f8f9fa]"
+                }`}
+              >
+                <Trash2 size={15} />
+                Bin
+              </button>
+            </div>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
               <label className="flex h-11 min-w-0 flex-1 items-center gap-3 border border-[#dfe2e7] bg-white px-3 focus-within:border-[#DA291C]">
                 <Search size={17} className="shrink-0 text-[#818894]" />
@@ -203,17 +347,69 @@ export default function OrdersPage() {
                 <option value="payment_failed">Payment failed</option>
               </select>
             </div>
+            <div className="mb-4 flex flex-col gap-3 border border-[#e1e4e9] bg-white p-3 sm:flex-row sm:items-end">
+              <label className="flex flex-col gap-1 text-xs font-medium text-[#69707c]">
+                Month
+                <input
+                  type="month"
+                  value={month}
+                  onChange={(event) =>
+                    updateDateFilter(setMonth, event.target.value)
+                  }
+                  aria-label="Filter orders by month"
+                  className="h-10 border border-[#dfe2e7] px-3 text-sm text-[#454b55] outline-none focus:border-[#DA291C]"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-[#69707c]">
+                From date
+                <input
+                  type="date"
+                  value={dateFrom}
+                  max={dateTo || undefined}
+                  onChange={(event) =>
+                    updateDateFilter(setDateFrom, event.target.value)
+                  }
+                  aria-label="Filter orders from date"
+                  className="h-10 border border-[#dfe2e7] px-3 text-sm text-[#454b55] outline-none focus:border-[#DA291C]"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-[#69707c]">
+                To date
+                <input
+                  type="date"
+                  value={dateTo}
+                  min={dateFrom || undefined}
+                  onChange={(event) =>
+                    updateDateFilter(setDateTo, event.target.value)
+                  }
+                  aria-label="Filter orders to date"
+                  className="h-10 border border-[#dfe2e7] px-3 text-sm text-[#454b55] outline-none focus:border-[#DA291C]"
+                />
+              </label>
+              {(month || dateFrom || dateTo) && (
+                <button
+                  type="button"
+                  onClick={clearDateFilters}
+                  className="h-10 px-3 text-sm font-medium text-[#69707c] hover:text-[#DA291C]"
+                >
+                  Clear dates
+                </button>
+              )}
+            </div>
 
             <div className="overflow-x-auto border border-[#e1e4e9] bg-white">
-              <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[950px] border-collapse text-left text-sm">
                 <thead className="bg-[#f8f9fa] text-[11px] uppercase tracking-[0.08em] text-[#747b86]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Order</th>
                     <th className="px-4 py-3 font-semibold">Customer</th>
-                    <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">
+                      {view === "bin" ? "Deleted" : "Date"}
+                    </th>
                     <th className="px-4 py-3 font-semibold">Items</th>
                     <th className="px-4 py-3 font-semibold">Total</th>
                     <th className="px-4 py-3 font-semibold">Payment status</th>
+                    <th className="px-4 py-3 font-semibold">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eceef1]">
@@ -232,7 +428,7 @@ export default function OrdersPage() {
                           onClick={() => setSelectedOrder(order)}
                           className="text-left font-semibold text-[#17191d] hover:text-[#DA291C]"
                         >
-                          #{order._id}
+                          {formatOrderNumber(order.orderNumber ?? order._id)}
                         </button>
                       </td>
                       <td className="px-4 py-4">
@@ -241,24 +437,30 @@ export default function OrdersPage() {
                           onClick={() => setSelectedOrder(order)}
                           className="text-left"
                         >
-                          <span className="block font-medium">{order.customer?.name}</span>
+                          <span className="block font-medium">
+                            {order.customer?.name}
+                          </span>
                           <span className="mt-1 block text-xs text-[#737985]">
                             {order.customer?.email}
                           </span>
                         </button>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">
-                        {formatDate(order.createdAt)}
+                        {formatDate(
+                          view === "bin" ? order.deletedAt : order.createdAt,
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">
                         {order.items?.reduce(
-                          (quantity, item) => quantity + Number(item.quantity || 0),
+                          (quantity, item) =>
+                            quantity + Number(item.quantity || 0),
                           0,
                         ) || 0}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 font-medium">
                         {formatPrice(order.totalPaise, order.currency)}
                       </td>
+
                       <td className="px-4 py-4">
                         <span
                           className={`inline-flex whitespace-nowrap border px-2 py-1 text-[11px] font-semibold ${getStatusClass(order.status)}`}
@@ -266,23 +468,69 @@ export default function OrdersPage() {
                           {STATUS_LABELS[order.status] || order.status}
                         </span>
                       </td>
+
+                      <td className="px-4 py-4">
+                        {view === "bin" ? (
+                          <span className="text-xs text-[#737985]">In bin</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleMoveToBin(order)}
+                            disabled={movingToBin === order._id}
+                            title="Move to Bin"
+                            aria-label={`Move order ${formatOrderNumber(
+                              order.orderNumber ?? order._id,
+                            )} to Bin`}
+                            className="inline-flex h-9 items-center justify-center gap-2 border border-red-200 px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {movingToBin === order._id ? (
+                              <LoaderCircle
+                                size={15}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2 size={15} />
+                            )}
+                            <span>Move to Bin</span>
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                   {!loading && orders.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-6 py-14 text-center">
-                        <ShoppingBag size={24} className="mx-auto text-[#9298a2]" />
-                        <p className="mt-3 text-sm font-semibold">No orders found</p>
+                      <td colSpan={7} className="px-6 py-14 text-center">
+                        {view === "bin" ? (
+                          <Trash2
+                            size={24}
+                            className="mx-auto text-[#9298a2]"
+                          />
+                        ) : (
+                          <ShoppingBag
+                            size={24}
+                            className="mx-auto text-[#9298a2]"
+                          />
+                        )}
+                        <p className="mt-3 text-sm font-semibold">
+                          {view === "bin" ? "Bin is empty" : "No orders found"}
+                        </p>
                         <p className="mt-1 text-xs text-[#737985]">
-                          Try another search or payment status.
+                          {view === "bin"
+                            ? "Orders moved to the bin will appear here."
+                            : "Try another search or payment status."}
                         </p>
                       </td>
                     </tr>
                   )}
                   {loading && orders.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-6 py-14 text-center text-sm text-[#737985]">
-                        Loading order records...
+                      <td
+                        colSpan={7}
+                        className="px-6 py-14 text-center text-sm text-[#737985]"
+                      >
+                        {view === "bin"
+                          ? "Loading deleted orders..."
+                          : "Loading order records..."}
                       </td>
                     </tr>
                   )}
@@ -292,7 +540,8 @@ export default function OrdersPage() {
 
             <div className="mt-4 flex items-center justify-between gap-4">
               <p className="text-xs text-[#737985]">
-                Page {pagination.pages ? pagination.page : 0} of {pagination.pages}
+                Page {pagination.pages ? pagination.page : 0} of{" "}
+                {pagination.pages}
               </p>
               <div className="flex gap-2">
                 <button
@@ -326,12 +575,15 @@ export default function OrdersPage() {
                       Order details
                     </p>
                     <h2 className="mt-1 break-all text-lg font-semibold">
-                      #{selectedOrder._id}
+                      {formatOrderNumber(
+                        selectedOrder.orderNumber ?? selectedOrder._id,
+                      )}
                     </h2>
                     <span
                       className={`mt-2 inline-flex border px-2 py-1 text-[11px] font-semibold ${getStatusClass(selectedOrder.status)}`}
                     >
-                      {STATUS_LABELS[selectedOrder.status] || selectedOrder.status}
+                      {STATUS_LABELS[selectedOrder.status] ||
+                        selectedOrder.status}
                     </span>
                   </div>
                   <button
@@ -349,38 +601,54 @@ export default function OrdersPage() {
                     <dl className="space-y-2 text-sm">
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#737985]">Placed</dt>
-                        <dd className="text-right">{formatDate(selectedOrder.createdAt)}</dd>
+                        <dd className="text-right">
+                          {formatDate(selectedOrder.createdAt)}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#737985]">Last updated</dt>
-                        <dd className="text-right">{formatDate(selectedOrder.updatedAt)}</dd>
+                        <dd className="text-right">
+                          {formatDate(selectedOrder.updatedAt)}
+                        </dd>
                       </div>
                     </dl>
                   </DetailSection>
 
                   <DetailSection title="Customer" icon={UserRound}>
-                    <p className="text-sm font-semibold">{selectedOrder.customer?.name}</p>
+                    <p className="text-sm font-semibold">
+                      {selectedOrder.customer?.name}
+                    </p>
                     <a
                       href={`mailto:${selectedOrder.customer?.email || ""}`}
                       className="mt-2 flex items-start gap-2 break-all text-sm hover:text-[#DA291C]"
                     >
-                      <Mail size={15} className="mt-0.5 shrink-0 text-[#737985]" />
+                      <Mail
+                        size={15}
+                        className="mt-0.5 shrink-0 text-[#737985]"
+                      />
                       {selectedOrder.customer?.email || "Email not available"}
                     </a>
                     <a
                       href={`tel:${selectedOrder.customer?.phone || ""}`}
                       className="mt-2 flex items-start gap-2 text-sm hover:text-[#DA291C]"
                     >
-                      <Phone size={15} className="mt-0.5 shrink-0 text-[#737985]" />
+                      <Phone
+                        size={15}
+                        className="mt-0.5 shrink-0 text-[#737985]"
+                      />
                       {selectedOrder.customer?.phone || "Phone not available"}
                     </a>
                   </DetailSection>
 
                   <DetailSection title="Shipping address" icon={MapPin}>
                     <address className="space-y-1 text-sm not-italic leading-5 text-[#4f5661]">
-                      {addressLines.length
-                        ? addressLines.map((line, index) => <p key={`${index}-${line}`}>{line}</p>)
-                        : <p>Address not available</p>}
+                      {addressLines.length ? (
+                        addressLines.map((line, index) => (
+                          <p key={`${index}-${line}`}>{line}</p>
+                        ))
+                      ) : (
+                        <p>Address not available</p>
+                      )}
                     </address>
                   </DetailSection>
 
@@ -394,11 +662,18 @@ export default function OrdersPage() {
                           <div className="flex justify-between gap-3 text-sm">
                             <p className="font-medium">{item.name}</p>
                             <p className="shrink-0 font-medium">
-                              {formatPrice(item.lineTotalPaise, selectedOrder.currency)}
+                              {formatPrice(
+                                item.lineTotalPaise,
+                                selectedOrder.currency,
+                              )}
                             </p>
                           </div>
                           <p className="mt-1 text-xs text-[#737985]">
-                            {item.quantity} × {formatPrice(item.unitPricePaise, selectedOrder.currency)}
+                            {item.quantity} ×{" "}
+                            {formatPrice(
+                              item.unitPricePaise,
+                              selectedOrder.currency,
+                            )}
                             {item.sku ? ` · SKU ${item.sku}` : ""}
                           </p>
                           <p className="mt-1 break-all text-[10px] text-[#9298a2]">
@@ -407,7 +682,9 @@ export default function OrdersPage() {
                         </div>
                       ))}
                       {(selectedOrder.items || []).length === 0 && (
-                        <p className="text-sm text-[#737985]">No items recorded.</p>
+                        <p className="text-sm text-[#737985]">
+                          No items recorded.
+                        </p>
                       )}
                     </div>
                   </DetailSection>
@@ -416,17 +693,36 @@ export default function OrdersPage() {
                     <dl className="space-y-2 text-sm">
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#737985]">Subtotal</dt>
-                        <dd>{formatPrice(selectedOrder.subtotalPaise, selectedOrder.currency)}</dd>
+                        <dd>
+                          {formatPrice(
+                            selectedOrder.subtotalPaise,
+                            selectedOrder.currency,
+                          )}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#737985]">
-                          Discount{selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ""}
+                          Discount
+                          {selectedOrder.couponCode
+                            ? ` (${selectedOrder.couponCode})`
+                            : ""}
                         </dt>
-                        <dd>-{formatPrice(selectedOrder.discountPaise, selectedOrder.currency)}</dd>
+                        <dd>
+                          -
+                          {formatPrice(
+                            selectedOrder.discountPaise,
+                            selectedOrder.currency,
+                          )}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-3 border-t border-[#eceef1] pt-3 font-semibold">
                         <dt>Total paid / due</dt>
-                        <dd>{formatPrice(selectedOrder.totalPaise, selectedOrder.currency)}</dd>
+                        <dd>
+                          {formatPrice(
+                            selectedOrder.totalPaise,
+                            selectedOrder.currency,
+                          )}
+                        </dd>
                       </div>
                     </dl>
                     <div className="mt-4 space-y-2 border-t border-[#eceef1] pt-4 text-xs">
@@ -435,15 +731,37 @@ export default function OrdersPage() {
                         {selectedOrder.payment?.gateway || "Not available"}
                       </p>
                       <p className="break-all">
-                        <span className="text-[#737985]">Razorpay order ID: </span>
-                        {selectedOrder.payment?.razorpayOrderId || "Not available"}
+                        <span className="text-[#737985]">
+                          Razorpay order ID:{" "}
+                        </span>
+                        {selectedOrder.payment?.razorpayOrderId ||
+                          "Not available"}
                       </p>
                       <p className="break-all">
-                        <span className="text-[#737985]">Razorpay payment ID: </span>
-                        {selectedOrder.payment?.razorpayPaymentId || "Not available"}
+                        <span className="text-[#737985]">
+                          Razorpay payment ID:{" "}
+                        </span>
+                        {selectedOrder.payment?.razorpayPaymentId ||
+                          "Not available"}
                       </p>
                     </div>
                   </DetailSection>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadInvoice(selectedOrder)}
+                    disabled={downloadingInvoice === selectedOrder._id}
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 bg-[#17191d] px-4 text-sm font-medium text-white transition-colors hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {downloadingInvoice === selectedOrder._id ? (
+                      <LoaderCircle size={16} className="animate-spin" />
+                    ) : (
+                      <Download size={16} />
+                    )}
+                    {downloadingInvoice === selectedOrder._id
+                      ? "Preparing invoice..."
+                      : "Download invoice"}
+                  </button>
                 </div>
               </>
             ) : (
@@ -451,7 +769,8 @@ export default function OrdersPage() {
                 <ShoppingBag size={24} className="mx-auto text-[#9298a2]" />
                 <h2 className="mt-3 text-sm font-semibold">Order details</h2>
                 <p className="mt-1 text-xs leading-5 text-[#737985]">
-                  Select an order to view customer, shipping, items, payment, and total details.
+                  Select an order to view customer, shipping, items, payment,
+                  and total details.
                 </p>
               </div>
             )}

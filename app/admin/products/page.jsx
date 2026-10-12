@@ -860,9 +860,9 @@ frequentlyBoughtImages:
     setShowForm(false);
   };
 
-  // ===================================================
+ 
   // SAVE
-  // ===================================================
+
 
   const handleSubmit = async () => {
     if (!product.name.trim()) {
@@ -1016,9 +1016,9 @@ frequentlyBoughtImages:
     }
   };
 
-  // ===================================================
+
   // FILTER PRODUCTS
-  // ===================================================
+ 
 
   const filteredProducts =
     useMemo(() => {
@@ -1045,15 +1045,10 @@ frequentlyBoughtImages:
       );
     }, [products, search]);
 
-  // ===================================================
-  // RENDER
-  // ===================================================
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] p-5 md:p-8">
-      {/* =================================================
-          HEADER
-      ================================================= */}
+    
 
       <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
@@ -1079,9 +1074,7 @@ frequentlyBoughtImages:
         </button>
       </div>
 
-      {/* =================================================
-          FORM
-      ================================================= */}
+     
 
       {showForm && (
         <div className="mb-8">
@@ -1089,7 +1082,7 @@ frequentlyBoughtImages:
             <div>
               <h2 className="text-[21px] font-semibold text-black">
                 {editingId
-                  ? "Edit Product"
+                  ? "Edit Product"    
                   : "Add New Product"}
               </h2>
 
@@ -1109,9 +1102,7 @@ frequentlyBoughtImages:
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_350px]">
-            {/* =========================================
-                LEFT
-            ========================================= */}
+        
 
             <div className="space-y-6">
               {/* BASIC INFORMATION */}
@@ -1120,6 +1111,7 @@ frequentlyBoughtImages:
                 title="Basic Information"
                 description="Product name, SKU, category and URL."
               >
+
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Input
                     label="Product Name *"
@@ -1194,6 +1186,8 @@ frequentlyBoughtImages:
                     </select>
                   </div>
                 </div>
+
+
               </Section>
 
               {/* PRICING */}

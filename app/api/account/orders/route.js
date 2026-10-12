@@ -39,15 +39,20 @@ export async function GET() {
 
   try {
     await connectDB();
-    const orders = await Order.find({ userId: decoded.userId })
+    const orders = await Order.find({ userId: decoded.userId, deletedAt: null })
       .select(
-        "customer shippingAddress items currency subtotalPaise discountPaise couponCode totalPaise status payment createdAt",
+        "orderNumber customer shippingAddress items currency subtotalPaise discountPaise couponCode totalPaise status payment createdAt",
       )
       .sort({ createdAt: -1 })
       .limit(50)
       .lean();
 
-    return Response.json({ success: true, orders });
+    const ordersWithInvoice = orders.map((order) => ({
+      ...order,
+      invoiceUrl: `/api/orders/invoice?orderId=${order._id.toString()}`,
+    }));
+
+    return Response.json({ success: true, orders: ordersWithInvoice });
   } catch (error) {
     console.error("ACCOUNT ORDERS GET ERROR:", error);
     return Response.json(

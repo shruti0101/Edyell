@@ -7,6 +7,7 @@ import {
   couponAvailabilityFilter,
 } from "@/lib/couponPricing";
 import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay";
+import { getNextOrderNumber } from "@/lib/orderNumber";
 import Coupon from "@/models/Coupon";
 import Order from "@/models/Order";
 import Product from "@/models/product";
@@ -235,18 +236,33 @@ export async function POST(request) {
       );
     }
 
-    const order = await Order.create({
-      userId,
-      customer,
-      shippingAddress,
-      items,
-      currency: "INR",
-      subtotalPaise,
-      discountPaise,
-      couponCode,
-      totalPaise,
-      status: "payment_pending",
-    });
+    let order;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        order = await Order.create({
+          userId,
+          customer,
+          shippingAddress,
+          items,
+          currency: "INR",
+          subtotalPaise,
+          discountPaise,
+          couponCode,
+          totalPaise,
+          orderNumber: await getNextOrderNumber(Order),
+          status: "payment_pending",
+        });
+        break;
+      } catch (createError) {
+        if (createError?.code !== 11000) {
+          throw createError;
+        }
+      }
+    }
+
+    if (!order) {
+      throw new Error("Unable to assign a unique order number.");
+    }
 
     try {
       const razorpayOrder = await createRazorpayOrder({
@@ -269,6 +285,7 @@ export async function POST(request) {
     return Response.json({
       success: true,
       orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
       razorpayOrderId: order.payment.razorpayOrderId,
       keyId: credentials.keyId,
       amountPaise: totalPaise,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { formatOrderNumber } from "@/lib/orderNumber";
 import { clearCart } from "@/lib/store";
 
 const formatPrice = (paise) =>
@@ -228,6 +229,13 @@ export default function CheckoutClient({ initialCoupon }) {
           email: customer.email,
           contact: customer.phone,
         },
+
+  method: {
+    upi: true,
+  },
+
+
+
         handler: (paymentDetails) =>
           verifyPayment(data.orderId, paymentDetails),
         modal: {
@@ -265,10 +273,15 @@ export default function CheckoutClient({ initialCoupon }) {
           <p className="mt-4 text-sm text-[#666]">
             Your payment was verified and your order has been saved.
           </p>
+          {receipt.confirmationEmailError && (
+            <p className="mt-3 text-sm text-red-700" role="alert">
+              {receipt.confirmationEmailError}
+            </p>
+          )}
           <div className="mt-8 border-y border-[#e5e5e5] py-5 text-sm">
             <div className="flex justify-between gap-4">
               <span className="text-[#666]">Order reference</span>
-              <span className="break-all font-medium">{receipt.id}</span>
+              <span className="break-all font-medium">{formatOrderNumber(receipt.orderNumber ?? receipt.id)}</span>
             </div>
             <div className="mt-3 flex justify-between">
               <span className="text-[#666]">Paid</span>

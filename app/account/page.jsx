@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { formatOrderNumber } from "@/lib/orderNumber";
 import {
   ArrowUpRight,
   Check,
@@ -56,7 +57,8 @@ function formatOrderPrice(value, currency = "INR") {
 
 function orderStatusClass(status) {
   if (status === "paid") return "border-green-200 bg-green-50 text-green-800";
-  if (status === "payment_failed") return "border-red-200 bg-red-50 text-red-800";
+  if (status === "payment_failed")
+    return "border-red-200 bg-red-50 text-red-800";
   return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
@@ -147,7 +149,9 @@ export default function AccountPage() {
     setOrdersError("");
 
     try {
-      const response = await fetch("/api/account/orders", { cache: "no-store" });
+      const response = await fetch("/api/account/orders", {
+        cache: "no-store",
+      });
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -157,7 +161,9 @@ export default function AccountPage() {
       setOrders(data.orders || []);
       setOrdersLoaded(true);
     } catch (loadError) {
-      setOrdersError(loadError.message || "Unable to load your orders. Please try again.");
+      setOrdersError(
+        loadError.message || "Unable to load your orders. Please try again.",
+      );
     } finally {
       setOrdersLoading(false);
     }
@@ -195,7 +201,9 @@ export default function AccountPage() {
       setCopiedCode(code);
       window.setTimeout(() => setCopiedCode(""), 1800);
     } catch {
-      setError(`Copy isn't available here. Use coupon code ${code} at checkout.`);
+      setError(
+        `Copy isn't available here. Use coupon code ${code} at checkout.`,
+      );
     }
   }
 
@@ -225,14 +233,17 @@ export default function AccountPage() {
                 disabled={signingOut}
                 className="inline-flex h-10 items-center gap-2 border border-black/15 bg-white px-4 text-sm font-semibold transition hover:border-[#DA291C] hover:text-[#DA291C] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <LogOut size={16} /> {signingOut ? "Signing out..." : "Sign out"}
+                <LogOut size={16} />{" "}
+                {signingOut ? "Signing out..." : "Sign out"}
               </button>
             </div>
           )}
         </div>
 
         {loading ? (
-          <div className="py-16 text-sm text-black/55">Loading your account...</div>
+          <div className="py-16 text-sm text-black/55">
+            Loading your account...
+          </div>
         ) : !user ? (
           <section className="mx-auto max-w-130 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center border border-black/10 bg-white">
@@ -240,7 +251,8 @@ export default function AccountPage() {
             </div>
             <h2 className="mt-5 text-2xl font-semibold">Sign in to continue</h2>
             <p className="mt-2 text-sm leading-6 text-black/55">
-              Your profile and order information are available after you sign in.
+              Your profile and order information are available after you sign
+              in.
             </p>
             <Link
               href="/login"
@@ -249,14 +261,24 @@ export default function AccountPage() {
               <LogIn size={16} /> Sign in
             </Link>
             <p className="mt-4 text-sm text-black/55">
-              New to EDYELL? <Link className="text-[#DA291C] underline" href="/register">Create an account</Link>
+              New to EDYELL?{" "}
+              <Link className="text-[#DA291C] underline" href="/register">
+                Create an account
+              </Link>
             </p>
             {error && <p className="mt-4 text-sm text-[#DA291C]">{error}</p>}
-            {logoutNotice && <p role="status" className="mt-4 text-sm text-green-700">{logoutNotice}</p>}
+            {logoutNotice && (
+              <p role="status" className="mt-4 text-sm text-green-700">
+                {logoutNotice}
+              </p>
+            )}
           </section>
         ) : (
           <div className="grid gap-8 py-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12 md:py-10">
-            <nav aria-label="Account sections" className="flex gap-2 overflow-x-auto md:block md:space-y-1">
+            <nav
+              aria-label="Account sections"
+              className="flex gap-2 overflow-x-auto md:block md:space-y-1"
+            >
               {accountSections.map((item) => {
                 const Icon = item.icon;
                 const selected = item.id === activeSection;
@@ -268,7 +290,11 @@ export default function AccountPage() {
                       setActiveSection(item.id);
                       setMessage("");
                       setError("");
-                      if (item.id === "orders" && !ordersLoaded && !ordersLoading) {
+                      if (
+                        item.id === "orders" &&
+                        !ordersLoaded &&
+                        !ordersLoading
+                      ) {
                         loadOrders();
                       }
                     }}
@@ -284,32 +310,77 @@ export default function AccountPage() {
 
             <section className="min-w-0">
               <div className="mb-7 flex items-center gap-3 border-b border-black/10 pb-5">
-                {activeItem && <activeItem.icon size={20} strokeWidth={1.7} className="text-[#DA291C]" />}
+                {activeItem && (
+                  <activeItem.icon
+                    size={20}
+                    strokeWidth={1.7}
+                    className="text-[#DA291C]"
+                  />
+                )}
                 <h2 className="text-xl font-semibold">{activeItem?.label}</h2>
               </div>
 
               {activeSection === "profile" && (
                 <form onSubmit={saveProfile} className="max-w-155">
                   <p className="mb-6 text-sm leading-6 text-black/55">
-                    Keep your contact details up to date so we can help with your purchases.
+                    Keep your contact details up to date so we can help with
+                    your purchases.
                   </p>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <label className="text-xs font-semibold text-black/65">
                       Full name
-                      <input required autoComplete="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className={fieldClass} />
+                      <input
+                        required
+                        autoComplete="name"
+                        value={form.name}
+                        onChange={(event) =>
+                          setForm({ ...form, name: event.target.value })
+                        }
+                        className={fieldClass}
+                      />
                     </label>
                     <label className="text-xs font-semibold text-black/65">
                       Email address
-                      <input required type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className={fieldClass} />
+                      <input
+                        required
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={(event) =>
+                          setForm({ ...form, email: event.target.value })
+                        }
+                        className={fieldClass}
+                      />
                     </label>
                     <label className="text-xs font-semibold text-black/65 sm:col-span-2">
                       Phone number
-                      <input type="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={fieldClass} placeholder="Add a phone number" />
+                      <input
+                        type="tel"
+                        autoComplete="tel"
+                        value={form.phone}
+                        onChange={(event) =>
+                          setForm({ ...form, phone: event.target.value })
+                        }
+                        className={fieldClass}
+                        placeholder="Add a phone number"
+                      />
                     </label>
                   </div>
-                  {message && <p role="status" className="mt-4 text-sm text-green-700">{message}</p>}
-                  {error && <p role="alert" className="mt-4 text-sm text-[#DA291C]">{error}</p>}
-                  <button disabled={saving} type="submit" className="mt-6 inline-flex h-11 items-center gap-2 bg-black px-5 text-sm font-semibold text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:opacity-60">
+                  {message && (
+                    <p role="status" className="mt-4 text-sm text-green-700">
+                      {message}
+                    </p>
+                  )}
+                  {error && (
+                    <p role="alert" className="mt-4 text-sm text-[#DA291C]">
+                      {error}
+                    </p>
+                  )}
+                  <button
+                    disabled={saving}
+                    type="submit"
+                    className="mt-6 inline-flex h-11 items-center gap-2 bg-black px-5 text-sm font-semibold text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
                     <Save size={16} /> {saving ? "Saving..." : "Save changes"}
                   </button>
                 </form>
@@ -318,10 +389,14 @@ export default function AccountPage() {
               {activeSection === "orders" && (
                 <div className="max-w-190 space-y-4">
                   {ordersLoading ? (
-                    <p className="py-8 text-sm text-black/55">Loading your orders...</p>
+                    <p className="py-8 text-sm text-black/55">
+                      Loading your orders...
+                    </p>
                   ) : ordersError ? (
                     <div className="border border-red-200 bg-red-50 px-5 py-5">
-                      <p role="alert" className="text-sm text-red-700">{ordersError}</p>
+                      <p role="alert" className="text-sm text-red-700">
+                        {ordersError}
+                      </p>
                       <button
                         type="button"
                         onClick={loadOrders}
@@ -332,12 +407,22 @@ export default function AccountPage() {
                     </div>
                   ) : ordersLoaded && orders.length === 0 ? (
                     <div className="border border-black/10 bg-white px-6 py-10 text-center sm:px-10">
-                      <Package size={28} strokeWidth={1.5} className="mx-auto text-black/45" />
-                      <h3 className="mt-4 text-lg font-semibold">No orders to show yet</h3>
+                      <Package
+                        size={28}
+                        strokeWidth={1.5}
+                        className="mx-auto text-black/45"
+                      />
+                      <h3 className="mt-4 text-lg font-semibold">
+                        No orders to show yet
+                      </h3>
                       <p className="mx-auto mt-2 max-w-97.5 text-sm leading-6 text-black/55">
-                        Orders placed using the email on this account will appear here.
+                        Orders placed using the email on this account will
+                        appear here.
                       </p>
-                      <Link href="/shop" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#DA291C] hover:text-black">
+                      <Link
+                        href="/shop"
+                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#DA291C] hover:text-black"
+                      >
                         Explore the shop <ArrowUpRight size={16} />
                       </Link>
                     </div>
@@ -347,36 +432,64 @@ export default function AccountPage() {
                       const addressLines = [
                         address.addressLine1,
                         address.addressLine2,
-                        [address.city, address.state, address.postalCode].filter(Boolean).join(", "),
+                        [address.city, address.state, address.postalCode]
+                          .filter(Boolean)
+                          .join(", "),
                         address.country,
                       ].filter(Boolean);
 
                       return (
-                        <article key={order._id} className="border border-black/10 bg-white">
+                        <article
+                          key={order._id}
+                          className="border border-black/10 bg-white"
+                        >
                           <div className="flex flex-col gap-3 border-b border-black/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <p className="text-xs text-black/50">Order #{order._id}</p>
-                              <p className="mt-1 text-sm font-semibold">{formatOrderDate(order.createdAt)}</p>
+                              <p className="text-xs text-black/50">
+                                Order{" "}
+                                {formatOrderNumber(
+                                  order.orderNumber ?? order._id,
+                                )}
+                              </p>
+                              <p className="mt-1 text-sm font-semibold">
+                                {formatOrderDate(order.createdAt)}
+                              </p>
                             </div>
-                            <span className={`w-fit border px-2.5 py-1 text-xs font-semibold ${orderStatusClass(order.status)}`}>
+                            <span
+                              className={`w-fit border px-2.5 py-1 text-xs font-semibold ${orderStatusClass(order.status)}`}
+                            >
                               {orderStatusLabels[order.status] || order.status}
                             </span>
                           </div>
 
                           <div className="space-y-5 px-5 py-5">
                             <section>
-                              <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Items</h3>
+                              <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">
+                                Items
+                              </h3>
                               <ul className="mt-3 divide-y divide-black/10">
                                 {(order.items || []).map((item, index) => (
-                                  <li key={`${item.productId || item.name}-${index}`} className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                                  <li
+                                    key={`${item.productId || item.name}-${index}`}
+                                    className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                                  >
                                     <div>
-                                      <p className="text-sm font-medium">{item.name}</p>
+                                      <p className="text-sm font-medium">
+                                        {item.name}
+                                      </p>
                                       <p className="mt-1 text-xs text-black/50">
-                                        {item.quantity} × {formatOrderPrice(item.unitPricePaise, order.currency)}
+                                        {item.quantity} ×{" "}
+                                        {formatOrderPrice(
+                                          item.unitPricePaise,
+                                          order.currency,
+                                        )}
                                       </p>
                                     </div>
                                     <p className="shrink-0 text-sm font-medium">
-                                      {formatOrderPrice(item.lineTotalPaise, order.currency)}
+                                      {formatOrderPrice(
+                                        item.lineTotalPaise,
+                                        order.currency,
+                                      )}
                                     </p>
                                   </li>
                                 ))}
@@ -385,34 +498,77 @@ export default function AccountPage() {
 
                             <div className="grid gap-5 border-t border-black/10 pt-5 sm:grid-cols-2">
                               <section>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Delivery address</h3>
-                                <p className="mt-2 text-sm font-medium">{order.customer?.name}</p>
-                                <p className="mt-1 text-sm leading-5 text-black/60">{addressLines.join(", ") || "Address unavailable"}</p>
-                                <p className="mt-1 text-sm text-black/60">{order.customer?.phone}</p>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">
+                                  Delivery address
+                                </h3>
+                                <p className="mt-2 text-sm font-medium">
+                                  {order.customer?.name}
+                                </p>
+                                <p className="mt-1 text-sm leading-5 text-black/60">
+                                  {addressLines.join(", ") ||
+                                    "Address unavailable"}
+                                </p>
+                                <p className="mt-1 text-sm text-black/60">
+                                  {order.customer?.phone}
+                                </p>
                               </section>
 
                               <section>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Payment summary</h3>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">
+                                  Payment summary
+                                </h3>
                                 <dl className="mt-2 space-y-1.5 text-sm">
                                   <div className="flex justify-between gap-3">
                                     <dt className="text-black/55">Subtotal</dt>
-                                    <dd>{formatOrderPrice(order.subtotalPaise, order.currency)}</dd>
+                                    <dd>
+                                      {formatOrderPrice(
+                                        order.subtotalPaise,
+                                        order.currency,
+                                      )}
+                                    </dd>
                                   </div>
                                   {Number(order.discountPaise) > 0 && (
                                     <div className="flex justify-between gap-3">
-                                      <dt className="text-black/55">Discount{order.couponCode ? ` (${order.couponCode})` : ""}</dt>
-                                      <dd>-{formatOrderPrice(order.discountPaise, order.currency)}</dd>
+                                      <dt className="text-black/55">
+                                        Discount
+                                        {order.couponCode
+                                          ? ` (${order.couponCode})`
+                                          : ""}
+                                      </dt>
+                                      <dd>
+                                        -
+                                        {formatOrderPrice(
+                                          order.discountPaise,
+                                          order.currency,
+                                        )}
+                                      </dd>
                                     </div>
                                   )}
                                   <div className="flex justify-between gap-3 border-t border-black/10 pt-2 font-semibold">
                                     <dt>Total</dt>
-                                    <dd>{formatOrderPrice(order.totalPaise, order.currency)}</dd>
+                                    <dd>
+                                      {formatOrderPrice(
+                                        order.totalPaise,
+                                        order.currency,
+                                      )}
+                                    </dd>
                                   </div>
                                 </dl>
                                 {order.payment?.razorpayPaymentId && (
                                   <p className="mt-2 break-all text-xs text-black/45">
-                                    Payment ID: {order.payment.razorpayPaymentId}
+                                    Payment ID:{" "}
+                                    {order.payment.razorpayPaymentId}
                                   </p>
+                                )}
+                                {order.invoiceUrl && (
+                                  <a
+                                    href={order.invoiceUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="mt-3 inline-flex items-center text-sm font-semibold text-[#DA291C] hover:text-black"
+                                  >
+                                    Download invoice
+                                  </a>
                                 )}
                               </section>
                             </div>
@@ -427,55 +583,109 @@ export default function AccountPage() {
               {activeSection === "rewards" && (
                 <div className="max-w-190">
                   {couponsLoading ? (
-                    <p className="py-8 text-sm text-black/55">Loading current offers...</p>
+                    <p className="py-8 text-sm text-black/55">
+                      Loading current offers...
+                    </p>
                   ) : coupons.length === 0 ? (
                     <div className="border border-black/10 bg-white px-6 py-10">
                       <Gift size={25} className="text-[#DA291C]" />
-                      <h3 className="mt-4 text-lg font-semibold">No active offers right now</h3>
-                      <p className="mt-2 text-sm text-black/55">New coupon offers will appear here when available.</p>
+                      <h3 className="mt-4 text-lg font-semibold">
+                        No active offers right now
+                      </h3>
+                      <p className="mt-2 text-sm text-black/55">
+                        New coupon offers will appear here when available.
+                      </p>
                     </div>
                   ) : (
                     <div className="divide-y divide-black/10 border-y border-black/10">
                       {coupons.map((coupon) => (
-                        <article key={coupon._id || coupon.code} className="grid gap-5 bg-white px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6">
+                        <article
+                          key={coupon._id || coupon.code}
+                          className="grid gap-5 bg-white px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6"
+                        >
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#DA291C]">{coupon.code}</p>
-                            <h3 className="mt-1 text-lg font-semibold">{coupon.title}</h3>
+                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#DA291C]">
+                              {coupon.code}
+                            </p>
+                            <h3 className="mt-1 text-lg font-semibold">
+                              {coupon.title} 
+                            </h3>
+
+
+
                             <p className="mt-1 text-sm leading-6 text-black/55">
-                              {coupon.description || `Save ${coupon.discountType === "percent" ? `${coupon.discountValue}%` : `₹${Number(coupon.discountValue).toFixed(2)}`} on your order.`}
+                              {coupon.description ||
+                                `Save ${coupon.discountType === "percent" ? `${coupon.discountValue}%` : `₹${Number(coupon.discountValue).toFixed(2)}`} on your order.`}
                             </p>
                             {Number(coupon.minimumOrderAmount) > 0 && (
-                              <p className="mt-2 text-xs text-black/45">Minimum order ₹{Number(coupon.minimumOrderAmount).toFixed(2)}</p>
+                              <p className="mt-2 text-xs text-black/45">
+                                Minimum order ₹
+                                {Number(coupon.minimumOrderAmount).toFixed(2)}
+                              </p>
                             )}
                           </div>
-                          <button type="button" onClick={() => copyCoupon(coupon.code)} className="inline-flex h-10 items-center justify-center gap-2 border border-black/15 px-4 text-sm font-semibold transition hover:border-[#DA291C] hover:text-[#DA291C]">
-                            {copiedCode === coupon.code ? <Check size={16} /> : <Copy size={16} />}
-                            {copiedCode === coupon.code ? "Copied" : "Copy code"}
+                          <button
+                            type="button"
+                            onClick={() => copyCoupon(coupon.code)}
+                            className="inline-flex h-10 items-center justify-center gap-2 border border-black/15 px-4 text-sm font-semibold transition hover:border-[#DA291C] hover:text-[#DA291C]"
+                          >
+                            {copiedCode === coupon.code ? (
+                              <Check size={16} />
+                            ) : (
+                              <Copy size={16} />
+                            )}
+                            {copiedCode === coupon.code
+                              ? "Copied"
+                              : "Copy code"}
                           </button>
                         </article>
                       ))}
                     </div>
                   )}
-                  {error && <p role="alert" className="mt-4 text-sm text-[#DA291C]">{error}</p>}
+                  {error && (
+                    <p role="alert" className="mt-4 text-sm text-[#DA291C]">
+                      {error}
+                    </p>
+                  )}
                 </div>
               )}
 
               {activeSection === "help" && (
                 <div className="grid max-w-190 gap-4 sm:grid-cols-2">
-                  <a href="tel:+919321935357" className="border border-black/10 bg-white p-5 transition hover:border-[#DA291C]">
+                  <a
+                    href="tel:+919321935357"
+                    className="border border-black/10 bg-white p-5 transition hover:border-[#DA291C]"
+                  >
                     <Headphones size={21} className="text-[#DA291C]" />
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-black/45">Call EDYELL customer care</p>
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-black/45">
+                      Call EDYELL customer care
+                    </p>
                     <p className="mt-1 text-lg font-semibold">+91 9321935357</p>
-                    <p className="mt-2 text-xs text-black/50">Monday to Friday, 9:00 to 20:00</p>
+                    <p className="mt-2 text-xs text-black/50">
+                      Monday to Friday, 9:00 to 20:00
+                    </p>
                   </a>
-                  <Link href="/contact-us" className="border border-black/10 bg-white p-5 transition hover:border-[#DA291C]">
+                  <Link
+                    href="/contact-us"
+                    className="border border-black/10 bg-white p-5 transition hover:border-[#DA291C]"
+                  >
                     <ArrowUpRight size={21} className="text-[#DA291C]" />
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-black/45">Need more help?</p>
-                    <p className="mt-1 text-lg font-semibold">Contact our team</p>
-                    <p className="mt-2 text-xs text-black/50">Email and support options</p>
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-black/45">
+                      Need more help?
+                    </p>
+                    <p className="mt-1 text-lg font-semibold">
+                      Contact our team
+                    </p>
+                    <p className="mt-2 text-xs text-black/50">
+                      Email and support options
+                    </p>
                   </Link>
-                  <Link href="/faqs" className="border border-black/10 bg-white p-5 text-sm font-semibold transition hover:border-[#DA291C] sm:col-span-2">
-                    Browse frequently asked questions <ArrowUpRight size={15} className="ml-1 inline" />
+                  <Link
+                    href="/faqs"
+                    className="border border-black/10 bg-white p-5 text-sm font-semibold transition hover:border-[#DA291C] sm:col-span-2"
+                  >
+                    Browse frequently asked questions{" "}
+                    <ArrowUpRight size={15} className="ml-1 inline" />
                   </Link>
                 </div>
               )}
@@ -483,14 +693,36 @@ export default function AccountPage() {
               {activeSection === "policies" && (
                 <div className="max-w-175 divide-y divide-black/10 border-y border-black/10">
                   {[
-                    { title: "Warranty terms", description: "Coverage, eligibility and service terms.", href: "/warranty-terms" },
-                    { title: "After-sales service", description: "Service instructions, warranty period and logistics.", href: "/after-sales-service" },
-                    { title: "FAQs", description: "Answers to common product and support questions.", href: "/faqs" },
+                    {
+                      title: "Warranty terms",
+                      description: "Coverage, eligibility and service terms.",
+                      href: "/warranty-terms",
+                    },
+                    {
+                      title: "After-sales service",
+                      description:
+                        "Service instructions, warranty period and logistics.",
+                      href: "/after-sales-service",
+                    },
+                    {
+                      title: "FAQs",
+                      description:
+                        "Answers to common product and support questions.",
+                      href: "/faqs",
+                    },
                   ].map((policy) => (
-                    <Link key={policy.href} href={policy.href} className="flex items-center justify-between gap-4 py-5 transition hover:text-[#DA291C]">
+                    <Link
+                      key={policy.href}
+                      href={policy.href}
+                      className="flex items-center justify-between gap-4 py-5 transition hover:text-[#DA291C]"
+                    >
                       <span>
-                        <span className="block text-sm font-semibold">{policy.title}</span>
-                        <span className="mt-1 block text-xs text-black/50">{policy.description}</span>
+                        <span className="block text-sm font-semibold">
+                          {policy.title}
+                        </span>
+                        <span className="mt-1 block text-xs text-black/50">
+                          {policy.description}
+                        </span>
                       </span>
                       <ArrowUpRight size={18} className="shrink-0" />
                     </Link>

@@ -44,10 +44,16 @@ const orderSchema = new mongoose.Schema(
     discountPaise: { type: Number, required: true, default: 0, min: 0 },
     couponCode: { type: String, default: "", trim: true, uppercase: true },
     totalPaise: { type: Number, required: true, min: 0 },
+    orderNumber: { type: Number, unique: true, sparse: true, min: 1, index: true },
     status: {
       type: String,
       enum: ["payment_pending", "paid", "payment_failed"],
       default: "payment_pending",
+      index: true,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
       index: true,
     },
     payment: {
