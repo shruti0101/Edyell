@@ -127,7 +127,7 @@ export async function GET(request) {
     const [orders, total] = await Promise.all([
       Order.find(filter)
         .select(
-          "orderNumber customer shippingAddress items currency subtotalPaise discountPaise couponCode totalPaise status payment createdAt updatedAt deletedAt",
+          "orderNumber customer shippingAddress items currency subtotalPaise discountPaise couponCode totalPaise status trackingNumber payment createdAt updatedAt deletedAt",
         )
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)

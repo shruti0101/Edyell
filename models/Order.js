@@ -51,6 +51,7 @@ const orderSchema = new mongoose.Schema(
       default: "payment_pending",
       index: true,
     },
+    trackingNumber: { type: String, default: "", trim: true, maxlength: 100 },
     deletedAt: {
       type: Date,
       default: null,

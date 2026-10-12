@@ -13,9 +13,11 @@ import {
   MapPin,
   Package,
   Phone,
+  Send,
   Search,
   ShoppingBag,
   Trash2,
+  Truck,
   UserRound,
   X,
 } from "lucide-react";
@@ -82,6 +84,9 @@ export default function OrdersPage() {
   const [error, setError] = useState("");
   const [movingToBin, setMovingToBin] = useState(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(null);
+  const [trackingNumber, setTrackingNumber] = useState("");
+  const [sendingTrackingEmail, setSendingTrackingEmail] = useState(null);
+  const [trackingNotice, setTrackingNotice] = useState("");
 
   async function handleDownloadInvoice(order) {
     setDownloadingInvoice(order._id);
@@ -110,6 +115,64 @@ export default function OrdersPage() {
       setError(downloadError.message || "Unable to download invoice.");
     } finally {
       setDownloadingInvoice(null);
+    }
+  }
+
+  function selectOrder(order) {
+    setSelectedOrder(order);
+    setTrackingNumber(order.trackingNumber || "");
+    setTrackingNotice("");
+  }
+
+  function saveTrackingNumberInState(orderId, value) {
+    setOrders((previousOrders) =>
+      previousOrders.map((order) =>
+        order._id === orderId ? { ...order, trackingNumber: value } : order,
+      ),
+    );
+    setSelectedOrder((previousOrder) =>
+      previousOrder?._id === orderId
+        ? { ...previousOrder, trackingNumber: value }
+        : previousOrder,
+    );
+    setTrackingNumber(value);
+  }
+
+  async function handleSendTrackingEmail() {
+    if (!selectedOrder) return;
+
+    const order = selectedOrder;
+    const value = trackingNumber.trim();
+    if (!value) return;
+
+    setSendingTrackingEmail(order._id);
+    setTrackingNotice("");
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/orders/${order._id}/tracking`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trackingNumber: value }),
+        },
+      );
+      const data = await response.json();
+
+      if (data.trackingNumberSaved) {
+        saveTrackingNumberInState(order._id, data.trackingNumber || value);
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to send the tracking email.");
+      }
+
+      setTrackingNotice(data.message);
+    } catch (sendError) {
+      setError(sendError.message || "Unable to send the tracking email.");
+    } finally {
+      setSendingTrackingEmail(null);
     }
   }
 
@@ -425,7 +488,7 @@ export default function OrdersPage() {
                       <td className="px-4 py-4">
                         <button
                           type="button"
-                          onClick={() => setSelectedOrder(order)}
+                          onClick={() => selectOrder(order)}
                           className="text-left font-semibold text-[#17191d] hover:text-[#DA291C]"
                         >
                           {formatOrderNumber(order.orderNumber ?? order._id)}
@@ -434,7 +497,7 @@ export default function OrdersPage() {
                       <td className="px-4 py-4">
                         <button
                           type="button"
-                          onClick={() => setSelectedOrder(order)}
+                          onClick={() => selectOrder(order)}
                           className="text-left"
                         >
                           <span className="block font-medium">
@@ -650,6 +713,53 @@ export default function OrdersPage() {
                         <p>Address not available</p>
                       )}
                     </address>
+                  </DetailSection>
+
+                  <DetailSection title="Shipment tracking" icon={Truck}>
+                    <label
+                      htmlFor="order-tracking-number"
+                      className="mb-2 block text-xs font-medium text-[#69707c]"
+                    >
+                      Tracking number
+                    </label>
+                    <input
+                      id="order-tracking-number"
+                      type="text"
+                      value={trackingNumber}
+                      maxLength={100}
+                      onChange={(event) => {
+                        setTrackingNumber(event.target.value);
+                        setTrackingNotice("");
+                      }}
+                      placeholder="Enter tracking number"
+                      className="h-10 w-full border border-[#dfe2e7] px-3 text-sm outline-none focus:border-[#DA291C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSendTrackingEmail}
+                      disabled={
+                        !trackingNumber.trim() ||
+                        sendingTrackingEmail === selectedOrder._id
+                      }
+                      className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 border border-[#17191d] bg-[#17191d] px-4 text-sm font-medium text-white transition-colors hover:border-[#DA291C] hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {sendingTrackingEmail === selectedOrder._id ? (
+                        <LoaderCircle size={16} className="animate-spin" />
+                      ) : (
+                        <Send size={15} />
+                      )}
+                      {sendingTrackingEmail === selectedOrder._id
+                        ? "Sending email..."
+                        : "Save and send email"}
+                    </button>
+                    {trackingNotice && (
+                      <p
+                        role="status"
+                        className="mt-2 text-xs text-green-700"
+                      >
+                        {trackingNotice}
+                      </p>
+                    )}
                   </DetailSection>
 
                   <DetailSection title="Items" icon={Package}>
