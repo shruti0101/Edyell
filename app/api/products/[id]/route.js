@@ -2,9 +2,7 @@ import { connectDB } from "@/lib/db";
 import Category from "@/models/category";
 import Product from "@/models/product";
 
-// =====================================================
-// GET SINGLE PRODUCT
-// =====================================================
+
 
 export async function GET(req, { params }) {
   try {

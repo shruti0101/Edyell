@@ -131,6 +131,7 @@ export default function WishlistPage() {
                     <div className="mt-4 flex gap-2">
                       <button
                         type="button"
+                        disabled={product.outOfStock}
                         onClick={() => {
                           dispatch(
                             addItem({
@@ -145,9 +146,9 @@ export default function WishlistPage() {
                           );
                           dispatch(openCart());
                         }}
-                        className="flex h-[40px] flex-1 items-center justify-center gap-2 bg-black text-[10px] font-semibold uppercase tracking-[0.06em] text-white transition hover:bg-[#DA291C]"
+                        className="flex h-[40px] flex-1 items-center justify-center gap-2 bg-black text-[10px] font-semibold uppercase tracking-[0.06em] text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-400"
                       >
-                        Add to cart
+                        {product.outOfStock ? "Out of stock" : "Add to cart"}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="20"

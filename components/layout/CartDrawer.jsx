@@ -112,16 +112,58 @@
 
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { closeCart, updateQuantity } from "@/lib/store";
+import { closeCart, syncAvailability, updateQuantity } from "@/lib/store";
 import Link from "next/link";
 
 export default function CartDrawer() {
   const dispatch = useDispatch();
   const cart = useSelector((state) => state.cart);
   const isOpen = useSelector((state) => state.isCartOpen);
+  const cartItemIds = cart.map((item) => item.id).join(",");
+
+  useEffect(() => {
+    if (!cartItemIds) return;
+
+    let cancelled = false;
+
+    const refreshAvailability = async () => {
+      try {
+        const response = await fetch("/api/products", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Unable to refresh cart product availability.");
+        }
+
+        const products = await response.json();
+        if (!Array.isArray(products)) {
+          throw new Error("The product availability response was invalid.");
+        }
+
+        if (cancelled) return;
+
+        const availability = Object.fromEntries(
+          products.map((product) => [
+            String(product._id),
+            Boolean(product.outOfStock),
+          ]),
+        );
+        dispatch(syncAvailability(availability));
+      } catch (error) {
+        console.error("CART AVAILABILITY SYNC ERROR:", error);
+      }
+    };
+
+    refreshAvailability();
+    window.addEventListener("focus", refreshAvailability);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refreshAvailability);
+    };
+  }, [cartItemIds, dispatch, isOpen]);
 
   const itemCount = cart.reduce(
     (total, item) => total + item.quantity,
@@ -240,10 +282,17 @@ export default function CartDrawer() {
                       ₹{Number(item.price || 0).toFixed(2)}
                     </p>
 
+                    {item.outOfStock && (
+                      <p className="mt-1 text-[11px] font-semibold text-[#DA291C]">
+                        Out of stock — remove this item to continue
+                      </p>
+                    )}
+
                     {/* Quantity */}
                     <div className="mt-2 flex h-[28px] w-[86px] items-center border border-[#ccc]">
                       <button
                         type="button"
+                        disabled={item.outOfStock}
                         onClick={() =>
                           dispatch(
                             updateQuantity({
@@ -253,7 +302,7 @@ export default function CartDrawer() {
                           )
                         }
                         aria-label="Decrease quantity"
-                        className="flex h-full w-[28px] items-center justify-center transition hover:bg-[#f5f5f5]"
+                        className="flex h-full w-[28px] items-center justify-center transition hover:bg-[#f5f5f5] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Minus size={12} />
                       </button>
@@ -302,10 +351,12 @@ export default function CartDrawer() {
           >
             <button
               type="button"
-              disabled={!cart.length}
+              disabled={!cart.length || cart.some((item) => item.outOfStock)}
               className="h-[48px] w-full bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-[#ddd]"
             >
-              Checkout
+              {cart.some((item) => item.outOfStock)
+                ? "Remove out-of-stock items"
+                : "Checkout"}
             </button>
           </Link>
         </div>

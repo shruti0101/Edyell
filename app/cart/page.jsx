@@ -15,6 +15,7 @@ export default function CartPage() {
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [couponNotice, setCouponNotice] = useState("");
+  const hasOutOfStockItems = cart.some((item) => item.outOfStock);
   const subtotal = cart.reduce(
     (total, item) => total + Number(item.price || 0) * item.quantity,
     0
@@ -105,6 +106,11 @@ export default function CartPage() {
                       <div>
                         <Link href={`/product/${item.slug || item.id}`} className="text-[15px] font-semibold hover:text-[#DA291C] sm:text-[18px]">{item.name}</Link>
                         <p className="mt-2 text-[14px] text-[#555]">₹{Number(item.price || 0).toFixed(2)}</p>
+                        {item.outOfStock && (
+                          <p className="mt-1 text-[12px] font-semibold text-[#DA291C]">
+                            Out of stock — remove this item to continue
+                          </p>
+                        )}
                       </div>
                       <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, quantity: 0 }))} aria-label={`Remove ${item.name}`} className="text-[#777] transition hover:text-[#DA291C]"><Trash2 size={17} /></button>
                     </div>
@@ -112,7 +118,7 @@ export default function CartPage() {
                       <div className="flex h-[34px] w-[105px] items-center border border-[#ccc]">
                         <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))} aria-label="Decrease quantity" className="flex h-full w-[34px] items-center justify-center"><Minus size={13} /></button>
                         <span className="flex-1 text-center text-[13px]">{item.quantity}</span>
-                        <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))} aria-label="Increase quantity" className="flex h-full w-[34px] items-center justify-center"><Plus size={13} /></button>
+                        <button type="button" disabled={item.outOfStock} onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))} aria-label="Increase quantity" className="flex h-full w-[34px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"><Plus size={13} /></button>
                       </div>
                       <p className="text-[15px] font-semibold">₹{(Number(item.price || 0) * item.quantity).toFixed(2)}</p>
                     </div>
@@ -155,14 +161,24 @@ export default function CartPage() {
               </div>
               <div className="mt-5 flex justify-between text-[17px] font-semibold"><span>Total</span><span>₹{total.toFixed(2)}</span></div>
               <Link
+                aria-disabled={hasOutOfStockItems}
+                onClick={(event) => {
+                  if (hasOutOfStockItems) event.preventDefault();
+                }}
                 href={
                   appliedCoupon && couponEligible
                     ? `/checkout?coupon=${encodeURIComponent(appliedCoupon.code)}`
                     : "/checkout"
                 }
-                className="mt-6 flex h-[48px] w-full items-center justify-center bg-black text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#DA291C]"
+                className={`mt-6 flex h-[48px] w-full items-center justify-center text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition ${
+                  hasOutOfStockItems
+                    ? "cursor-not-allowed bg-gray-400"
+                    : "bg-black hover:bg-[#DA291C]"
+                }`}
               >
-                Proceed to checkout
+                {hasOutOfStockItems
+                  ? "Remove out-of-stock items to continue"
+                  : "Proceed to checkout"}
               </Link>
               <Link href="/" className="mt-4 block text-center text-[12px] text-[#555] underline underline-offset-4">Continue shopping</Link>
             </aside>

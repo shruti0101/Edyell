@@ -104,32 +104,32 @@ export default function SupportSection() {
                 </div>
 
                 {/* BUTTON */}
-<button
-  type="button"
-  className="group absolute bottom-[29px] left-[29px] flex h-[37px] w-[133px] cursor-pointer items-center justify-center gap-[8px] rounded-full border border-[#D2D2D2] bg-white font-roboto text-[10px] font-normal text-black transition hover:border-[#DA291C] hover:bg-[#DA291C] hover:text-white"
->
-  <span className="text-[10px] font-semibold leading-none">
-    {item.button}
-  </span>
+                <button
+                  type="button"
+                  className="group absolute bottom-[29px] left-[29px] flex h-[37px] w-[133px] cursor-pointer items-center justify-center gap-[8px] rounded-full border border-[#D2D2D2] bg-white font-roboto text-[10px] font-normal text-black transition hover:border-[#DA291C] hover:bg-[#DA291C] hover:text-white"
+                >
+                  <span className="text-[10px] font-semibold leading-none">
+                    {item.button}
+                  </span>
 
-  <span className="flex items-center justify-center">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="5"
-      height="8"
-      viewBox="0 0 5 8"
-      fill="none"
-    >
-      <path
-        d="M0.599609 6.60001L3.59961 3.59999L0.599609 0.600006"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  </span>
-</button>
+                  <span className="flex items-center justify-center">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="5"
+                      height="8"
+                      viewBox="0 0 5 8"
+                      fill="none"
+                    >
+                      <path
+                        d="M0.599609 6.60001L3.59961 3.59999L0.599609 0.600006"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
               </div>
             );
           })}

@@ -130,6 +130,11 @@ function ProductCard({ product }) {
               alt={product.name}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
+            {product.outOfStock && (
+              <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                Out of stock
+              </span>
+            )}
           </div>
 
           {/* Product Details */}
@@ -192,7 +197,15 @@ function ProductCard({ product }) {
       group-hover:translate-y-0
       group-hover:opacity-100
       group-hover:pointer-events-auto
+      disabled:cursor-not-allowed
+      disabled:bg-gray-400
     "
+        disabled={product.outOfStock}
+        aria-label={
+          product.outOfStock
+            ? `${product.name} is out of stock`
+            : `Add ${product.name} to cart`
+        }
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -212,7 +225,9 @@ function ProductCard({ product }) {
           dispatch(openCart());
         }}
       >
-        <svg
+        {product.outOfStock ? (
+          <span className="text-[12px] font-semibold uppercase">Out of stock</span>
+        ) : <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"
           height="24"
@@ -227,12 +242,13 @@ function ProductCard({ product }) {
             d="M17.224 15.5391H10.5625C10.3201 15.5391 10.0876 15.4428 9.91616 15.2713C9.74474 15.0999 9.64844 14.8674 9.64844 14.625C9.64844 14.3826 9.74474 14.1501 9.91616 13.9787C10.0876 13.8072 10.3201 13.7109 10.5625 13.7109H17.224C18.203 13.7109 19.0846 13.0934 19.4188 12.1733L21.0976 7.55523C21.1778 7.33383 21.1463 7.09719 21.0113 6.90422C20.9463 6.81016 20.8593 6.73341 20.7578 6.68066C20.6564 6.62791 20.5436 6.60075 20.4293 6.60156H8.93648C8.69406 6.60156 8.46157 6.50526 8.29014 6.33384C8.11873 6.16242 8.02242 5.92992 8.02242 5.6875C8.02242 5.44508 8.11873 5.21258 8.29014 5.04116C8.46157 4.86974 8.69406 4.77344 8.93648 4.77344H20.4293C21.257 4.77344 22.034 5.17766 22.5093 5.85609C22.9846 6.53453 23.0984 7.40289 22.816 8.18086L21.1372 12.7989C20.541 14.4381 18.9688 15.5401 17.224 15.5401V15.5391ZM7.3125 23.6641C5.68852 23.6641 4.36719 22.3427 4.36719 20.7188C4.36719 19.0948 5.68852 17.7734 7.3125 17.7734C8.93648 17.7734 10.2578 19.0948 10.2578 20.7188C10.2578 22.3427 8.93648 23.6641 7.3125 23.6641ZM7.3125 19.6016C6.69602 19.6016 6.19531 20.1023 6.19531 20.7188C6.19531 21.3352 6.69602 21.8359 7.3125 21.8359C7.92898 21.8359 8.42969 21.3352 8.42969 20.7188C8.42969 20.1023 7.92898 19.6016 7.3125 19.6016ZM18.6875 23.6641C17.0635 23.6641 15.7422 22.3427 15.7422 20.7188C15.7422 19.0948 17.0635 17.7734 18.6875 17.7734C20.3115 17.7734 21.6328 19.0948 21.6328 20.7188C21.6328 22.3427 20.3115 23.6641 18.6875 23.6641ZM18.6875 19.6016C18.071 19.6016 17.5703 20.1023 17.5703 20.7188C17.5703 21.3352 18.071 21.8359 18.6875 21.8359C19.304 21.8359 19.8047 21.3352 19.8047 20.7188C19.8047 20.1023 19.304 19.6016 18.6875 19.6016Z"
             fill="white"
           />
-        </svg>
+        </svg>}
 
-        <span className="text-[17px] cursor-pointer">
-          {" "}
-          ${Number(product.price || 0).toFixed(2)}
-        </span>
+        {!product.outOfStock && (
+          <span className="text-[17px] cursor-pointer">
+            ${Number(product.price || 0).toFixed(2)}
+          </span>
+        )}
       </button>
     </div>
   );

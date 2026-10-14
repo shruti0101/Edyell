@@ -63,6 +63,11 @@ const ProductSchema = new mongoose.Schema(
       default: true,
     },
 
+    outOfStock: {
+      type: Boolean,
+      default: false,
+    },
+
     // --------------------------------------------------
     // STATUS
     // --------------------------------------------------

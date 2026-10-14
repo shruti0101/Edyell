@@ -158,7 +158,7 @@ export async function POST(request) {
       _id: { $in: [...quantities.keys()] },
       active: true,
     })
-      .select("name sku price images mainImage stock trackInventory")
+      .select("name sku price images mainImage stock trackInventory outOfStock")
       .lean();
 
     if (products.length !== quantities.size) {
@@ -170,6 +170,9 @@ export async function POST(request) {
 
     const items = products.map((product) => {
       const quantity = quantities.get(String(product._id));
+      if (product.outOfStock) {
+        throw new Error(`OUT_OF_STOCK:${product.name}`);
+      }
       if (product.trackInventory && quantity > Number(product.stock || 0)) {
         throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
       }
@@ -316,6 +319,15 @@ export async function POST(request) {
         {
           success: false,
           message: `${error.message.slice("INSUFFICIENT_STOCK:".length)} does not have enough stock.`,
+        },
+        { status: 409 },
+      );
+    }
+    if (error.message?.startsWith("OUT_OF_STOCK:")) {
+      return Response.json(
+        {
+          success: false,
+          message: `${error.message.slice("OUT_OF_STOCK:".length)} is out of stock.`,
         },
         { status: 409 },
       );

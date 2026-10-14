@@ -512,8 +512,9 @@ const bundleTotal = frequentlyBoughtProducts
   .reduce((total, item) => total + Number(item.price || 0), 0);
 
 const handleAddAllToCart = () => {
-  const selectedProducts = frequentlyBoughtProducts.filter((item) =>
-    selectedBundleItems.includes(String(item._id))
+  const selectedProducts = frequentlyBoughtProducts.filter(
+    (item) =>
+      selectedBundleItems.includes(String(item._id)) && !item.outOfStock
   );
 
   if (!selectedProducts.length) {
@@ -750,6 +751,7 @@ const handleAddAllToCart = () => {
             {/* <p className="mt-[5px] text-[10px] text-[#777]">
               Tax included.
             </p> */}
+            
 
             {/* VARIANT */}
 
@@ -775,6 +777,12 @@ const handleAddAllToCart = () => {
 
             {/* QUANTITY */}
 
+            {product.outOfStock && (
+              <p role="status" className="mt-[20px] text-sm font-semibold text-[#DA291C]">
+                Out of stock
+              </p>
+            )}
+
             <div className="mt-[20px]">
 
               <p className="mb-[8px] text-[12px] font-medium">
@@ -784,10 +792,11 @@ const handleAddAllToCart = () => {
               <div className="flex h-[38px] w-[115px] items-center border border-[#ccc]">
 
                 <button
+                  disabled={product.outOfStock}
                   onClick={() =>
                     setQuantity((q) => Math.max(1, q - 1))
                   }
-                  className="flex h-full w-[35px] items-center justify-center"
+                  className="flex h-full w-[35px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus size={12} />
                 </button>
@@ -797,8 +806,9 @@ const handleAddAllToCart = () => {
                 </span>
 
                 <button
+                  disabled={product.outOfStock}
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex h-full w-[35px] items-center justify-center"
+                  className="flex h-full w-[35px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={12} />
                 </button>
@@ -811,6 +821,7 @@ const handleAddAllToCart = () => {
 
             <button
               type="button"
+              disabled={product.outOfStock}
               onClick={() => {
                 dispatch(addItem({
                   item: {
@@ -824,11 +835,15 @@ const handleAddAllToCart = () => {
                 }));
                 dispatch(openCart());
               }}
-              className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white"
+              className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500"
             >
-              <span>Add to cart</span>
-              <span className="text-[18px] leading-none">•</span>
-              <span>${product.price}</span>
+              <span>{product.outOfStock ? "Out of stock" : "Add to cart"}</span>
+              {!product.outOfStock && (
+                <>
+                  <span className="text-[18px] leading-none">•</span>
+                  <span>${product.price}</span>
+                </>
+              )}
             </button>
 
             {/* BUY NOW */}
@@ -1110,7 +1125,8 @@ const handleAddAllToCart = () => {
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => toggleBundleItem(item._id)}
-                  className="h-[15px] w-[15px] cursor-pointer accent-black"
+                  disabled={item.outOfStock}
+                  className="h-[15px] w-[15px] cursor-pointer accent-black disabled:cursor-not-allowed"
                 />
               </label>
 

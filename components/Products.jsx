@@ -157,7 +157,6 @@ function ProductCard({ product }) {
 
       {/* Image */}
       <div className="relative h-[310px] pt-15 w-[310px] bg-[#E5E5E5]">
-
         <Image
           src={product.image}
           alt={product.name}
@@ -167,6 +166,11 @@ function ProductCard({ product }) {
           className="object-contain p-[22px]"
         />
 
+        {product.outOfStock && (
+          <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+            Out of stock
+          </span>
+        )}
       </div>
 
 
@@ -248,7 +252,12 @@ function ProductCard({ product }) {
 <div className="absolute bottom-[6px] left-[12px] flex h-[30px] w-[270px]">
   <button
     type="button"
-    aria-label={`Add ${product.name} to cart`}
+    aria-label={
+      product.outOfStock
+        ? `${product.name} is out of stock`
+        : `Add ${product.name} to cart`
+    }
+    disabled={product.outOfStock}
     onClick={() => {
       dispatch(
         addItem({
@@ -269,12 +278,21 @@ function ProductCard({ product }) {
       font-normal
       text-white
       hover:bg-[#dc211b]
+      disabled:cursor-not-allowed
+      disabled:bg-gray-400
     "
   >
-    Buy Now
+    {product.outOfStock ? "Out of stock" : "Buy Now"}
   </button>
 
   <button
+    type="button"
+    disabled={product.outOfStock}
+    aria-label={
+      product.outOfStock
+        ? `${product.name} is out of stock`
+        : `Add ${product.name} to cart`
+    }
     className="
       flex
       w-[67px]
@@ -284,6 +302,9 @@ function ProductCard({ product }) {
       border-[#f32720]
       bg-white
       text-[#f32720]
+      disabled:cursor-not-allowed
+      disabled:border-gray-400
+      disabled:text-gray-400
     "
   >
    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="18" viewBox="0 0 22 18" fill="none">

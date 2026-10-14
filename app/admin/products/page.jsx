@@ -85,6 +85,7 @@ const emptyProduct = {
 
   stock: 0,
   trackInventory: true,
+  outOfStock: false,
 
   active: true,
   featured: false,
@@ -463,9 +464,9 @@ export default function ProductsPage() {
 
 
 
-// ===================================================
+
 // UPLOAD PRODUCT DETAIL IMAGES
-// ===================================================
+
 
 const uploadDetailImages = async (files) => {
   if (!files?.length) return;
@@ -516,9 +517,9 @@ const uploadDetailImages = async (files) => {
 
 
 
-// ===================================================
+
 // REMOVE PRODUCT DETAIL IMAGE
-// ===================================================
+
 
 const removeDetailImage = (index) => {
   setProduct((prev) => ({
@@ -566,9 +567,9 @@ const removeDetailImage = (index) => {
     }
   };
 
-  // ===================================================
+
   // REMOVE IMAGE
-  // ===================================================
+
 
   const removeImage = (index) => {
     setProduct((prev) => {
@@ -596,9 +597,9 @@ const removeDetailImage = (index) => {
     });
   };
 
-  // ===================================================
+  
   // ADD COLOR
-  // ===================================================
+ 
 
   const addColor = () => {
     setProduct((prev) => ({
@@ -616,9 +617,9 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  // ===================================================
+
   // UPDATE COLOR
-  // ===================================================
+  
 
   const updateColor = (
     index,
@@ -640,9 +641,9 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  // ===================================================
+
   // REMOVE COLOR
-  // ===================================================
+ 
 
   const removeColor = (
     index
@@ -656,9 +657,9 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  // ===================================================
+ 
   // ARRAY FIELD
-  // ===================================================
+  
 
   const addArrayItem = (
     field
@@ -848,9 +849,7 @@ frequentlyBoughtImages:
     });
   };
 
-  // ===================================================
-  // RESET
-  // ===================================================
+
 
   const resetForm = () => {
     setProduct(emptyProduct);
@@ -1243,7 +1242,15 @@ frequentlyBoughtImages:
                   />
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-4">
+                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-5">
+                  <Toggle
+                    label="Out of Stock"
+                    checked={product.outOfStock}
+                    onChange={(value) =>
+                      updateProduct("outOfStock", value)
+                    }
+                  />
+
                   <Toggle
                     label="On Sale"
                     checked={
@@ -2337,9 +2344,11 @@ frequentlyBoughtImages:
                       </td>
 
                       <td className="px-5 py-4 text-[11px]">
-                        {item.trackInventory
-                          ? item.stock
-                          : "Unlimited"}
+                        {item.outOfStock
+                          ? "Out of stock"
+                          : item.trackInventory
+                            ? item.stock
+                            : "Unlimited"}
                       </td>
 
                       <td className="px-5 py-4">

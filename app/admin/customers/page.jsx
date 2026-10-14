@@ -5,8 +5,9 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
+  
   Mail,
+
   Phone,
   Search,
   UserRound,
@@ -78,6 +79,8 @@ export default function CustomersPage() {
   }
 
   return (
+
+    
     <div className="min-h-screen bg-[#f5f6f8] px-4 py-7 text-[#17191d] sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-330">
         <header className="mb-7 flex flex-col justify-between gap-4 border-b border-[#dfe2e7] pb-6 sm:flex-row sm:items-end">
@@ -229,14 +232,11 @@ export default function CustomersPage() {
                       <p className="break-all text-xs text-[#8a9099]">Customer ID: {selectedCustomer._id}</p>
                     </div>
                   </div>
-
-                  <div className="border-t border-[#eceef1] pt-5">
-                    <p className="flex items-center gap-2 text-sm font-semibold"><CircleHelp size={16} /> Orders and addresses</p>
-                    <p className="mt-2 text-xs leading-5 text-[#737985]">
-                      Order history and saved addresses aren’t stored in the current system yet.
-                    </p>
-                  </div>
+ 
+               
                 </div>
+
+
               </>
             ) : (
               <div className="px-6 py-12 text-center">
@@ -249,5 +249,9 @@ export default function CustomersPage() {
         </div>
       </div>
     </div>
+
+
+
+
   );
 }
