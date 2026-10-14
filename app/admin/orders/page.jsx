@@ -28,6 +28,12 @@ const STATUS_LABELS = {
   payment_failed: "Payment failed",
 };
 
+const FULFILLMENT_STATUS_LABELS = {
+  processing: "Processing",
+  completed: "Completed",
+  refunded: "Refunded",
+};
+
 function formatDate(value) {
   if (!value) return "Not available";
   const date = new Date(value);
@@ -57,6 +63,14 @@ function getStatusClass(status) {
   return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
+function getFulfillmentStatusClass(status) {
+  if (status === "completed")
+    return "border-green-200 bg-green-50 text-green-800";
+  if (status === "refunded")
+    return "border-purple-200 bg-purple-50 text-purple-800";
+  return "border-amber-200 bg-amber-50 text-amber-800";
+}
+
 function DetailSection({ title, icon: Icon, children }) {
   return (
     <section className="border-t border-[#eceef1] pt-5 first:border-0 first:pt-0">
@@ -83,6 +97,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [movingToBin, setMovingToBin] = useState(null);
+  const [updatingOrderStatus, setUpdatingOrderStatus] = useState(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(null);
   const [trackingNumber, setTrackingNumber] = useState("");
   const [sendingTrackingEmail, setSendingTrackingEmail] = useState(null);
@@ -138,6 +153,42 @@ export default function OrdersPage() {
     setTrackingNumber(value);
   }
 
+  async function handleUpdateOrderStatus(order, fulfillmentStatus) {
+    setUpdatingOrderStatus(order._id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fulfillmentStatus }),
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update the order status.");
+      }
+
+      const updatedStatus = data.fulfillmentStatus;
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item._id === order._id
+            ? { ...item, fulfillmentStatus: updatedStatus }
+            : item,
+        ),
+      );
+      setSelectedOrder((previousOrder) =>
+        previousOrder?._id === order._id
+          ? { ...previousOrder, fulfillmentStatus: updatedStatus }
+          : previousOrder,
+      );
+    } catch (updateError) {
+      setError(updateError.message || "Unable to update the order status.");
+    } finally {
+      setUpdatingOrderStatus(null);
+    }
+  }
+
   async function handleSendTrackingEmail() {
     if (!selectedOrder) return;
 
@@ -150,14 +201,11 @@ export default function OrdersPage() {
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/admin/orders/${order._id}/tracking`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ trackingNumber: value }),
-        },
-      );
+      const response = await fetch(`/api/admin/orders/${order._id}/tracking`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trackingNumber: value }),
+      });
       const data = await response.json();
 
       if (data.trackingNumberSaved) {
@@ -318,7 +366,7 @@ export default function OrdersPage() {
 
   return (
     <div className="min-h-screen bg-[#f5f6f8] px-4 py-7 text-[#17191d] sm:px-7 lg:px-10 lg:py-10">
-      <div className="mx-auto max-w-[1500px]">
+      <div className="mx-auto w-full px-4">
         <header className="mb-7 flex flex-col justify-between gap-4 border-b border-[#dfe2e7] pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DA291C]">
@@ -347,8 +395,6 @@ export default function OrdersPage() {
           </div>
         )}
 
-
-
         <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_390px]">
           <section className="min-w-0">
             <div className="mb-4 flex gap-2" aria-label="Order views">
@@ -362,7 +408,7 @@ export default function OrdersPage() {
                     : "border-[#dfe2e7] bg-white text-[#4d535e] hover:bg-[#f8f9fa]"
                 }`}
               >
-                Orders
+                All Orders
               </button>
               <button
                 type="button"
@@ -370,12 +416,12 @@ export default function OrdersPage() {
                 onClick={() => updateView("bin")}
                 className={`inline-flex h-10 items-center gap-2 border px-4 text-sm font-medium transition-colors ${
                   view === "bin"
-                    ? "border-[#17191d] bg-[#17191d] text-white"
+                    ? "border-gray-400 bg-red-500 text-white"
                     : "border-[#dfe2e7] bg-white text-[#4d535e] hover:bg-[#f8f9fa]"
                 }`}
               >
                 <Trash2 size={15} />
-                Bin
+                Recently Deleted
               </button>
             </div>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
@@ -474,6 +520,7 @@ export default function OrdersPage() {
                     <th className="px-4 py-3 font-semibold">Items</th>
                     <th className="px-4 py-3 font-semibold">Total</th>
                     <th className="px-4 py-3 font-semibold">Payment status</th>
+                    <th className="px-4 py-3 font-semibold">Order status</th>
                     <th className="px-4 py-3 font-semibold">Action</th>
                   </tr>
                 </thead>
@@ -536,6 +583,40 @@ export default function OrdersPage() {
 
                       <td className="px-4 py-4">
                         {view === "bin" ? (
+                          <span
+                            className={`inline-flex whitespace-nowrap border px-2 py-1 text-xs font-semibold ${getFulfillmentStatusClass(order.fulfillmentStatus || "processing")}`}
+                          >
+                            {
+                              FULFILLMENT_STATUS_LABELS[
+                                order.fulfillmentStatus || "processing"
+                              ]
+                            }
+                          </span>
+                        ) : (
+                          <select
+                            value={order.fulfillmentStatus || "processing"}
+                            onChange={(event) =>
+                              handleUpdateOrderStatus(order, event.target.value)
+                            }
+                            disabled={updatingOrderStatus === order._id}
+                            aria-label={`Order status for ${formatOrderNumber(
+                              order.orderNumber ?? order._id,
+                            )}`}
+                            className={`h-9 border px-2 text-xs font-semibold outline-none focus:border-[#DA291C] disabled:cursor-wait disabled:opacity-60 ${getFulfillmentStatusClass(order.fulfillmentStatus || "processing")}`}
+                          >
+                            {Object.entries(FULFILLMENT_STATUS_LABELS).map(
+                              ([value, label]) => (
+                                <option key={value} value={value}>
+                                  {label}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-4">
+                        {view === "bin" ? (
                           <span className="text-xs text-[#737985]">In bin</span>
                         ) : (
                           <button
@@ -564,7 +645,7 @@ export default function OrdersPage() {
                   ))}
                   {!loading && orders.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-6 py-14 text-center">
+                      <td colSpan={8} className="px-6 py-14 text-center">
                         {view === "bin" ? (
                           <Trash2
                             size={24}
@@ -590,7 +671,7 @@ export default function OrdersPage() {
                   {loading && orders.length === 0 && (
                     <tr>
                       <td
-                        colSpan={7}
+                        colSpan={8}
                         className="px-6 py-14 text-center text-sm text-[#737985]"
                       >
                         {view === "bin"
@@ -649,6 +730,15 @@ export default function OrdersPage() {
                     >
                       {STATUS_LABELS[selectedOrder.status] ||
                         selectedOrder.status}
+                    </span>
+                    <span
+                      className={`ml-2 mt-2 inline-flex border px-2 py-1 text-[11px] font-semibold ${getFulfillmentStatusClass(selectedOrder.fulfillmentStatus || "processing")}`}
+                    >
+                      {
+                        FULFILLMENT_STATUS_LABELS[
+                          selectedOrder.fulfillmentStatus || "processing"
+                        ]
+                      }
                     </span>
                   </div>
                   <button
@@ -755,10 +845,7 @@ export default function OrdersPage() {
                         : "Save and send email"}
                     </button>
                     {trackingNotice && (
-                      <p
-                        role="status"
-                        className="mt-2 text-xs text-green-700"
-                      >
+                      <p role="status" className="mt-2 text-xs text-green-700">
                         {trackingNotice}
                       </p>
                     )}
@@ -888,9 +975,6 @@ export default function OrdersPage() {
             )}
           </aside>
         </div>
-
-
-
       </div>
     </div>
   );

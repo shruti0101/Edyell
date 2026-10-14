@@ -72,6 +72,8 @@ export default function SupportSection() {
             Support
           </h1>
         </section>
+
+
         <div className="mx-auto grid w-full max-w-[1200px] mb-[230px] grid-cols-1 justify-items-center gap-3 py-10 sm:grid-cols-2">
           {supportItems.map((item) => {
             const Icon = item.icon;
@@ -134,6 +136,8 @@ export default function SupportSection() {
             );
           })}
         </div>
+
+        
       </section>
     </>
   );

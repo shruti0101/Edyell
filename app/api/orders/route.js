@@ -254,6 +254,7 @@ export async function POST(request) {
           totalPaise,
           orderNumber: await getNextOrderNumber(Order),
           status: "payment_pending",
+          fulfillmentStatus: "processing",
         });
         break;
       } catch (createError) {
