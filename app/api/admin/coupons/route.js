@@ -26,13 +26,10 @@ function validateCoupon(data) {
     return { error: "Enter a code between 2 and 40 characters using letters, numbers, @, hyphens or underscores." };
   }
   if (!Number.isFinite(discountValue) || discountValue <= 0) {
-    return { error: "Discount value must be greater than zero." };
+    return { error: "Discount amount must be greater than zero." };
   }
-  if (discountType !== "fixed" && discountType !== "percent") {
-    return { error: "Choose a fixed or percentage discount." };
-  }
-  if (discountType === "percent" && discountValue > 100) {
-    return { error: "Percentage discounts cannot exceed 100%." };
+  if (discountType !== "fixed") {
+    return { error: "Coupons must use a fixed rupee discount." };
   }
   if (!Number.isFinite(minimumOrderAmount) || minimumOrderAmount < 0) {
     return { error: "Minimum order amount cannot be negative." };
@@ -67,7 +64,9 @@ export async function GET() {
     const auth = await requireAdmin();
     if (!auth.authorized) return adminRequired(auth);
 
-    const coupons = await Coupon.find().sort({ createdAt: -1 }).lean();
+    const coupons = (await Coupon.find().sort({ createdAt: -1 }).lean()).map(
+      (coupon) => ({ ...coupon, discountType: "fixed" }),
+    );
     return Response.json({ success: true, coupons });
   } catch (error) {
     console.error("ADMIN COUPONS GET ERROR:", error);

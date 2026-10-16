@@ -148,6 +148,7 @@ export default function CheckoutClient({ initialCoupon }) {
     }
   }
 
+  
   async function verifyPayment(orderId, paymentDetails) {
     setIsSubmitting(true);
     setError("");
@@ -365,7 +366,8 @@ export default function CheckoutClient({ initialCoupon }) {
                     <input
                       required
                       type="tel"
-                      maxLength={20}
+                      maxLength={10}
+                      minLength={10}
                       autoComplete="tel"
                       value={customer.phone}
                       onChange={(event) =>
