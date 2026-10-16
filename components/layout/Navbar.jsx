@@ -93,7 +93,7 @@ export default function Navbar() {
       <div className="flex h-[40px] w-full items-center justify-center bg-[#DA291C]">
         <p className="font-roboto text-center text-[14px] font-normal leading-none text-white uppercase ">
           {featuredCoupon
-            ? `${featuredCoupon.title} : ₹${Number(featuredCoupon.discountValue).toFixed(2)} off - Use code "${featuredCoupon.code}" on Every Purchase `
+            ? `${featuredCoupon.title} : ${featuredCoupon.discountType === "percent" ? `${featuredCoupon.discountValue}% off` : `₹${Number(featuredCoupon.discountValue).toFixed(0)} off`} - Use code "${featuredCoupon.code}" on Every Purchase `
             : "Shop EDYELL for the latest offers"}
         </p>
       </div>

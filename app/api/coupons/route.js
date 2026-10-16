@@ -8,14 +8,12 @@ import {
 export async function GET() {
   try {
     await connectDB();
-    const coupons = (
-      await Coupon.find(couponAvailabilityFilter())
-        .select(
-          "code title description discountType discountValue minimumOrderAmount startsAt endsAt",
-        )
-        .sort({ createdAt: -1 })
-        .lean()
-    ).map((coupon) => ({ ...coupon, discountType: "fixed" }));
+    const coupons = await Coupon.find(couponAvailabilityFilter())
+      .select(
+        "code title description discountType discountValue minimumOrderAmount startsAt endsAt",
+      )
+      .sort({ createdAt: -1 })
+      .lean();
     return Response.json({ success: true, coupons });
   } catch (error) {
     console.error("COUPONS GET ERROR:", error);
@@ -82,7 +80,7 @@ export async function POST(request) {
         code: coupon.code,
         title: coupon.title,
         description: coupon.description,
-        discountType: "fixed",
+        discountType: coupon.discountType,
         discountValue: coupon.discountValue,
         minimumOrderAmount: coupon.minimumOrderAmount,
       },

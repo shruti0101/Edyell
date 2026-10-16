@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { calculateCouponDiscountPaise } from "@/lib/couponPricing";
 import { updateQuantity } from "@/lib/store";
 
 export default function CartPage() {
@@ -24,7 +23,14 @@ export default function CartPage() {
   const couponEligible = appliedCoupon && subtotal >= appliedCoupon.minimumOrderAmount;
   const subtotalPaise = Math.round(subtotal * 100);
   const discountAmount = couponEligible
-    ? calculateCouponDiscountPaise(subtotalPaise, appliedCoupon) / 100
+    ? Math.min(
+        subtotalPaise,
+        appliedCoupon.discountType === "percent"
+          ? Math.round(
+              (subtotalPaise * Number(appliedCoupon.discountValue)) / 100,
+            )
+          : Math.round(Number(appliedCoupon.discountValue) * 100),
+      ) / 100
     : 0;
   const total = Math.max(0, subtotal - discountAmount);
 

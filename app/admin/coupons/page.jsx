@@ -29,14 +29,15 @@ function toDateInput(value) {
 function presentCoupon(coupon) {
   return {
     ...coupon,
-    discountType: "fixed",
     startsAt: toDateInput(coupon.startsAt),
     endsAt: toDateInput(coupon.endsAt),
   };
 }
 
 function couponDiscount(coupon) {
-  return `₹${Number(coupon.discountValue).toFixed(2)} off`;
+  return coupon.discountType === "percent"
+    ? `${coupon.discountValue}% off`
+    : `₹${Number(coupon.discountValue).toFixed(2)} off`;
 }
 
 export default function CouponsPage() {
@@ -236,10 +237,17 @@ export default function CouponsPage() {
                 Description
                 <textarea maxLength={240} rows={2} value={form.description} onChange={(event) => updateField("description", event.target.value)} className="mt-1.5 w-full resize-y border border-[#d8dce2] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#DA291C]" placeholder="Offer details for shoppers" />
               </label>
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-[1fr_1fr] gap-3">
                 <label className="block text-xs font-semibold text-[#4d535e]">
-                  Discount amount (₹)
-                  <input required type="number" min="0.01" step="0.01" value={form.discountValue} onChange={(event) => updateField("discountValue", event.target.value)} className={inputClass} />
+                  Discount type
+                  <select value={form.discountType} onChange={(event) => updateField("discountType", event.target.value)} className={inputClass}>
+                    <option value="fixed">Fixed amount (₹)</option>
+                    <option value="percent">Percentage (%)</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold text-[#4d535e]">
+                  Discount value
+                  <input required type="number" min="0.01" max={form.discountType === "percent" ? "100" : undefined} step="0.01" value={form.discountValue} onChange={(event) => updateField("discountValue", event.target.value)} className={inputClass} />
                 </label>
               </div>
               <label className="block text-xs font-semibold text-[#4d535e]">

@@ -615,7 +615,7 @@ export default function AccountPage() {
 
                             <p className="mt-1 text-sm leading-6 text-black/55">
                               {coupon.description ||
-                                `Save ₹${Number(coupon.discountValue).toFixed(2)} on your order.`}
+                                `Save ${coupon.discountType === "percent" ? `${coupon.discountValue}%` : `₹${Number(coupon.discountValue).toFixed(2)}`} on your order.`}
                             </p>
                             {Number(coupon.minimumOrderAmount) > 0 && (
                               <p className="mt-2 text-xs text-black/45">
