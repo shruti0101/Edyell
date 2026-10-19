@@ -1,3 +1,5 @@
+
+
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
 
@@ -5,7 +7,7 @@ export default function SocialSupportActions() {
   return (
     <div className="fixed bottom-6 right-4 z-50 flex flex-col gap-3 md:bottom-8 md:right-6">
       <Link
-        href="https://wa.me/919321935357?text=Hi%20EDYELL%2C%20I%20need%20support."
+        href="https://wa.me/8882786235?text=Hi%20EDYELL%2C%20I%20need%20support."
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
@@ -18,7 +20,7 @@ export default function SocialSupportActions() {
       </Link>
 
       <Link
-        href="tel:+919321935357"
+        href="tel:+918882786235"
         aria-label="Call now"
         className="group flex items-center gap-2 rounded-full bg-[#111111] px-3 py-3 text-white shadow-[0_10px_25px_rgba(17,17,17,0.24)] transition-all duration-200 hover:scale-105 hover:shadow-[0_12px_28px_rgba(17,17,17,0.32)]"
       >

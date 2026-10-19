@@ -178,10 +178,10 @@ export default function Footer() {
             </Link>
 
             <Link 
-              href="tel:+91888726235"
+              href="tel:+918882786235"
               className="mt-[8px] block underline transition-colors hover:text-[#DA291C]"
             >
-              +91 888726235
+              +91 8882786235
             </Link>
 
             <p className="mt-[8px] max-w-[180px]">

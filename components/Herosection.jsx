@@ -182,7 +182,7 @@ export default function Hero() {
                   {slide.title}
                 </h1>
 
-                {/* SUBTITLE */}
+                
                 <h2
                   className="
                     font-roboto
@@ -226,7 +226,7 @@ export default function Hero() {
                 </p>
 
                 {/* BUY BUTTON */}
-          {/* BUY BUTTON - HIDE ON LAST SLIDE */}
+     
 {index !== slides.length - 1 && (
   <button
     className="

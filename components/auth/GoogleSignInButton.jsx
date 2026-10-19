@@ -29,6 +29,8 @@ export default function GoogleSignInButton({ onError, onSuccess }) {
         }
       },
     });
+
+
     window.google.accounts.id.renderButton(buttonRef.current, {
       theme: "outline",
       size: "large",
@@ -38,6 +40,8 @@ export default function GoogleSignInButton({ onError, onSuccess }) {
     });
   };
 
+
+  
   return (
     <>
       {clientId ? (

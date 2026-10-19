@@ -48,6 +48,7 @@ export default function RidingBluetoothHeadset() {
                   ...product,
                   id: product._id,
                   image:
+                  
                     product.mainImage ||
                     product.images?.[0] ||
                     "/prod1.png",
@@ -94,6 +95,7 @@ export default function RidingBluetoothHeadset() {
             product={product}
           />
         ))}
+
 
       </div>
     </section>

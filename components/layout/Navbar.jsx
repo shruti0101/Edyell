@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Heart, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Search, X } from "lucide-react";
 import { useSelector } from "react-redux";
 
 export default function Navbar() {
@@ -17,10 +17,13 @@ export default function Navbar() {
   const [featuredCoupon, setFeaturedCoupon] = useState(null);
   const pathname = usePathname();
   const cartCount = useSelector((state) =>
+
+
     state.cart.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
   );
 
   // Fetch categories from admin panel
+  
   useEffect(() => {
     const fetchCategories = async () => {
       try {

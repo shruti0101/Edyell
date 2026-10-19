@@ -72,7 +72,6 @@ const reviews = [
 export default function ReviewsSlider() {
   return (
     <section className="w-full overflow-hidden bg-white py-12 md:py-16">
-
       {/* Slider */}
       <div className="w-full">
         <Swiper
@@ -98,7 +97,6 @@ export default function ReviewsSlider() {
               slidesPerView: 4,
               spaceBetween: 24,
             },
-          
           }}
           className="reviews-swiper"
         >
@@ -115,10 +113,10 @@ export default function ReviewsSlider() {
             
                   p-5
                 "
-                              style={{
-    backgroundColor: "#EDEFF4",
-    zIndex: 1,
-  }}
+                style={{
+                  backgroundColor: "#EDEFF4",
+                  zIndex: 1,
+                }}
               >
                 {/* User */}
                 <div className="flex items-center gap-2">
@@ -138,6 +136,7 @@ export default function ReviewsSlider() {
                         flex h-3.5 w-3.5
                         items-center justify-center
                         rounded-full
+                        
                         bg-red-500
                         text-[8px]
                         text-white
@@ -151,10 +150,7 @@ export default function ReviewsSlider() {
                 {/* Rating */}
                 <div className="mt-2 flex gap-[2px]">
                   {[1, 2, 3, 4, 5].map((star) => (
-                    <span
-                      key={star}
-                      className="text-[13px] text-yellow-400"
-                    >
+                    <span key={star} className="text-[13px] text-yellow-400">
                       ★
                     </span>
                   ))}
@@ -176,10 +172,10 @@ export default function ReviewsSlider() {
       </div>
 
       {/* Button */}
-     <div className="mt-20 flex justify-center">
-  <button
-    type="button"
-    className="
+      <div className="mt-20 flex justify-center">
+        <button
+          type="button"
+          className="
       flex
       items-center
       justify-center
@@ -192,20 +188,44 @@ export default function ReviewsSlider() {
       transition
       hover:bg-[#d91e18]
     "
-  >
-    <span>View real reviews</span>
+        >
+          <span>View real reviews</span>
 
-    <span className="ml-2 flex items-center ">
-  <svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 8 14" fill="none">
-  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
-</svg>
+          <span className="ml-2 flex items-center ">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="6"
+              height="12"
+              viewBox="0 0 8 14"
+              fill="none"
+            >
+              <path
+                d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                stroke="white"
+                stroke-width="2"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+              />
+            </svg>
 
- <svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 8 14" fill="none">
-  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
-</svg>
-    </span>
-  </button>
-</div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="6"
+              height="12"
+              viewBox="0 0 8 14"
+              fill="none"
+            >
+              <path
+                d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                stroke="white"
+                stroke-width="2"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </button>
+      </div>
     </section>
   );
 }

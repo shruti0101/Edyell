@@ -56,7 +56,7 @@ function formatOrderPrice(value, currency = "INR") {
 }
 
 function orderStatusClass(status) {
-  if (status === "paid") return "border-green-200 bg-green-50 text-green-800";
+  if (status === "paid") return "border-green-500  bg-green-50 text-green-800";
   if (status === "payment_failed")
     return "border-red-200 bg-red-50 text-red-800";
   return "border-amber-200 bg-amber-50 text-amber-800";
@@ -406,6 +406,8 @@ export default function AccountPage() {
                       </button>
                     </div>
                   ) : ordersLoaded && orders.length === 0 ? (
+
+
                     <div className="border border-black/10 bg-white px-6 py-10 text-center sm:px-10">
                       <Package
                         size={28}
@@ -426,6 +428,9 @@ export default function AccountPage() {
                         Explore the shop <ArrowUpRight size={16} />
                       </Link>
                     </div>
+
+
+
                   ) : (
                     orders.map((order) => {
                       const address = order.shippingAddress || {};
@@ -439,6 +444,8 @@ export default function AccountPage() {
                       ].filter(Boolean);
 
                       return (
+
+
                         <article
                           key={order._id}
                           className="border border-black/10 bg-white"
@@ -496,9 +503,9 @@ export default function AccountPage() {
                               </ul>
                             </section>
 
-                            <div className="grid gap-5 border-t border-black/10 pt-5 sm:grid-cols-2">
+                            <div className="grid gap-5 border-t border-black/50 pt-5 sm:grid-cols-2">
                               <section>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                   Delivery address
                                 </h3>
                                 <p className="mt-2 text-sm font-medium">
@@ -574,6 +581,9 @@ export default function AccountPage() {
                             </div>
                           </div>
                         </article>
+
+
+
                       );
                     })
                   )}
