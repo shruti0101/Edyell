@@ -68,6 +68,18 @@ const orderSchema = new mongoose.Schema(
       razorpayOrderId: { type: String, default: "" },
       razorpayPaymentId: { type: String, default: "" },
     },
+    shipway: {
+      status: {
+        type: String,
+        enum: ["pending", "syncing", "sent", "failed"],
+        default: "pending",
+      },
+      orderId: { type: String, default: "" },
+      ewaybill: { type: String, default: "", trim: true, maxlength: 50 },
+      message: { type: String, default: "", maxlength: 500 },
+      lastAttemptAt: { type: Date, default: null },
+      syncedAt: { type: Date, default: null },
+    },
   },
   { timestamps: true },
 );

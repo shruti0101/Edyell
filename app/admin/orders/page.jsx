@@ -13,6 +13,7 @@ import {
   MapPin,
   Package,
   Phone,
+  RefreshCw,
   Send,
   Search,
   ShoppingBag,
@@ -102,6 +103,9 @@ export default function OrdersPage() {
   const [trackingNumber, setTrackingNumber] = useState("");
   const [sendingTrackingEmail, setSendingTrackingEmail] = useState(null);
   const [trackingNotice, setTrackingNotice] = useState("");
+  const [shipwayEwaybill, setShipwayEwaybill] = useState("");
+  const [pushingToShipway, setPushingToShipway] = useState(null);
+  const [shipwayNotice, setShipwayNotice] = useState("");
 
   async function handleDownloadInvoice(order) {
     setDownloadingInvoice(order._id);
@@ -136,7 +140,49 @@ export default function OrdersPage() {
   function selectOrder(order) {
     setSelectedOrder(order);
     setTrackingNumber(order.trackingNumber || "");
+    setShipwayEwaybill(order.shipway?.ewaybill || "");
     setTrackingNotice("");
+    setShipwayNotice("");
+  }
+
+  async function handlePushToShipway() {
+    if (!selectedOrder) return;
+
+    const order = selectedOrder;
+    setPushingToShipway(order._id);
+    setShipwayNotice("");
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/shipway`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ewaybill: shipwayEwaybill.trim() }),
+      });
+      const data = await response.json();
+      if (data.shipway) {
+        setOrders((previousOrders) =>
+          previousOrders.map((item) =>
+            item._id === order._id ? { ...item, shipway: data.shipway } : item,
+          ),
+        );
+        setSelectedOrder((previousOrder) =>
+          previousOrder?._id === order._id
+            ? { ...previousOrder, shipway: data.shipway }
+            : previousOrder,
+        );
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to push this order to Shipway.");
+      }
+
+      setShipwayNotice(data.message || "Order added to Shipway.");
+    } catch (pushError) {
+      setError(pushError.message || "Unable to push this order to Shipway.");
+    } finally {
+      setPushingToShipway(null);
+    }
   }
 
   function saveTrackingNumberInState(orderId, value) {
@@ -849,6 +895,89 @@ export default function OrdersPage() {
                         {trackingNotice}
                       </p>
                     )}
+                  </DetailSection>
+
+                  <DetailSection title="Shipway order sync" icon={RefreshCw}>
+                    <p className="text-sm text-[#4f5661]">
+                      Status:{" "}
+                      <span className="font-semibold text-[#17191d]">
+                        {selectedOrder.shipway?.status === "sent"
+                          ? "Imported to Shipway"
+                          : selectedOrder.shipway?.status === "syncing"
+                            ? "Sync in progress"
+                            : selectedOrder.shipway?.status === "failed"
+                              ? "Sync failed"
+                              : "Waiting to sync"}
+                      </span>
+                    </p>
+                    {selectedOrder.shipway?.status === "sent" &&
+                      selectedOrder.shipway.orderId && (
+                      <p className="mt-2 break-all text-xs text-[#69707c]">
+                        Shipway order ID:{" "}
+                        <span className="font-semibold text-[#17191d]">
+                          {selectedOrder.shipway.orderId}
+                        </span>
+                      </p>
+                      )}
+                    {selectedOrder.shipway?.message && (
+                      <p
+                        role={
+                          selectedOrder.shipway.status === "failed"
+                            ? "alert"
+                            : "status"
+                        }
+                        className={`mt-2 text-xs ${
+                          selectedOrder.shipway.status === "failed"
+                            ? "text-red-700"
+                            : "text-[#69707c]"
+                        }`}
+                      >
+                        {selectedOrder.shipway.message}
+                      </p>
+                    )}
+                    {Number(selectedOrder.totalPaise) > 5_000_000 && (
+                      <label className="mt-3 block text-xs font-medium text-[#69707c]">
+                        E-waybill (required above ₹50,000)
+                        <input
+                          type="text"
+                          value={shipwayEwaybill}
+                          maxLength={50}
+                          onChange={(event) =>
+                            setShipwayEwaybill(event.target.value)
+                          }
+                          className="mt-1 h-10 w-full border border-[#dfe2e7] px-3 text-sm font-normal text-[#17191d] outline-none focus:border-[#DA291C]"
+                        />
+                      </label>
+                    )}
+                    {selectedOrder.shipway?.status !== "sent" && (
+                      <button
+                        type="button"
+                        onClick={handlePushToShipway}
+                        disabled={
+                          selectedOrder.status !== "paid" ||
+                          selectedOrder.shipway?.status === "syncing" ||
+                          pushingToShipway === selectedOrder._id
+                        }
+                        className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 border border-[#17191d] bg-white px-4 text-sm font-medium text-[#17191d] transition-colors hover:border-[#DA291C] hover:text-[#DA291C] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {pushingToShipway === selectedOrder._id ? (
+                          <LoaderCircle size={16} className="animate-spin" />
+                        ) : (
+                          <RefreshCw size={15} />
+                        )}
+                        {pushingToShipway === selectedOrder._id
+                          ? "Pushing order..."
+                          : selectedOrder.shipway?.status === "failed"
+                            ? "Retry Shipway push"
+                            : "Push order to Shipway"}
+                      </button>
+                    )}
+                    {shipwayNotice && (
+                      <p role="status" className="mt-2 text-xs text-green-700">
+                        {shipwayNotice}
+                      </p>
+                    )}
+                 
                   </DetailSection>
 
                   <DetailSection title="Items" icon={Package}>

@@ -31,6 +31,39 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Shipway order import
+
+Shipway order import runs on the server when Razorpay verification marks an order
+paid. It uses Shipway's `POST https://app.shipway.com/api/v2orders` endpoint with
+HTTP Basic authentication. This pushes order details to Shipway but does not
+select a courier, create a label, or book a shipment; those steps remain manual
+in the Shipway dashboard. The `order_id` sent to Shipway matches the order ID
+shown in the store (for example, `#0001`) instead of a shortened or prefixed
+variant.
+
+1. In Shipway, open **Profile → Manage profile** and copy your account email and
+   **License Key**. Shipway uses the account email as the Basic Auth username and
+   the License Key as the password; it does not use a separate API key for this
+   endpoint.
+2. Add these server-only variables to `.env.local` (do not use a `NEXT_PUBLIC_`
+   prefix):
+
+   ```dotenv
+   SHIPWAY_EMAIL=your-shipway-login-email
+   SHIPWAY_LICENSE_KEY=your-shipway-license-key
+   ```
+
+3. Restart the Next.js server. After a successful payment, check the Shipway
+   order-sync status in **Admin → Orders**. Failed imports can be retried from
+   the order details panel after correcting the cause.
+
+The integration currently sends prepaid orders only, since checkout accepts
+Razorpay payments. Billing details are not separately collected by this store,
+so the push includes the checkout shipping address. Shipway requires an
+e-waybill for orders above ₹50,000; enter it in the Admin order details before
+retrying such an order. Keep the license key private and rotate it in Shipway if
+it is ever exposed.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

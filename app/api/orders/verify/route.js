@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import { sendOrderConfirmation } from "@/lib/email";
 import { formatOrderNumber } from "@/lib/orderNumber";
 import { getRazorpayCredentials, verifyRazorpaySignature } from "@/lib/razorpay";
+import { pushOrderToShipway } from "@/lib/shipway";
 import Order from "@/models/Order";
 
 export async function POST(request) {
@@ -107,6 +108,20 @@ export async function POST(request) {
       }
     }
 
+    let shipwayResult;
+    try {
+      shipwayResult = await pushOrderToShipway(order._id);
+    } catch (error) {
+      console.error("SHIPWAY ORDER PUSH ERROR:", {
+        orderId: order._id.toString(),
+        message: error.message,
+      });
+      shipwayResult = {
+        success: false,
+        message: "Payment confirmed, but the order could not be synced to Shipway.",
+      };
+    }
+
     return Response.json({
       success: true,
       order: {
@@ -115,6 +130,10 @@ export async function POST(request) {
         status: "paid",
         totalPaise: order.totalPaise,
         currency: order.currency,
+        shipway: {
+          success: shipwayResult.success,
+          message: shipwayResult.message,
+        },
         ...(confirmationEmailError ? { confirmationEmailError } : {}),
       },
     });
