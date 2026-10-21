@@ -18,9 +18,9 @@ import {
   Package,
 } from "lucide-react";
 
-// =====================================================
+
 // OPTIONS
-// =====================================================
+
 
 const COMMUNICATION_MODES = [
   "Mesh Intercom",
@@ -67,9 +67,9 @@ const OTHER_FUNCTIONS = [
   "LED Light",
 ];
 
-// =====================================================
+
 // EMPTY PRODUCT
-// =====================================================
+
 
 const emptyProduct = {
   name: "",
@@ -121,9 +121,9 @@ const emptyProduct = {
   displayOrder: 0,
 };
 
-// =====================================================
+
 // HELPERS
-// =====================================================
+
 
 function slugify(value) {
   return value
@@ -135,9 +135,9 @@ function slugify(value) {
     .replace(/-+/g, "-");
 }
 
-// =====================================================
+
 // CHECKBOX GROUP
-// =====================================================
+
 
 function CheckboxGroup({
   title,
@@ -196,9 +196,9 @@ function CheckboxGroup({
   );
 }
 
-// =====================================================
+
 // INPUT
-// =====================================================
+
 
 function Input({
   label,
@@ -224,9 +224,9 @@ function Input({
   );
 }
 
-// =====================================================
+
 // TEXTAREA
-// =====================================================
+
 
 function TextArea({
   label,
@@ -252,9 +252,8 @@ function TextArea({
   );
 }
 
-// =====================================================
+
 // SECTION
-// =====================================================
 
 function Section({ title, description, children }) {
   return (
@@ -276,9 +275,9 @@ function Section({ title, description, children }) {
   );
 }
 
-// =====================================================
+
 // PRODUCT PAGE
-// =====================================================
+
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
@@ -305,9 +304,9 @@ export default function ProductsPage() {
   const [showForm, setShowForm] =
     useState(false);
 
-  // ===================================================
+  
   // FETCH
-  // ===================================================
+ 
 
   useEffect(() => {
     loadData();
@@ -356,9 +355,9 @@ export default function ProductsPage() {
     }
   };
 
-  // ===================================================
+  
   // FORM CHANGE
-  // ===================================================
+
 
   const updateProduct = (
     field,
@@ -370,9 +369,8 @@ export default function ProductsPage() {
     }));
   };
 
-  // ===================================================
   // NAME -> SLUG
-  // ===================================================
+  
 
   const handleNameChange = (value) => {
     setProduct((prev) => ({
@@ -704,9 +702,9 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  // ===================================================
+
   // SPECIFICATION
-  // ===================================================
+ 
 
   const addSpecification = () => {
     setProduct((prev) => ({
@@ -773,9 +771,9 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  // ===================================================
+  
   // EDIT
-  // ===================================================
+  
 
   const handleEdit = (item) => {
     setEditingId(item._id);
@@ -963,9 +961,8 @@ frequentlyBoughtImages:
     }
   };
 
-  // ===================================================
   // DELETE
-  // ===================================================
+
 
   const handleDelete = async (
     id
@@ -2064,9 +2061,9 @@ frequentlyBoughtImages:
               </Section>
             </div>
 
-            {/* =========================================
+            {/* 
                 RIGHT SIDEBAR
-            ========================================= */}
+        */}
 
             <div className="space-y-6">
               {/* PUBLISH */}
@@ -2185,9 +2182,9 @@ frequentlyBoughtImages:
         </div>
       )}
 
-      {/* =================================================
+      {/* 
           PRODUCT LIST
-      ================================================= */}
+    */}
 
       <div className="rounded-[6px] border border-[#e5e5e5] bg-white">
         {/* LIST HEADER */}
@@ -2397,9 +2394,9 @@ frequentlyBoughtImages:
   );
 }
 
-// =====================================================
+
 // TOGGLE
-// =====================================================
+
 
 function Toggle({
   label,

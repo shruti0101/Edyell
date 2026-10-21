@@ -8,7 +8,7 @@ import PerfectSound from "@/components/PerfectSound";
 import AuthenticReviews from "@/components/AuthenticReviews";
 import ReviewsSlider from "@/components/ReviewsSlider";
 import Products from "@/components/Products";
-import Footer from "@/components/layout/Footer";
+
 export default function Home() {
   return (
    <>

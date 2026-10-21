@@ -275,7 +275,12 @@ export default function OrdersPage() {
 
     const confirmed = window.confirm(`Move order ${orderNumber} to Bin?`);
 
+
+
+
     if (!confirmed) return;
+
+
 
     setMovingToBin(order._id);
     setError("");
@@ -572,6 +577,9 @@ export default function OrdersPage() {
                 </thead>
                 <tbody className="divide-y divide-[#eceef1]">
                   {orders.map((order) => (
+
+
+
                     <tr
                       key={order._id}
                       className={
@@ -688,6 +696,9 @@ export default function OrdersPage() {
                         )}
                       </td>
                     </tr>
+
+
+
                   ))}
                   {!loading && orders.length === 0 && (
                     <tr>

@@ -28,8 +28,11 @@ export default function PerfectSound() {
 
   // RIGHT ARROW
   const handleNext = () => {
+
+  
     setActiveIndex((prev) => {
       return (prev + 1) % soundImages.length;
+
     });
   };
 
