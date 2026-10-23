@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
-
+import { useRouter } from "next/navigation";
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -107,7 +107,7 @@ export default function RidingBluetoothHeadset() {
 
 function ProductCard({ product }) {
   const dispatch = useDispatch();
-
+ const router = useRouter();
   return (
     <div
       className={`
@@ -260,19 +260,22 @@ function ProductCard({ product }) {
         : `Add ${product.name} to cart`
     }
     disabled={product.outOfStock}
-    onClick={() => {
-      dispatch(
-        addItem({
-          item: {
-            id: product.id,
-            name: product.name,
-            price: Number(product.price || 0),
-            image: product.image,
-          },
-        }),
-      );
-      dispatch(openCart());
-    }}
+   onClick={() => {
+  if (product.outOfStock) return;
+
+  dispatch(
+    addItem({
+      item: {
+        id: product.id,
+        name: product.name,
+        price: Number(product.price || 0),
+        image: product.image,
+      },
+    }),
+  );
+
+  router.push("/checkout");
+}}
     className="
       flex-1
       bg-[#f32720]

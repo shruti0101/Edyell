@@ -11,7 +11,8 @@ import "swiper/css/pagination";
 
 const slides = [
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero1.webp",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero1.webp",
     title: "Pleasant Sound",
     subtitle: "Clearer Audio · Richer Detail",
     description: (
@@ -23,7 +24,8 @@ const slides = [
     ),
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero3.webp",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero3.webp",
     title: "Powerful Performance",
     subtitle: "Built for Every Ride",
     description: (
@@ -35,7 +37,8 @@ const slides = [
     ),
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero2.webp",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero2.webp",
     title: "Premium Experience",
     subtitle: "Designed for Adventure",
     description: (
@@ -47,9 +50,8 @@ const slides = [
     ),
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero4.webp",
-    
-    
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero4.webp",
   },
 ];
 
@@ -103,6 +105,8 @@ export default function Hero() {
           w-full
           sm:h-[700px]
           lg:h-[800px]
+          max-sm:h-[min(650px,100svh)]
+          max-[400px]:h-[min(600px,100svh)]
         "
       >
         {slides.map((slide, index) => (
@@ -115,324 +119,302 @@ export default function Hero() {
                 bg-cover
                 bg-center
                 bg-no-repeat
-
                 max-sm:bg-[center_center]
               "
               style={{
                 backgroundImage: `url(${slide.image})`,
               }}
             >
-           {/* DARK OVERLAY - HIDE ON 4TH SLIDE */}
-{index !== 3 && (
-  <div
-    className="
-      absolute
-      inset-0
-      bg-gradient-to-r
-      from-black/35
-      via-black/25
-      to-transparent
-      max-sm:from-black/45
-      max-sm:via-black/25
-      max-sm:to-transparent
-    "
-  />
-)}
+              {index !== 3 && (
+                <div
+                  className="
+                    absolute
+                    inset-0
+                    bg-gradient-to-r
+                    from-black/35
+                    via-black/25
+                    to-transparent
+                    max-sm:from-black/45
+                    max-sm:via-black/25
+                    max-sm:to-transparent
+                  "
+                />
+              )}
 
-              {/*  CONTENT  */}
               <div
                 className="
                   absolute
                   z-10
                   text-[#FFFFFF]
-
-                  /* DESKTOP - ORIGINAL FIGMA POSITION */
                   left-[17.4%]
                   top-[31.5%]
-
-                  /* TABLET */
                   max-lg:left-[10%]
                   max-lg:top-[30%]
-
-                  /* MOBILE */
                   max-sm:left-[6%]
                   max-sm:right-[6%]
                   max-sm:top-1/2
                   max-sm:-translate-y-1/2
+                  max-sm:max-w-[88%]
+                  max-sm:[overflow-wrap:anywhere]
+                  max-[400px]:top-[48%]
                 "
               >
-                {/* TITLE */}
-                <h1
-                  className="
-                    m-0
-                    font-roboto
-                    text-[68px]
-                    font-bold
-                    leading-normal
-                    text-white
+                {slide.title && (
+                  <h1
+                    className="
+                      m-0
+                      font-roboto
+                      text-[68px]
+                      font-bold
+                      leading-normal
+                      text-white
+                      max-lg:text-[52px]
+                      max-sm:text-[38px]
+                      max-[400px]:text-[30px]
+                      max-sm:leading-[1.15]
+                      max-sm:tracking-[-0.5px]
+                    "
+                  >
+                    {slide.title}
+                  </h1>
+                )}
 
-                    /* TABLET */
-                    max-lg:text-[52px]
+                {slide.subtitle && (
+                  <h2
+                    className="
+                      font-roboto
+                      text-[32px]
+                      font-bold
+                      leading-normal
+                      text-white
+                      max-lg:text-[27px]
+                      max-sm:mt-2
+                      max-sm:text-[22px]
+                      max-[400px]:text-[17px]
+                      max-sm:leading-[1.3]
+                    "
+                  >
+                    {slide.subtitle}
+                  </h2>
+                )}
 
-                    /* MOBILE */
-                    max-sm:text-[38px]
-                    max-[400px]:text-[34px]
-                  "
-                >
-                  {slide.title}
-                </h1>
+                {slide.description && (
+                  <p
+                    className="
+                      my-4
+                      font-roboto
+                      text-[24px]
+                      font-normal
+                      leading-normal
+                      text-white
+                      max-lg:text-[20px]
+                      max-sm:my-3
+                      max-sm:max-w-[420px]
+                      max-sm:text-[17px]
+                      max-sm:leading-[1.5]
+                      max-[400px]:text-[14px]
+                      max-[400px]:leading-[1.45]
+                    "
+                  >
+                    {slide.description}
+                  </p>
+                )}
 
-                
-                <h2
-                  className="
-                    font-roboto
-                    text-[32px]
-                    font-bold
-                    leading-normal
-                    text-white
+                {index !== slides.length - 1 &&
+                  slide.title && (
+                    <button
+                      className="
+                        mt-10
+                        flex
+                        h-[44px]
+                        min-w-[171px]
+                        cursor-pointer
+                        items-center
+                        justify-center
+                        gap-3
+                        bg-[#DA291C]
+                        font-roboto
+                        text-[24px]
+                        font-normal
+                        text-white
+                        transition
+                        hover:bg-[#b92117]
+                        max-lg:mt-8
+                        max-lg:text-[21px]
+                        max-sm:mt-7
+                        max-sm:h-[42px]
+                        max-sm:min-w-[145px]
+                        max-sm:text-[19px]
+                        max-[400px]:mt-5
+                        max-[400px]:h-[38px]
+                        max-[400px]:min-w-[125px]
+                        max-[400px]:text-[16px]
+                      "
+                    >
+                      Buy Now
 
-                    /* TABLET */
-                    max-lg:text-[27px]
-
-                    /* MOBILE */
-                    max-sm:text-[22px]
-                    max-[400px]:text-[20px]
-                  "
-                >
-                  {slide.subtitle}
-                </h2>
-
-                {/* DESCRIPTION */}
-                <p
-                  className="
-                    my-4
-                    font-roboto
-                    text-[24px]
-                    font-normal
-                    leading-normal
-                    text-white
-
-                    /* TABLET */
-                    max-lg:text-[20px]
-
-                    /* MOBILE */
-                    max-sm:max-w-[420px]
-                    max-sm:text-[17px]
-                    max-sm:leading-[1.5]
-                    max-[400px]:text-[16px]
-                  "
-                >
-                  {slide.description}
-                </p>
-
-                {/* BUY BUTTON */}
-     
-{index !== slides.length - 1 && (
-  <button
-    className="
-      mt-10
-      flex
-      h-[44px]
-      min-w-[171px]
-      cursor-pointer
-      items-center
-      justify-center
-      gap-3
-      bg-[#DA291C]
-      font-roboto
-      text-[24px]
-      font-normal
-      text-white
-      transition
-      hover:bg-[#b92117]
-
-      max-lg:mt-8
-      max-lg:text-[21px]
-
-      max-sm:mt-7
-      max-sm:h-[42px]
-      max-sm:min-w-[145px]
-      max-sm:text-[19px]
-    "
-  >
-    Buy Now
-
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="9"
-      height="14"
-      viewBox="0 0 9 14"
-      fill="none"
-    >
-      <path
-        d="M1 13L7 7L1 1"
-        stroke="white"
-        strokeWidth="2"
-        strokeMiterlimit="10"
-        strokeLinecap="round"
-      />
-    </svg>
-  </button>
-)}
-
-
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="9"
+                        height="14"
+                        viewBox="0 0 9 14"
+                        fill="none"
+                      >
+                        <path
+                          d="M1 13L7 7L1 1"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeMiterlimit="10"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  )}
               </div>
             </div>
           </SwiperSlide>
         ))}
 
-        {/*  LEFT ARROW  */}
-      
-<button
-  className="
-    hero-prev
-    group
-    absolute
-    left-[5.2%]
-    top-1/2
-    z-20
-    flex
-    h-[75px]
-    w-[75px]
-    -translate-y-1/2
-    cursor-pointer
-    items-center
-    justify-center
-    rounded-full
-    bg-black/40
-    text-white
-    transition-all
-    duration-300
-    ease-out
+        <button
+          aria-label="Previous slide"
+          className="
+            hero-prev
+            group
+            absolute
+            left-[5.2%]
+            top-1/2
+            z-20
+            flex
+            h-[75px]
+            w-[75px]
+            -translate-y-1/2
+            cursor-pointer
+            items-center
+            justify-center
+            rounded-full
+            bg-black/40
+            text-white
+            transition-all
+            duration-300
+            ease-out
+            hover:scale-110
+            hover:bg-black/60
+            hover:shadow-lg
+            active:scale-95
+            max-lg:left-[3%]
+            max-lg:h-[60px]
+            max-lg:w-[60px]
+            max-sm:left-[3%]
+            max-sm:h-[42px]
+            max-sm:w-[42px]
+            max-[400px]:h-[34px]
+            max-[400px]:w-[34px]
+          "
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="75"
+            height="75"
+            viewBox="0 0 75 75"
+            fill="none"
+            className="
+              max-sm:h-[42px]
+              max-sm:w-[42px]
+              max-lg:h-[60px]
+              max-lg:w-[60px]
+              max-[400px]:h-[34px]
+              max-[400px]:w-[34px]
+            "
+          >
+            <circle
+              cx="37.5"
+              cy="37.5"
+              r="37.5"
+              fill="black"
+              fillOpacity="0.5"
+              className="transition-all duration-300 group-hover:fillOpacity-70"
+            />
+            <path
+              d="M45 22L30.7071 36.2929C30.3166 36.6834 30.3166 37.3166 30.7071 37.7071L45 52"
+              stroke="white"
+              strokeWidth="3"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              className="transition-all duration-300 group-hover:-translate-x-1"
+            />
+          </svg>
+        </button>
 
-    hover:scale-110
-    hover:bg-black/60
-    hover:shadow-lg
+        <button
+          aria-label="Next slide"
+          className="
+            hero-next
+            group
+            absolute
+            right-[5.2%]
+            top-1/2
+            z-20
+            flex
+            h-[75px]
+            w-[75px]
+            -translate-y-1/2
+            cursor-pointer
+            items-center
+            justify-center
+            rounded-full
+            bg-black/40
+            text-white
+            transition-all
+            duration-300
+            ease-out
+            hover:scale-110
+            hover:bg-black/60
+            hover:shadow-lg
+            active:scale-95
+            max-lg:right-[3%]
+            max-lg:h-[60px]
+            max-lg:w-[60px]
+            max-sm:right-[3%]
+            max-sm:h-[42px]
+            max-sm:w-[42px]
+            max-[400px]:h-[34px]
+            max-[400px]:w-[34px]
+          "
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="75"
+            height="75"
+            viewBox="0 0 75 75"
+            fill="none"
+            className="
+              max-sm:h-[42px]
+              max-sm:w-[42px]
+              max-lg:h-[60px]
+              max-lg:w-[60px]
+              max-[400px]:h-[34px]
+              max-[400px]:w-[34px]
+            "
+          >
+            <circle
+              cx="37.5"
+              cy="37.5"
+              r="37.5"
+              fill="black"
+              fillOpacity="0.5"
+              className="transition-all duration-300"
+            />
+            <path
+              d="M30 52L44.2929 37.7071C44.6834 37.3166 44.6834 36.6834 44.2929 36.2929L30 22"
+              stroke="white"
+              strokeWidth="3"
+              strokeMiterlimit="10"
+              strokeLinecap="round"
+              className="transition-all duration-300 group-hover:translate-x-1"
+            />
+          </svg>
+        </button>
 
-    active:scale-95
-
-    max-lg:left-[3%]
-    max-lg:h-[60px]
-    max-lg:w-[60px]
-
-    max-sm:left-[3%]
-    max-sm:h-[42px]
-    max-sm:w-[42px]
-  "
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="75"
-    height="75"
-    viewBox="0 0 75 75"
-    fill="none"
-    className="
-      max-sm:h-[42px]
-      max-sm:w-[42px]
-      max-lg:h-[60px]
-      max-lg:w-[60px]
-    "
-  >
-    <circle
-      cx="37.5"
-      cy="37.5"
-      r="37.5"
-      fill="black"
-      fillOpacity="0.5"
-      className="transition-all duration-300 group-hover:fillOpacity-70"
-    />
-
-    <path
-      d="M45 22L30.7071 36.2929C30.3166 36.6834 30.3166 37.3166 30.7071 37.7071L45 52"
-      stroke="white"
-      strokeWidth="3"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      className="
-        transition-all
-        duration-300
-        group-hover:-translate-x-1
-      "
-    />
-  </svg>
-</button>
-        {/*  RIGHT ARROW  */}
-     
-<button
-  className="
-    hero-next
-    group
-    absolute
-    right-[5.2%]
-    top-1/2
-    z-20
-    flex
-    h-[75px]
-    w-[75px]
-    -translate-y-1/2
-    cursor-pointer
-    items-center
-    justify-center
-    rounded-full
-    bg-black/40
-    text-white
-    transition-all
-    duration-300
-    ease-out
-
-    hover:scale-110
-    hover:bg-black/60
-    hover:shadow-lg
-
-    active:scale-95
-
-    max-lg:right-[3%]
-    max-lg:h-[60px]
-    max-lg:w-[60px]
-
-    max-sm:right-[3%]
-    max-sm:h-[42px]
-    max-sm:w-[42px]
-  "
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="75"
-    height="75"
-    viewBox="0 0 75 75"
-    fill="none"
-    className="
-      max-sm:h-[42px]
-      max-sm:w-[42px]
-      max-lg:h-[60px]
-      max-lg:w-[60px]
-    "
-  >
-    <circle
-      cx="37.5"
-      cy="37.5"
-      r="37.5"
-      fill="black"
-      fillOpacity="0.5"
-      className="transition-all duration-300"
-    />
-
-    <path
-      d="M30 52L44.2929 37.7071C44.6834 37.3166 44.6834 36.6834 44.2929 36.2929L30 22"
-      stroke="white"
-      strokeWidth="3"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      className="
-        transition-all
-        duration-300
-        group-hover:translate-x-1
-      "
-    />
-  </svg>
-</button>
-
-        {/*  PAGINATION  */}
         <div
           className="
             hero-pagination
@@ -442,11 +424,9 @@ export default function Hero() {
             z-30
             flex
             w-auto
-        
             items-center
             justify-center
             gap-[12px]
-
             max-sm:bottom-[10px]
             max-sm:gap-[8px]
           "
@@ -455,4 +435,3 @@ export default function Hero() {
     </section>
   );
 }
-

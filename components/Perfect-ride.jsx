@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-
 import { Science_Gothic } from "next/font/google";
 
 const scienceGothic = Science_Gothic({
@@ -11,268 +10,344 @@ const scienceGothic = Science_Gothic({
 
 const categories = [
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155882/1.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155882/1.png",
     title: "Motorcycle",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/2.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/2.png",
     title: "Cycling",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/3.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/3.png",
     title: "Outdoor",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155884/4.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155884/4.png",
     title: "Off-Road Vehicles",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/5.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/5.png",
     title: "Snowmobiles",
   },
 ];
 
-
-
-
 const riderTypes = [
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156693/34.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156693/34.png",
     title: "Solo Riders",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156692/22.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156692/22.png",
     title: "Group Riders",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156696/67.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156696/67.png",
     title: "Daily Commuters",
   },
   {
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790156698/344.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156698/344.png",
     title: "Cycling Users",
   },
 ];
 
 export default function PerfectRide() {
-return (
+  return (
+    <>
+      {/* =========================================================
+          YOUR PERFECT RIDE
+      ========================================================= */}
 
+      <section className="bg-white py-[60px]">
+        {/* DESKTOP CONTAINER IS UNCHANGED */}
+        <div className="mx-auto w-[1000px] max-lg:w-full max-lg:px-5">
+          {/* HEADING */}
+          <h2
+            className="
+              mb-[55px]
+              text-center
+              heading-size
 
-<>
+              max-md:mb-[35px]
+            "
+          >
+            Your Perfect Ride
+          </h2>
 
+          {/* CATEGORY CARDS */}
+          <div
+            className="
+              flex
+              items-start
+              justify-center
+              gap-[30px]
 
+              max-lg:grid
+              max-lg:grid-cols-3
+              max-lg:gap-x-5
+              max-lg:gap-y-10
 
-<section className=" bg-white py-[60px] ">
-      
-      {/* SECTION CONTAINER */}
+              max-md:grid-cols-2
+              max-md:gap-x-4
+              max-md:gap-y-8
 
-      <div className="mx-auto  w-[1000px] ">
+              max-[480px]:grid-cols-1
+              max-[480px]:gap-y-9
+            "
+          >
+            {categories.map((category, index) => (
+              <div
+                key={index}
+                className="
+                  flex
+                  h-[460px]
+                  w-[345px]
+                  flex-col
+                  items-center
 
-        {/* HEADING */}
+                  max-lg:h-auto
+                  max-lg:w-full
 
-        <h2
-          className="
-            mb-[55px]
-            text-center
-           heading-size
-          "
-        >
-          Your Perfect Ride
-        </h2>
+                  max-[480px]:w-full
+                "
+              >
+                {/* IMAGE */}
+                <div
+                  className="
+                    h-[350px]
+                    w-[261px]
+                    overflow-hidden
+                    bg-gray-200
 
-        {/* CATEGORY CARDS */}
+                    max-lg:h-[320px]
+                    max-lg:w-full
+                    max-lg:max-w-[261px]
 
+                    max-md:h-[300px]
+                    max-md:max-w-[220px]
+
+                    max-sm:h-[285px]
+                    max-sm:max-w-[210px]
+
+                    max-[480px]:h-[350px]
+                    max-[480px]:w-[261px]
+                    max-[480px]:max-w-full
+                  "
+                >
+                  <img
+                    src={category.image}
+                    alt={category.title}
+                    className="
+                      h-full
+                      w-full
+                      object-cover
+                    "
+                  />
+                </div>
+
+                {/* TITLE */}
+                <h3
+                  className="
+                    mt-[28px]
+                    text-center
+                    perfect-ride-subtitle
+
+                    max-md:mt-5
+                  "
+                >
+                  {category.title}
+                </h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          RIDER TYPES
+      ========================================================= */}
+
+      <section className="w-full bg-white py-[80px] max-md:py-[50px] max-sm:py-[40px]">
         <div
           className="
-            flex
-            items-start
-            justify-center
-          gap-[30px]
+            mx-auto
+            grid
+            w-full
+            max-w-[1440px]
+            grid-cols-2
+            gap-[30px]
+
+            max-lg:px-5
+
+            max-md:grid-cols-1
+            max-md:gap-5
+            max-md:px-4
+
+            max-sm:gap-4
+            max-sm:px-3
           "
         >
-          {categories.map((category, index) => (
+          {riderTypes.map((rider, index) => (
             <div
               key={index}
               className="
-                flex
-                w-[345px]
-               h-[460px]
-                flex-col
-                items-center
+                group
+                relative
+                h-[487px]
+                w-full
+                overflow-hidden
+
+                max-md:h-[430px]
+
+                max-sm:h-[360px]
+
+                max-[380px]:h-[330px]
               "
             >
-              {/* IMAGE */}
+              {/* BACKGROUND IMAGE */}
+              <img
+                src={rider.image}
+                alt={rider.title}
+                className="
+                  absolute
+                  inset-0
+                  h-full
+                  w-full
+                  object-cover
+                  transition-transform
+                  duration-500
+                  group-hover:scale-[1.02]
+                "
+              />
 
+              {/* OVERLAY */}
               <div
                 className="
-                  h-[350px]
-                  w-[261px]
-                  overflow-hidden
-                  bg-gray-200
+                  absolute
+                  inset-0
+                  bg-gradient-to-t
+                  from-black/80
+                  via-black/20
+                  to-transparent
                 "
-              >
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="
-                    h-full
-                    w-full
-                    object-cover
-                  "
-                />
-              </div>
+              />
 
-              {/* TITLE */}
-
-              <h3
+              {/* CONTENT */}
+              <div
                 className="
-                  mt-[28px]
-                  text-center
-                perfect-ride-subtitle
+                  absolute
+                  bottom-[35px]
+                  left-0
+                  flex
+                  w-full
+                  flex-col
+                  items-center
+                  justify-center
+
+                  max-md:bottom-7
+
+                  max-sm:bottom-6
                 "
               >
-                {category.title}
-              </h3>
+                {/* TITLE */}
+                <h2
+                  className={`
+                    ${scienceGothic.className}
+                    m-0
+                    text-center
+                    font-semibold
+                    uppercase
+                    leading-normal
+                    text-white
+                    text-[42px]
+                    drop-shadow-md
+
+                    max-lg:text-[36px]
+
+                    max-md:text-[34px]
+
+                    max-sm:px-3
+                    max-sm:text-[28px]
+
+                    max-[380px]:text-[24px]
+                  `}
+                >
+                  {rider.title}
+                </h2>
+
+                {/* BUTTON */}
+                <button
+                  type="button"
+                  className="
+                    mt-[18px]
+                    flex
+                    h-[30px]
+                    min-w-[107px]
+                    cursor-pointer
+                    items-center
+                    justify-center
+                    bg-[#DA291C]
+                    text-[12px]
+                    font-semibold
+                    text-white
+                    transition-all
+                    duration-300
+                    hover:bg-[#b92117]
+                    hover:scale-105
+
+                    max-sm:mt-4
+                  "
+                >
+                  <span>Buy Now</span>
+
+                  <span className="ml-2 flex items-center">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="5"
+                      height="8"
+                      viewBox="0 0 8 14"
+                      fill="none"
+                    >
+                      <path
+                        d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeMiterlimit="10"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="5"
+                      height="8"
+                      viewBox="0 0 8 14"
+                      fill="none"
+                    >
+                      <path
+                        d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeMiterlimit="10"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </div>
             </div>
           ))}
         </div>
-
-      </div>
-</section>
-
-
-<section className="w-full bg-white py-[80px]">
-  <div
-    className="
-      mx-auto
-      grid
-      w-full
-      max-w-[1440px]
-      grid-cols-2
-      gap-[30px]
-    "
-  >
-    {riderTypes.map((rider, index) => (
-      <div
-        key={index}
-        className="
-          group
-          relative
-          h-[487px]
-          w-full
-          overflow-hidden
-        "
-      >
-        {/* BACKGROUND IMAGE */}
-        <img
-          src={rider.image}
-          alt={rider.title}
-          className="
-            absolute
-            inset-0
-            h-full
-            w-full
-            object-cover
-            transition-transform
-            duration-500
-            group-hover:scale-[1.02]
-          "
-        />
-
-        
-        <div
-          className="
-            absolute
-            inset-0
-            bg-gradient-to-t
-            from-black/80
-            via-black/20
-            to-transparent
-          "
-        />
-
-        {/* CONTENT */}
-        <div
-          className="
-            absolute
-            bottom-[35px]
-            left-0
-            flex
-            w-full
-            flex-col
-            items-center
-            justify-center
-          "
-        >
-          {/* TITLE */}
-     <h2
-  className={`
-    ${scienceGothic.className}
-    m-0
-    text-center
-    font-semibold
-    uppercase
-    leading-normal
-    text-white
-    text-[42px]
-    
-    drop-shadow-md
-  `}
->
-            {rider.title}
-          </h2>
-
-          {/* BUTTON */}
-          <button
-            type="button"
-            className="
-              mt-[18px]
-              flex
-              h-[30px]
-              min-w-[107px]
-              items-center
-              justify-center
-              bg-[#DA291C]
-          cursor-pointer
-              text-[12px]
-              font-semibold
-              text-white
-              transition-all
-              duration-300
-              hover:bg-[#b92117]
-              hover:scale-105
-            "
-          >
-          <span>Buy Now</span>
-
-    <span className="ml-2 flex items-center ">
-  <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 8 14" fill="none">
-  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
-</svg>
-
- <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 8 14" fill="none">
-  <path d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round"/>
-</svg>
-    </span>
-          </button>
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
-
-
-</>
-
+      </section>
+    </>
   );
 }
-
-
-
-
-
-
-
-
-
 

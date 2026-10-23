@@ -114,8 +114,6 @@
 
 
 
-
-
 "use client";
 
 import React from "react";
@@ -156,25 +154,40 @@ const features = [
 
 export default function Features() {
   return (
-
-
     <section className="mt-32 mb-27 w-full bg-white">
-      <div className="mx-auto w-[1105px]">
+      <div className="mx-auto w-[1105px] max-w-full px-0 max-lg:w-full max-lg:px-5">
 
         {/* FEATURES */}
+        <div
+          className="
+            flex h-[100px] items-center justify-between
 
-        <div className="flex h-[100px] items-center justify-between">
+            max-lg:h-auto
+            max-lg:grid
+            max-lg:grid-cols-2
+            max-lg:gap-y-8
+            max-lg:gap-x-6
+            max-lg:py-8
 
+            max-sm:grid-cols-1
+            max-sm:gap-y-6
+            max-sm:py-7
+          "
+        >
           {features.map((feature, index) => (
             <div
               key={index}
-              className="flex items-center gap-[18px]"
+              className="
+                flex items-center gap-[18px]
+
+                max-lg:justify-start
+                max-lg:gap-4
+
+                max-sm:w-full
+              "
             >
-
               {/* ICON */}
-
               <div className="relative h-[50px] w-[50px] shrink-0">
-
                 <img
                   src={feature.icon}
                   alt={feature.title}
@@ -182,7 +195,6 @@ export default function Features() {
                 />
 
                 {/* INNER CONTENT */}
-
                 {feature.inner && (
                   <span
                     className={`
@@ -198,11 +210,9 @@ export default function Features() {
                     {feature.inner}
                   </span>
                 )}
-
               </div>
 
               {/* TEXT */}
-
               <div
                 className="
                   flex
@@ -231,19 +241,13 @@ export default function Features() {
                   {feature.subtitle}
                 </span>
               </div>
-
             </div>
           ))}
-
         </div>
 
-       
-
-        <div className="h-px w-[1100px] bg-[#D9D9D9]" />
-
+        {/* DIVIDER */}
+        <div className="h-px w-[1100px] bg-[#D9D9D9] max-lg:w-full" />
       </div>
     </section>
-
-
   );
 }

@@ -464,9 +464,18 @@ function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
           {product.outOfStock && (
             <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
               Out of stock
+
+
             </span>
+
+
+
+
+
           )}
         </div>
+
+
       </Link>
       <div className="flex flex-1 flex-col p-5">
         {product.featured && (
