@@ -29,10 +29,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const cartCount = useSelector((state) =>
-    state.cart.reduce(
-      (total, item) => total + (Number(item.quantity) || 0),
-      0,
-    ),
+    state.cart.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
   );
 
   /* --------------------------------------------------
@@ -116,17 +113,17 @@ export default function Navbar() {
      LOCK BODY SCROLL WHEN MOBILE DRAWER IS OPEN
    */
 
-useEffect(() => {
-  if (!mobileMenuOpen) return;
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
 
-  const previousOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
 
-  document.body.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
 
-  return () => {
-    document.body.style.overflow = previousOverflow;
-  };
-}, [mobileMenuOpen]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
 
   /* 
      CLOSE MOBILE MENU ON ROUTE CHANGE
@@ -169,18 +166,17 @@ useEffect(() => {
           OFFER BAR
        */}
 
-   
-<div className="flex min-h-[40px] w-full items-center justify-center bg-[#DA291C] px-3 py-2 lg:h-[40px] lg:py-0">
-  <p className="max-w-full text-center font-roboto text-[11px] font-normal leading-[1.4] text-white uppercase sm:text-[12px] lg:truncate lg:text-[14px] lg:leading-none">
-    {featuredCoupon
-      ? `${featuredCoupon.title} : ${
-          featuredCoupon.discountType === "percent"
-            ? `${featuredCoupon.discountValue}% off`
-            : `₹${Number(featuredCoupon.discountValue).toFixed(0)} off`
-        } - Use code "${featuredCoupon.code}" on Every Purchase`
-      : "Shop EDYELL for the latest offers"}
-  </p>
-</div>
+      <div className="flex min-h-[40px] w-full items-center justify-center bg-[#DA291C] px-3 py-2 lg:h-[40px] lg:py-0">
+        <p className="max-w-full text-center font-roboto text-[11px] font-normal leading-[1.4] text-white uppercase sm:text-[12px] lg:truncate lg:text-[14px] lg:leading-none">
+          {featuredCoupon
+            ? `${featuredCoupon.title} : ${
+                featuredCoupon.discountType === "percent"
+                  ? `${featuredCoupon.discountValue}% off`
+                  : `₹${Number(featuredCoupon.discountValue).toFixed(0)} off`
+              } - Use code "${featuredCoupon.code}" on Every Purchase`
+            : "Shop EDYELL for the latest offers"}
+        </p>
+      </div>
 
       {/* 
           DESKTOP NAVBAR
@@ -190,7 +186,6 @@ useEffect(() => {
       <nav className="hidden h-[80px] w-full border-b border-[#eeeeee] bg-white md:block">
         <div className="mx-auto flex h-full w-full max-w-[1555px] items-center justify-center gap-[30px] px-[20px]">
           {/* Logo */}
-
 
           <Link href="/">
             <div className="flex h-full w-[355px] shrink-0 items-center gap-2">
@@ -311,9 +306,7 @@ useEffect(() => {
                     <input
                       autoFocus
                       value={searchQuery}
-                      onChange={(event) =>
-                        setSearchQuery(event.target.value)
-                      }
+                      onChange={(event) => setSearchQuery(event.target.value)}
                       placeholder="Search products"
                       aria-label="Search products"
                       className="h-full min-w-0 flex-1 bg-transparent px-4 font-roboto text-[15px] text-black outline-none placeholder:text-black/40"
@@ -321,9 +314,7 @@ useEffect(() => {
 
                     <button
                       type="button"
-                      aria-label={
-                        searchQuery ? "Clear search" : "Close search"
-                      }
+                      aria-label={searchQuery ? "Clear search" : "Close search"}
                       onClick={() => {
                         if (searchQuery) {
                           setSearchQuery("");
@@ -504,134 +495,113 @@ useEffect(() => {
           MOBILE NAVBAR
        */}
 
-   
-<nav className="relative z-[100] flex h-[68px] w-full items-center border-b border-[#eeeeee] bg-white md:hidden">
-  <div className="flex h-full w-full items-center justify-between px-4">
-
-    {/* 
+      <nav className="relative z-[100] flex h-[68px] w-full items-center border-b border-[#eeeeee] bg-white md:hidden">
+        <div className="flex h-full w-full items-center justify-between px-4">
+          {/* 
         MOBILE LOGO
      */}
 
-    <Link
-      href="/"
-      className="flex min-w-0 shrink items-center gap-[6px]"
-    >
-      {/* Logo Icon */}
+          <Link href="/" className="flex min-w-0 shrink items-center gap-[6px]">
+            {/* Logo Icon */}
 
-      <Image
-        src="/navbar/logo.png"
-        alt="EDYELL"
-        width={39}
-        height={40}
-        priority
-        className="h-[38px] w-auto shrink-0 object-contain"
-      />
+            <Image
+              src="/navbar/logo.png"
+              alt="EDYELL"
+              width={39}
+              height={40}
+              priority
+              className="h-[38px] w-auto shrink-0 object-contain"
+            />
 
-      {/* EDYELL SVG */}
+            {/* EDYELL SVG */}
 
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="229.2049"
-        height="32.64"
-        viewBox="0 0 230 33"
-        fill="none"
-        className="h-auto w-[clamp(125px,38vw,180px)]"
-      >
-        <path
-          d="M0 0H34.1914V6.92825H8.57276V13.2791H32.6297V19.4942H8.57276V25.913H34.1914V32.7394H0V0Z"
-          fill="black"
-        />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="229.2049"
+              height="32.64"
+              viewBox="0 0 230 33"
+              fill="none"
+              className="h-auto w-[clamp(125px,38vw,180px)]"
+            >
+              <path
+                d="M0 0H34.1914V6.92825H8.57276V13.2791H32.6297V19.4942H8.57276V25.913H34.1914V32.7394H0V0Z"
+                fill="black"
+              />
 
-        <path
-          d="M46.2197 7.47164V25.3017H65.0931C68.881 25.3017 69.6453 22.7885 69.6453 19.5621V14.6716C69.6453 13.1093 69.612 11.8867 69.5124 11.0377C69.2798 8.62635 67.3526 7.43768 65.1263 7.43768H46.2529L46.2197 7.47164ZM37.6802 0H67.7845C73.832 0 78.8826 3.6679 78.8826 10.2565V21.0564C78.8826 28.7319 75.5266 32.7394 67.9507 32.7394H37.6802V0Z"
-          fill="black"
-        />
+              <path
+                d="M46.2197 7.47164V25.3017H65.0931C68.881 25.3017 69.6453 22.7885 69.6453 19.5621V14.6716C69.6453 13.1093 69.612 11.8867 69.5124 11.0377C69.2798 8.62635 67.3526 7.43768 65.1263 7.43768H46.2529L46.2197 7.47164ZM37.6802 0H67.7845C73.832 0 78.8826 3.6679 78.8826 10.2565V21.0564C78.8826 28.7319 75.5266 32.7394 67.9507 32.7394H37.6802V0Z"
+                fill="black"
+              />
 
-        <path
-          d="M79.3813 0H90.0807L101.544 14.1961L112.709 0H123.375L105.664 21.7017V32.7394H97.0585V21.7017L79.3813 0Z"
-          fill="black"
-        />
+              <path
+                d="M79.3813 0H90.0807L101.544 14.1961L112.709 0H123.375L105.664 21.7017V32.7394H97.0585V21.7017L79.3813 0Z"
+                fill="black"
+              />
 
-        <path
-          d="M126.199 0H160.39V6.92825H134.771V13.2791H158.828V19.4942H134.771V25.913H160.39V32.7394H126.199V0Z"
-          fill="black"
-        />
+              <path
+                d="M126.199 0H160.39V6.92825H134.771V13.2791H158.828V19.4942H134.771V25.913H160.39V32.7394H126.199V0Z"
+                fill="black"
+              />
 
-        <path
-          d="M164.079 0H172.784V25.3017H194.715V32.6375H164.079V0Z"
-          fill="black"
-        />
+              <path
+                d="M164.079 0H172.784V25.3017H194.715V32.6375H164.079V0Z"
+                fill="black"
+              />
 
-        <path
-          d="M198.569 0H207.275V25.3017H229.205V32.6375H198.569V0Z"
-          fill="black"
-        />
-      </svg>
-    </Link>
+              <path
+                d="M198.569 0H207.275V25.3017H229.205V32.6375H198.569V0Z"
+                fill="black"
+              />
+            </svg>
+          </Link>
 
-
-    {/* 
+          {/* 
         MOBILE ACTIONS
         Search → Cart → Hamburger
      */}
 
-    <div className="ml-3 flex shrink-0 items-center gap-0">
+          <div className="ml-3 flex shrink-0 items-center gap-0">
+            {/* Search */}
 
-      {/* Search */}
+            <button
+              type="button"
+              aria-label="Search"
+              onClick={() => setSearchOpen(true)}
+              className="flex h-11 w-10 items-center justify-center text-black"
+            >
+              <Search size={21} strokeWidth={1.8} />
+            </button>
 
-      <button
-        type="button"
-        aria-label="Search"
-        onClick={() => setSearchOpen(true)}
-        className="flex h-11 w-10 items-center justify-center text-black"
-      >
-        <Search
-          size={21}
-          strokeWidth={1.8}
-        />
-      </button>
+            {/* Cart */}
 
+            <Link
+              href="/cart"
+              aria-label="Cart"
+              className="relative flex h-11 w-10 items-center justify-center text-black"
+            >
+              <ShoppingBag size={22} strokeWidth={1.8} />
 
-      {/* Cart */}
+              {cartCount > 0 && (
+                <span className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DA291C] px-1 text-[9px] font-bold leading-none text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
 
-      <Link
-        href="/cart"
-        aria-label="Cart"
-        className="relative flex h-11 w-10 items-center justify-center text-black"
-      >
-        <ShoppingBag
-          size={22}
-          strokeWidth={1.8}
-        />
+            {/* Hamburger */}
 
-        {cartCount > 0 && (
-          <span className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DA291C] px-1 text-[9px] font-bold leading-none text-white">
-            {cartCount > 99 ? "99+" : cartCount}
-          </span>
-        )}
-      </Link>
-
-
-      {/* Hamburger */}
-
-      <button
-        type="button"
-        aria-label="Open menu"
-        aria-expanded={mobileMenuOpen}
-        onClick={() => setMobileMenuOpen(true)}
-        className="flex h-11 w-10 items-center justify-center text-black"
-      >
-        <Menu
-          size={25}
-          strokeWidth={1.7}
-        />
-      </button>
-
-    </div>
-
-  </div>
-</nav>
-
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(true)}
+              className="flex h-11 w-10 items-center justify-center text-black"
+            >
+              <Menu size={25} strokeWidth={1.7} />
+            </button>
+          </div>
+        </div>
+      </nav>
 
       {/* ==================================================
           MOBILE DRAWER
@@ -653,67 +623,67 @@ useEffect(() => {
           <aside className="absolute left-0 top-0 flex h-[100dvh] w-[min(88vw,390px)] flex-col bg-white shadow-[12px_0_40px_rgba(0,0,0,0.18)]">
             {/* Drawer Header */}
 
-         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#eeeeee] px-5">
-  {/* Logo */}
-  <Link
-    href="/"
-    onClick={closeMobileMenu}
-    className="flex min-w-0 items-center gap-2"
-  >
-    <Image
-      src="/navbar/logo.png"
-      alt="EDYELL"
-      width={43}
-      height={44}
-      priority
-      className="h-[43px] w-auto shrink-0 object-contain"
-    />
+            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#eeeeee] px-5">
+              {/* Logo */}
+              <Link
+                href="/"
+                onClick={closeMobileMenu}
+                className="flex min-w-0 items-center gap-2"
+              >
+                <Image
+                  src="/navbar/logo.png"
+                  alt="EDYELL"
+                  width={43}
+                  height={44}
+                  priority
+                  className="h-[43px] w-auto shrink-0 object-contain"
+                />
 
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="229.2049"
-      height="32.64"
-      viewBox="0 0 230 33"
-      fill="none"
-      className="h-auto w-[clamp(125px,38vw,180px)]"
-    >
-      <path
-        d="M0 0H34.1914V6.92825H8.57276V13.2791H32.6297V19.4942H8.57276V25.913H34.1914V32.7394H0V0Z"
-        fill="black"
-      />
-      <path
-        d="M46.2197 7.47164V25.3017H65.0931C68.881 25.3017 69.6453 22.7885 69.6453 19.5621V14.6716C69.6453 13.1093 69.612 11.8867 69.5124 11.0377C69.2798 8.62635 67.3526 7.43768 65.1263 7.43768H46.2529L46.2197 7.47164ZM37.6802 0H67.7845C73.832 0 78.8826 3.6679 78.8826 10.2565V21.0564C78.8826 28.7319 75.5266 32.7394 67.9507 32.7394H37.6802V0Z"
-        fill="black"
-      />
-      <path
-        d="M79.3813 0H90.0807L101.544 14.1961L112.709 0H123.375L105.664 21.7017V32.7394H97.0585V21.7017L79.3813 0Z"
-        fill="black"
-      />
-      <path
-        d="M126.199 0H160.39V6.92825H134.771V13.2791H158.828V19.4942H134.771V25.913H160.39V32.7394H126.199V0Z"
-        fill="black"
-      />
-      <path
-        d="M164.079 0H172.784V25.3017H194.715V32.6375H164.079V0Z"
-        fill="black"
-      />
-      <path
-        d="M198.569 0H207.275V25.3017H229.205V32.6375H198.569V0Z"
-        fill="black"
-      />
-    </svg>
-  </Link>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="229.2049"
+                  height="32.64"
+                  viewBox="0 0 230 33"
+                  fill="none"
+                  className="h-auto w-[clamp(125px,38vw,180px)]"
+                >
+                  <path
+                    d="M0 0H34.1914V6.92825H8.57276V13.2791H32.6297V19.4942H8.57276V25.913H34.1914V32.7394H0V0Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M46.2197 7.47164V25.3017H65.0931C68.881 25.3017 69.6453 22.7885 69.6453 19.5621V14.6716C69.6453 13.1093 69.612 11.8867 69.5124 11.0377C69.2798 8.62635 67.3526 7.43768 65.1263 7.43768H46.2529L46.2197 7.47164ZM37.6802 0H67.7845C73.832 0 78.8826 3.6679 78.8826 10.2565V21.0564C78.8826 28.7319 75.5266 32.7394 67.9507 32.7394H37.6802V0Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M79.3813 0H90.0807L101.544 14.1961L112.709 0H123.375L105.664 21.7017V32.7394H97.0585V21.7017L79.3813 0Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M126.199 0H160.39V6.92825H134.771V13.2791H158.828V19.4942H134.771V25.913H160.39V32.7394H126.199V0Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M164.079 0H172.784V25.3017H194.715V32.6375H164.079V0Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M198.569 0H207.275V25.3017H229.205V32.6375H198.569V0Z"
+                    fill="black"
+                  />
+                </svg>
+              </Link>
 
-  {/* Close button */}
-  <button
-    type="button"
-    aria-label="Close menu"
-    onClick={closeMobileMenu}
-    className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center text-black transition hover:text-[#DA291C]"
-  >
-    <X size={25} strokeWidth={1.7} />
-  </button>
-</div>
+              {/* Close button */}
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={closeMobileMenu}
+                className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center text-black transition hover:text-[#DA291C]"
+              >
+                <X size={25} strokeWidth={1.7} />
+              </button>
+            </div>
 
             {/* Drawer Search */}
 
@@ -749,8 +719,7 @@ useEffect(() => {
                 <div className="border-t border-[#eeeeee]">
                   {navItems.map((category) => {
                     const isActive =
-                      pathname ===
-                      `/category/${category.slug || category._id}`;
+                      pathname === `/category/${category.slug || category._id}`;
 
                     return (
                       <Link
@@ -790,9 +759,7 @@ useEffect(() => {
                 <div className="overflow-hidden border border-[#eeeeee]">
                   <button
                     type="button"
-                    onClick={() =>
-                      setMobileAccountOpen((open) => !open)
-                    }
+                    onClick={() => setMobileAccountOpen((open) => !open)}
                     className="flex min-h-[57px] w-full items-center justify-between px-4 font-roboto text-[16px] font-medium text-black"
                   >
                     <span className="flex items-center gap-3">
@@ -876,10 +843,7 @@ useEffect(() => {
                       </span>
                     )}
 
-                    <ChevronRight
-                      size={17}
-                      strokeWidth={1.6}
-                    />
+                    <ChevronRight size={17} strokeWidth={1.6} />
                   </span>
                 </Link>
               </div>
@@ -928,9 +892,7 @@ useEffect(() => {
               <input
                 autoFocus
                 value={searchQuery}
-                onChange={(event) =>
-                  setSearchQuery(event.target.value)
-                }
+                onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search products"
                 aria-label="Search products"
                 className="h-full min-w-0 flex-1 bg-transparent px-3 font-roboto text-[15px] text-black outline-none placeholder:text-black/40"
@@ -1027,47 +989,6 @@ useEffect(() => {
     </header>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // "use client";
 

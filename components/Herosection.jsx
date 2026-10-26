@@ -212,6 +212,7 @@ export default function Hero() {
                       max-sm:max-w-[420px]
                       max-sm:text-[17px]
                       max-sm:leading-[1.5]
+                      
                       max-[400px]:text-[14px]
                       max-[400px]:leading-[1.45]
                     "
