@@ -110,11 +110,11 @@ export default function Hero() {
         loop={true}
         className="
           relative
-          h-[650px]
+          h-[480px]
           w-full
-          sm:h-[700px]
+          sm:h-[600px]
           lg:h-[800px]
-          max-sm:h-[min(500px,100svh)]
+          max-sm:h-[min(480px,100svh)]
           max-[400px]:h-[min(600px,100svh)]
         "
       >
@@ -124,7 +124,7 @@ export default function Hero() {
   className="
     hero-slide
     relative
-    h-[500px]
+    h-[470px]
     md:h-full
     w-full
     bg-contain
