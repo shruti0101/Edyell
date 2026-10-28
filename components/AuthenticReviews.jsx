@@ -122,16 +122,16 @@ const toggleMute = (e, index) => {
 
 
   return (
-    <section className="w-full overflow-hidden bg-white py-19">
+    <section className="w-full overflow-hidden bg-white py-7 md:py-19">
       <div className="mx-auto w-full">
 
         {/* Heading */}
-        <h2 className="mb-16 text-center heading-size">
+        <h2 className="md:mb-16 text-center text-[42px] md:heading-size">
           Authentic Reviews
         </h2>
 
         {/* Slider */}
-        <div className="relative mx-auto flex h-[536px] w-full max-w-[1600px] items-center justify-center">
+        <div className="relative mx-auto flex  h-[400px] md:h-[536px] w-full max-w-[1600px] items-center justify-center">
           {videos.map((video, index) => {
             const position = getPosition(index);
 

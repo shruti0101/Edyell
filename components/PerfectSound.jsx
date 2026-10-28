@@ -6,19 +6,23 @@ import Image from "next/image";
 const soundImages = [
   {
     type: "image",
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157064/445.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157064/445.png",
   },
   {
     type: "image",
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157068/435345.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157068/435345.png",
   },
   {
     type: "image",
-    image: "https://res.cloudinary.com/t0tptukr/image/upload/v1790157065/4445.png",
+    image:
+      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157065/4445.png",
   },
   {
     type: "video",
-    image: "https://res.cloudinary.com/t0tptukr/video/upload/v1790157077/44322.mp4",
+    image:
+      "https://res.cloudinary.com/t0tptukr/video/upload/v1790157077/44322.mp4",
   },
 ];
 
@@ -28,110 +32,152 @@ export default function PerfectSound() {
 
   // RIGHT ARROW
   const handleNext = () => {
-
-  
     setActiveIndex((prev) => {
       return (prev + 1) % soundImages.length;
-
     });
   };
 
   // LEFT ARROW
   const handlePrevious = () => {
     setActiveIndex((prev) => {
-      return (
-        (prev - 1 + soundImages.length) %
-        soundImages.length
-      );
+      return (prev - 1 + soundImages.length) % soundImages.length;
     });
   };
 
   return (
-    <section className="w-full bg-white py-[70px]">
-      <div className="mx-auto w-full max-w-[1432px]">
+    <section className="w-full bg-white py-[70px] max-md:py-10 max-sm:py-8">
+      <div className="mx-auto w-full max-w-[1432px] max-md:px-5 max-sm:px-4">
 
         {/* HEADER */}
-        <div className="relative my-15 flex items-center justify-center">
-          <h2 className="m-0 heading-size">
-            Perfect Sound,Anytime,Anywhere
-          </h2>
+        <div
+          className="
+            relative
+            my-15
+            flex
+            items-center
+            justify-center
+
+            max-md:my-0
+            max-md:mb-8
+            max-md:flex-col
+            max-md:gap-5
+
+            max-sm:mb-6
+            max-sm:gap-4
+          "
+        >
+     <h2
+  className="
+    m-0
+    md:heading-size
+    text-center
+
+    max-md:w-full
+    max-md:leading-tight
+    max-md:text-[36px]
+
+    max-sm:text-[30px]
+    max-sm:px-2
+
+    max-[380px]:text-[26px]
+    max-[380px]:leading-snug
+  "
+>
+  Perfect Sound, Anytime, Anywhere
+</h2>
 
           {/* ARROWS */}
-          <div className="absolute right-0 flex items-center gap-[6px]">
+          <div
+            className="
+              absolute
+              right-0
+              flex
+              items-center
+              gap-[6px]
 
+              max-md:static
+              max-md:flex
+              max-md:justify-center
+              max-md:gap-2
+            "
+          >
             {/* PREVIOUS */}
-         <button
-  type="button"
-  onClick={handlePrevious}
-  aria-label="Previous"
-  className="
-    group
-    flex
-    h-[30px]
-    w-[30px]
-    items-center
-    justify-center
-    bg-[#F2F2F2]
-    p-0
-    transition
-    duration-200
-    hover:bg-[#DA291C]
-  "
->
-  <svg
-    width="6"
-    height="12"
-    viewBox="0 0 5 8"
-    fill="none"
-  >
-    <path
-      d="M4 1L1 4L4 7"
-      stroke="black"
-      className="transition duration-200 group-hover:stroke-white"
-      strokeWidth="1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-</button>
+            <button
+              type="button"
+              onClick={handlePrevious}
+              aria-label="Previous"
+              className="
+                group
+                flex
+                h-[30px]
+                w-[30px]
+                items-center
+                justify-center
+                bg-[#F2F2F2]
+                p-0
+                transition
+                duration-200
+                hover:bg-[#DA291C]
 
-          
-   {/* NEXT */}
-<button
-  type="button"
-  onClick={handleNext}
-  aria-label="Next"
-  className="
-    group
-    flex
-    h-[30px]
-    w-[30px]
-    items-center
-    justify-center
-    bg-[#F2F2F2]
-    p-0
-    transition
-    duration-200
-    hover:bg-[#DA291C]
-  "
->
-  <svg
-    width="6"
-    height="12"
-    viewBox="0 0 5 8"
-    fill="none"
-  >
-    <path
-      d="M1 1L4 4L1 7"
-      stroke="black"
-      className="transition duration-200 group-hover:stroke-white"
-      strokeWidth="1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-</button>
+                max-sm:h-[32px]
+                max-sm:w-[32px]
+              "
+            >
+              <svg
+                width="6"
+                height="12"
+                viewBox="0 0 5 8"
+                fill="none"
+              >
+                <path
+                  d="M4 1L1 4L4 7"
+                  stroke="black"
+                  className="transition duration-200 group-hover:stroke-white"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
 
+            {/* NEXT */}
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next"
+              className="
+                group
+                flex
+                h-[30px]
+                w-[30px]
+                items-center
+                justify-center
+                bg-[#F2F2F2]
+                p-0
+                transition
+                duration-200
+                hover:bg-[#DA291C]
+
+                max-sm:h-[32px]
+                max-sm:w-[32px]
+              "
+            >
+              <svg
+                width="6"
+                height="12"
+                viewBox="0 0 5 8"
+                fill="none"
+              >
+                <path
+                  d="M1 1L4 4L1 7"
+                  stroke="black"
+                  className="transition duration-200 group-hover:stroke-white"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -143,6 +189,16 @@ export default function PerfectSound() {
             w-full
             gap-[20px]
             overflow-hidden
+
+            max-md:h-[500px]
+            
+            max-md:flex-col
+            max-md:gap-3
+
+            max-sm:h-[460px]
+            max-sm:gap-2.5
+
+            max-[380px]:h-[420px]
           "
           onMouseLeave={() => setActiveIndex(3)}
         >
@@ -153,15 +209,25 @@ export default function PerfectSound() {
               <div
                 key={index}
                 onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => setActiveIndex(index)}
                 className={`
                   relative
-                  h-full
                   min-w-0
                   overflow-hidden
                   cursor-pointer
                   transition-[flex]
                   duration-500
+
                   ease-in-out
+
+                  h-full
+
+                  max-md:w-full
+                  max-md:h-auto
+                  max-md:min-h-0
+                  max-md:transition-[flex]
+                  max-md:duration-500
+
                   ${
                     isActive
                       ? "flex-[2.8]"
@@ -175,6 +241,7 @@ export default function PerfectSound() {
                     src={item.image}
                     alt={`Sound product ${index + 1}`}
                     fill
+                    sizes="(max-width: 768px) 100vw, 1432px"
                     className="object-cover"
                   />
                 )}

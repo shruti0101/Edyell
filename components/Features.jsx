@@ -154,37 +154,39 @@ const features = [
 
 export default function Features() {
   return (
-    <section className="mt-10 md:mt-32 mb-27 w-full bg-white">
+    <section className="mt-10 md:mt-32  mb-10 md:mb-27 w-full bg-white">
       <div className="mx-auto w-[1105px] max-w-full px-0 max-lg:w-full max-lg:px-5">
 
         {/* FEATURES */}
         <div
-          className="
-            flex h-[100px] items-center justify-between
+      
+  className="
+    flex h-[100px] items-center justify-between
 
-            max-lg:h-auto
-            max-lg:grid
-            max-lg:grid-cols-2
-            max-lg:gap-y-8
-            max-lg:gap-x-6
-            max-lg:py-8
+    max-lg:h-auto
+    grid-cols-2
+    max-lg:grid
+    max-lg:grid-cols-2
+    max-lg:gap-y-8
+    max-lg:gap-x-6
+    max-lg:py-8
 
-            max-sm:grid-cols-1
-            max-sm:gap-y-6
-            max-sm:py-7
-          "
-        >
+    max-sm:grid-cols-2
+    max-sm:gap-x-3
+    max-sm:gap-y-6
+    max-sm:py-7
+  " 
+>
           {features.map((feature, index) => (
             <div
               key={index}
-              className="
-                flex items-center gap-[18px]
-
-                max-lg:justify-start
-                max-lg:gap-4
-
-                max-sm:w-full
-              "
+          className={`
+  flex items-center gap-[18px]
+  max-lg:justify-start
+  max-lg:gap-4
+  max-sm:w-fit
+  ${index === features.length - 1 ? "max-sm:col-span-2 max-sm:justify-self-center" : "max-sm:w-full"}
+`}
             >
               {/* ICON */}
               <div className="relative h-[50px] w-[50px] shrink-0">

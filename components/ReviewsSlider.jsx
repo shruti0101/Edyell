@@ -191,39 +191,41 @@ export default function ReviewsSlider() {
         >
           <span>View real reviews</span>
 
-          <span className="ml-2 flex items-center ">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="6"
-              height="12"
-              viewBox="0 0 8 14"
-              fill="none"
-            >
-              <path
-                d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
-                stroke="white"
-                stroke-width="2"
-                stroke-miterlimit="10"
-                stroke-linecap="round"
-              />
-            </svg>
+         
+<span className="ml-2 flex items-center">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="6"
+    height="12"
+    viewBox="0 0 8 14"
+    fill="none"
+  >
+    <path
+      d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+      stroke="white"
+      strokeWidth="2"
+      strokeMiterlimit="10"
+      strokeLinecap="round"
+    />
+  </svg>
 
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="6"
-              height="12"
-              viewBox="0 0 8 14"
-              fill="none"
-            >
-              <path
-                d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
-                stroke="white"
-                stroke-width="2"
-                stroke-miterlimit="10"
-                stroke-linecap="round"
-              />
-            </svg>
-          </span>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="6"
+    height="12"
+    viewBox="0 0 8 14"
+    fill="none"
+  >
+    <path
+      d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+      stroke="white"
+      strokeWidth="2"
+      strokeMiterlimit="10"
+      strokeLinecap="round"
+    />
+  </svg>
+</span>
+
         </button>
       </div>
     </section>

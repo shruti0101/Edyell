@@ -66,110 +66,231 @@ export default function PerfectRide() {
           YOUR PERFECT RIDE
       ========================================================= */}
 
-      <section className="bg-white py-[60px]">
-        {/* DESKTOP CONTAINER IS UNCHANGED */}
+      {/* <section className="bg-white md:py-[60px]">
+    
         <div className="mx-auto w-[1000px] max-lg:w-full max-lg:px-5">
-          {/* HEADING */}
+       
           <h2
             className="
               mb-[55px]
               text-center
-              heading-size
-
+              md:heading-size
+text-[42px]
               max-md:mb-[35px]
             "
           >
             Your Perfect Ride
           </h2>
 
-          {/* CATEGORY CARDS */}
-          <div
+       
+<div
+  className="
+    flex
+    items-start
+    justify-center
+    gap-[30px]
+
+    max-lg:grid
+    max-lg:grid-cols-3
+    max-lg:gap-x-5
+    max-lg:gap-y-10
+
+    max-md:grid-cols-2
+    max-md:gap-x-4
+    max-md:gap-y-8
+
+    max-[480px]:grid-cols-2
+    max-[480px]:gap-x-4
+    max-[480px]:gap-y-9
+  "
+>
+  {categories.map((category, index) => (
+    <div
+      key={index}
+      className={`
+        flex
+        h-[460px]
+        w-[345px]
+        flex-col
+        items-center
+
+        max-lg:h-auto
+        max-lg:w-full
+
+        ${
+          index === categories.length - 1
+            ? "max-[480px]:col-span-2 max-[480px]:w-full"
+            : ""
+        }
+      `}
+    >
+     
+      <div
+        className="
+          h-[350px]
+          w-[261px]
+          overflow-hidden
+          bg-gray-200
+
+          max-lg:h-[320px]
+          max-lg:w-full
+          max-lg:max-w-[261px]
+
+          max-md:h-[300px]
+          max-md:max-w-[220px]
+
+          max-sm:h-[285px]
+          max-sm:max-w-[210px]
+
+          max-[480px]:h-[350px]
+          max-[480px]:w-[261px]
+          max-[480px]:max-w-full
+        "
+      >
+        <img
+          src={category.image}
+          alt={category.title}
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      
+      <h3
+        className="
+          mt-[28px]
+          text-center
+          perfect-ride-subtitle
+          max-md:mt-5
+        "
+      >
+        {category.title}
+      </h3>
+    </div>
+  ))}
+</div>
+        </div>
+      </section> */}
+
+
+
+
+
+<section className="bg-white md:py-[60px]">
+    
+        <div className="mx-auto w-[1000px] max-lg:w-full max-lg:px-5">
+       
+          <h2
             className="
-              flex
-              items-start
-              justify-center
-              gap-[30px]
-
-              max-lg:grid
-              max-lg:grid-cols-3
-              max-lg:gap-x-5
-              max-lg:gap-y-10
-
-              max-md:grid-cols-2
-              max-md:gap-x-4
-              max-md:gap-y-8
-
-              max-[480px]:grid-cols-1
-              max-[480px]:gap-y-9
+              mb-[55px]
+              text-center
+              md:heading-size
+text-[42px]
+              max-md:mb-[35px]
             "
           >
-            {categories.map((category, index) => (
-              <div
-                key={index}
-                className="
-                  flex
-                  h-[460px]
-                  w-[345px]
-                  flex-col
-                  items-center
+            Your Perfect Ride
+          </h2>
 
-                  max-lg:h-auto
-                  max-lg:w-full
+       
+<div
+  className="
+    flex
+    items-start
+    justify-center
+    gap-[30px]
 
-                  max-[480px]:w-full
-                "
-              >
-                {/* IMAGE */}
-                <div
-                  className="
-                    h-[350px]
-                    w-[261px]
-                    overflow-hidden
-                    bg-gray-200
+    max-lg:grid
+    max-lg:grid-cols-3
+    max-lg:gap-x-5
+    max-lg:gap-y-10
 
-                    max-lg:h-[320px]
-                    max-lg:w-full
-                    max-lg:max-w-[261px]
+    max-md:grid-cols-2
+    max-md:gap-x-4
+    max-md:gap-y-8
 
-                    max-md:h-[300px]
-                    max-md:max-w-[220px]
+    max-[480px]:grid-cols-2
+    max-[480px]:gap-x-4
+    max-[480px]:gap-y-9
+  "
+>
+  {categories.map((category, index) => (
+    <div
+      key={index}
+      className={`
+        flex
+        h-[460px]
+        w-[345px]
+        flex-col
+        items-center
 
-                    max-sm:h-[285px]
-                    max-sm:max-w-[210px]
+        max-lg:h-auto
+        max-lg:w-full
 
-                    max-[480px]:h-[350px]
-                    max-[480px]:w-[261px]
-                    max-[480px]:max-w-full
-                  "
-                >
-                  <img
-                    src={category.image}
-                    alt={category.title}
-                    className="
-                      h-full
-                      w-full
-                      object-cover
-                    "
-                  />
-                </div>
+        ${
+          index === categories.length - 1
+            ? "max-[480px]:col-span-2 max-[480px]:w-full"
+            : ""
+        }
+      `}
+    >
+     
+      <div
+        className="
+          h-[350px]
+          w-[261px]
+          overflow-hidden
+          bg-gray-200
 
-                {/* TITLE */}
-                <h3
-                  className="
-                    mt-[28px]
-                    text-center
-                    perfect-ride-subtitle
+          max-lg:h-[320px]
+          max-lg:w-full
+          max-lg:max-w-[261px]
 
-                    max-md:mt-5
-                  "
-                >
-                  {category.title}
-                </h3>
-              </div>
-            ))}
-          </div>
+          max-md:h-[300px]
+          max-md:max-w-[220px]
+
+          max-sm:h-[285px]
+          max-sm:max-w-[210px]
+
+          max-[480px]:h-[350px]
+          max-[480px]:w-[261px]
+          max-[480px]:max-w-full
+        "
+      >
+        <img
+          src={category.image}
+          alt={category.title}
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      
+      <h3
+        className="
+          mt-[28px]
+          text-center
+          perfect-ride-subtitle
+          max-md:mt-5
+        "
+      >
+        {category.title}
+      </h3>
+    </div>
+  ))}
+</div>
         </div>
-      </section>
+      </section> 
+
+
+
+
+
+
+
+
+
+
+
+
 
       {/* =========================================================
           RIDER TYPES
@@ -347,7 +468,13 @@ export default function PerfectRide() {
           ))}
         </div>
       </section>
+
+
+
+
+      
     </>
+
   );
 }
 
