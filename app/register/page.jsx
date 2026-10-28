@@ -26,7 +26,6 @@ export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -97,9 +96,9 @@ export default function RegisterPage() {
 
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
 
-          {/* =========================================
+          {/* 
               BRAND SECTION
-          ========================================== */}
+           */}
           <div className="relative hidden bg-[#151515] p-10 lg:flex lg:flex-col xl:p-12">
 
             {/* Subtle Accent */}
@@ -109,7 +108,7 @@ export default function RegisterPage() {
             <div className="relative z-10">
 
               <Link href="/" className="inline-flex">
-                <div className="rounded-lg px-5 py-3 mb-15  ">
+                <div className="rounded-lg px-5 py-3 mb-15  ">            
                   <Image
                   src="/edyell-logoo.png"
                     alt="Company Logo"

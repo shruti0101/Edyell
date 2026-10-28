@@ -83,3 +83,24 @@ body {
   font-weight: 500;
   line-height: normal;
 }
+
+
+
+
+
+
+
+
+
+
+/* Desktop: keep the existing desktop images */
+.hero-slide {
+  background-image: var(--desktop-bg);
+}
+
+/* Mobile: display the separate mobile images */
+@media (max-width: 639px) {
+  .hero-slide {
+    background-image: var(--mobile-bg);
+  }
+}

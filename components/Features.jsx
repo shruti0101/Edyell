@@ -154,7 +154,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section className="mt-32 mb-27 w-full bg-white">
+    <section className="mt-10 md:mt-32 mb-27 w-full bg-white">
       <div className="mx-auto w-[1105px] max-w-full px-0 max-lg:w-full max-lg:px-5">
 
         {/* FEATURES */}

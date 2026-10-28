@@ -13,8 +13,11 @@ const slides = [
   {
     image:
       "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero1.webp",
+    mobileImage:
+      "/mob1.png",
     title: "Pleasant Sound",
     subtitle: "Clearer Audio · Richer Detail",
+
     description: (
       <>
         Enhanced soundstage and deeper bass for immersive
@@ -26,6 +29,8 @@ const slides = [
   {
     image:
       "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero3.webp",
+    mobileImage:
+      "/mob3.png",
     title: "Powerful Performance",
     subtitle: "Built for Every Ride",
     description: (
@@ -39,6 +44,8 @@ const slides = [
   {
     image:
       "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero2.webp",
+    mobileImage:
+      "/mob4.png",
     title: "Premium Experience",
     subtitle: "Designed for Adventure",
     description: (
@@ -52,6 +59,8 @@ const slides = [
   {
     image:
       "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero4.webp",
+    mobileImage:
+       "/mob2.png",
   },
 ];
 
@@ -105,26 +114,30 @@ export default function Hero() {
           w-full
           sm:h-[700px]
           lg:h-[800px]
-          max-sm:h-[min(650px,100svh)]
+          max-sm:h-[min(500px,100svh)]
           max-[400px]:h-[min(600px,100svh)]
         "
       >
         {slides.map((slide, index) => (
           <SwiperSlide key={index}>
-            <div
-              className="
-                relative
-                h-full
-                w-full
-                bg-cover
-                bg-center
-                bg-no-repeat
-                max-sm:bg-[center_center]
-              "
-              style={{
-                backgroundImage: `url(${slide.image})`,
-              }}
-            >
+ <div
+  className="
+    hero-slide
+    relative
+    h-[500px]
+    md:h-full
+    w-full
+    bg-contain
+    md:bg-cover
+    bg-center
+    bg-no-repeat
+    max-sm:bg-[center_center]
+  "
+  style={{
+    "--desktop-bg": `url("${slide.image}")`,
+    "--mobile-bg": `url("${slide.mobileImage || slide.image}")`,
+  }}
+>
               {index !== 3 && (
                 <div
                   className="

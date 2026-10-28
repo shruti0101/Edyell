@@ -125,59 +125,44 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#f6f6f5]">
-
       <div className="flex min-h-screen items-center justify-center px-4 py-10">
-
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
-
-          {/* =========================
+          {/* 
               BRAND SECTION
-          ========================== */}
+           */}
           <div className="relative hidden bg-[#151515] p-10 lg:flex lg:flex-col lg:justify-between xl:p-12">
-
             {/* Subtle red accent */}
             <div className="absolute right-0 top-0 h-[220px] w-[220px] rounded-full bg-[#DA291C]/10 blur-[90px]" />
 
             {/* Logo */}
             <div className="relative z-10">
-
               <div className="inline-flex rounded-lg px-5">
-                 <Image
-                                src="/edyell-logoo.png"
-                                  alt="Company Logo"
-                                  width={400}
-                                  height={55}
-                                  className="h-auto w-[145px] object-contain"
-                                  priority
-                                />
+                <Image
+                  src="/edyell-logoo.png"
+                  alt="Company Logo"
+                  width={400}
+                  height={55}
+                  className="h-auto w-[145px] object-contain"
+                  priority
+                />
               </div>
-
             </div>
 
             {/* Content */}
             <div className="relative z-10 max-w-[390px]">
-
-            
-
               <h2 className="text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
                 Welcome to your
-                <span className="block text-[#DA291C]">
-                  account portal.
-                </span>
+                <span className="block text-[#DA291C]">account portal.</span>
               </h2>
 
               <p className="mt-5 text-sm leading-6 text-white/55">
-                Access your account and manage your services securely from
-                one convenient location.
+                Access your account and manage your services securely from one
+                convenient location.
               </p>
 
               <div className="mt-8 flex items-center gap-3 border-t border-white/10 pt-6">
-
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5">
-                  <ShieldCheck
-                    size={17}
-                    className="text-[#DA291C]"
-                  />
+                  <ShieldCheck size={17} className="text-[#DA291C]" />
                 </div>
 
                 <div>
@@ -189,28 +174,22 @@ export default function LoginPage() {
                     Your information is protected.
                   </p>
                 </div>
-
               </div>
-
             </div>
 
             {/* Footer */}
             <p className="relative z-10 text-[11px] text-white/30">
               © Edyell {new Date().getFullYear()} All rights reserved.
             </p>
-
           </div>
 
-          {/* =========================
+          {/* 
               LOGIN SECTION
-          ========================== */}
+           */}
           <div className="flex items-center px-6 py-10 sm:px-10 lg:px-14 xl:px-16">
-
             <div className="w-full max-w-[430px] mx-auto">
-
               {/* Mobile Logo */}
               <div className="mb-8 flex justify-center lg:hidden">
-
                 <Image
                   src="/logo.png"
                   alt="Company Logo"
@@ -219,12 +198,10 @@ export default function LoginPage() {
                   className="h-auto w-[160px] object-contain"
                   priority
                 />
-
               </div>
 
               {/* Heading */}
               <div className="mb-8">
-
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#DA291C]">
                   Account Login
                 </p>
@@ -236,7 +213,6 @@ export default function LoginPage() {
                 <p className="mt-2.5 text-sm leading-6 text-[#777]">
                   Enter your credentials to continue.
                 </p>
-
               </div>
 
               {/* Error */}
@@ -272,13 +248,13 @@ export default function LoginPage() {
 
               {/* Form */}
               <form
-                onSubmit={loginMethod === "password" ? handleSubmit : handleOtpSubmit}
+                onSubmit={
+                  loginMethod === "password" ? handleSubmit : handleOtpSubmit
+                }
                 className="space-y-5"
               >
-
                 {/* Email */}
                 <div>
-
                   <label
                     htmlFor="email"
                     className="mb-2 block text-[13px] font-medium text-[#222]"
@@ -295,61 +271,52 @@ export default function LoginPage() {
                     autoComplete="email"
                     className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 text-sm text-[#111] outline-none transition duration-200 placeholder:text-[#aaa] hover:border-[#bbb] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10"
                   />
-
                 </div>
 
                 {loginMethod === "password" ? (
                   <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <label
+                        htmlFor="password"
+                        className="text-[13px] font-medium text-[#222]"
+                      >
+                        Password
+                      </label>
 
-                  <div className="mb-2 flex items-center justify-between">
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs font-medium text-[#DA291C] transition hover:text-[#b82016]"
+                      >
+                        Forgot Password?
+                      </Link>
+                    </div>
 
-                    <label
-                      htmlFor="password"
-                      className="text-[13px] font-medium text-[#222]"
-                    >
-                      Password
-                    </label>
+                    <div className="relative">
+                      <input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                        className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 pr-12 text-sm text-[#111] outline-none transition duration-200 placeholder:text-[#aaa] hover:border-[#bbb] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10"
+                      />
 
-                    <Link
-                      href="/forgot-password"
-                      className="text-xs font-medium text-[#DA291C] transition hover:text-[#b82016]"
-                    >
-                      Forgot Password?
-                    </Link>
-
-                  </div>
-
-                  <div className="relative">
-
-                    <input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      autoComplete="current-password"
-                      className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 pr-12 text-sm text-[#111] outline-none transition duration-200 placeholder:text-[#aaa] hover:border-[#bbb] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#888] transition hover:text-[#222]"
-                      aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
-                      }
-                    >
-                      {showPassword ? (
-                        <EyeOff size={18} />
-                      ) : (
-                        <Eye size={18} />
-                      )}
-                    </button>
-
-                  </div>
-
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#888] transition hover:text-[#222]"
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                      >
+                        {showPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div>
@@ -366,7 +333,9 @@ export default function LoginPage() {
                       autoComplete="one-time-code"
                       maxLength={6}
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) =>
+                        setOtpCode(e.target.value.replace(/\D/g, ""))
+                      }
                       placeholder="Enter 6-digit code"
                       disabled={!otpSent}
                       className="h-[52px] w-full rounded-lg border border-[#d8d8d8] bg-white px-4 text-sm tracking-[0.2em] text-[#111] outline-none placeholder:tracking-normal placeholder:text-[#aaa] focus:border-[#DA291C] focus:ring-2 focus:ring-[#DA291C]/10 disabled:bg-[#f6f6f5]"
@@ -381,7 +350,17 @@ export default function LoginPage() {
                     disabled={loading}
                     className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[#DA291C] text-sm font-semibold text-white transition duration-200 hover:bg-[#b92117] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {loading ? "Signing in..." : <>Sign In<ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" /></>}
+                    {loading ? (
+                      "Signing in..."
+                    ) : (
+                      <>
+                        Sign In
+                        <ArrowRight
+                          size={17}
+                          className="transition-transform duration-200 group-hover:translate-x-1"
+                        />
+                      </>
+                    )}
                   </button>
                 ) : otpSent ? (
                   <button
@@ -401,12 +380,10 @@ export default function LoginPage() {
                     {otpLoading ? "Sending code..." : "Send email code"}
                   </button>
                 )}
-
               </form>
 
               {/* Register */}
               <div className="mt-7 border-t border-[#eeeeee] pt-6 text-center">
-
                 <p className="text-sm text-[#777]">
                   Don&apos;t have an account?{" "}
                   <Link
@@ -416,26 +393,17 @@ export default function LoginPage() {
                     Create Account
                   </Link>
                 </p>
-
               </div>
 
               {/* Security */}
               <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-[#999]">
-
                 <ShieldCheck size={14} />
 
-                <span>
-                  Secure and encrypted login
-                </span>
-
+                <span>Secure and encrypted login</span>
               </div>
-
             </div>
-
           </div>
-
         </div>
-
       </div>
     </main>
   );

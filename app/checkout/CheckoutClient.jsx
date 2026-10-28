@@ -191,6 +191,7 @@ export default function CheckoutClient({ initialCoupon }) {
     setIsSubmitting(true);
     setError("");
     setMessage("Preparing your secure checkout…");
+    
     setServerSummary(null);
     setServerItems(null);
 

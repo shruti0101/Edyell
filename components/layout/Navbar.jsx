@@ -32,9 +32,9 @@ export default function Navbar() {
     state.cart.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
   );
 
-  /* --------------------------------------------------
+  /* 
      FETCH CATEGORIES
-  -------------------------------------------------- */
+   */
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -62,9 +62,9 @@ export default function Navbar() {
     fetchCategories();
   }, []);
 
-  /* --------------------------------------------------
+  /* 
      FETCH PRODUCTS
-  -------------------------------------------------- */
+   */
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -92,9 +92,9 @@ export default function Navbar() {
     fetchProducts();
   }, []);
 
-  /* --------------------------------------------------
+  /* 
      FETCH COUPON
-  -------------------------------------------------- */
+   */
 
   useEffect(() => {
     fetch("/api/coupons", {
