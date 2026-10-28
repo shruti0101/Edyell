@@ -114,7 +114,7 @@ export default function Hero() {
           w-full
           sm:h-[600px]
           lg:h-[800px]
-          max-sm:h-[min(500px,100svh)]
+          max-sm:h-[min(550px,100svh)]
           max-[400px]:h-[min(600px,100svh)]
         "
       >
@@ -142,8 +142,8 @@ export default function Hero() {
                 <div
                   className="
                     absolute
-                    inset-0 mt-3
-                    h-[470px]
+                    inset-0 
+                 
                     bg-gradient-to-r
                     from-black/35
                     via-black/25
