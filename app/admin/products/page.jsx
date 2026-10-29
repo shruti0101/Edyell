@@ -122,20 +122,6 @@ const emptyProduct = {
 };
 
 
-// HELPERS
-
-
-function slugify(value) {
-  return value
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-}
-
-
 // CHECKBOX GROUP
 
 
@@ -368,24 +354,6 @@ export default function ProductsPage() {
       [field]: value,
     }));
   };
-
-  // NAME -> SLUG
-  
-
-  const handleNameChange = (value) => {
-    setProduct((prev) => ({
-      ...prev,
-
-      name: value,
-
-      slug:
-        editingId
-          ? prev.slug
-          : slugify(value),
-    }));
-  };
-
-  
 
   const uploadImages = async (
     files
@@ -1112,8 +1080,11 @@ frequentlyBoughtImages:
                   <Input
                     label="Product Name *"
                     value={product.name}
-                    onChange={
-                      handleNameChange
+                    onChange={(value) =>
+                      updateProduct(
+                        "name",
+                        value
+                      )
                     }
                     placeholder="EDYELL C9 Intercom"
                   />
@@ -1136,7 +1107,7 @@ frequentlyBoughtImages:
                     onChange={(value) =>
                       updateProduct(
                         "slug",
-                        slugify(value)
+                        value
                       )
                     }
                     placeholder="edyell-c9-intercom"
@@ -2432,9 +2403,9 @@ function Toggle({
   );
 }
 
-// =====================================================
+// 
 // DYNAMIC ARRAY
-// =====================================================
+// 
 
 function DynamicArray({
   items,

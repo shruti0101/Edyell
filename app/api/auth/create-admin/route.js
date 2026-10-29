@@ -9,7 +9,7 @@ export async function POST() {
     const adminEmail = "admin@edyell.com";
     const adminPassword = "Admin@123";
 
-    // Check if admin already exists
+    // Checking if admin already exists
     const existingAdmin = await User.findOne({
       email: adminEmail,
     });

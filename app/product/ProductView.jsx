@@ -229,7 +229,7 @@ export default function ProductView({ slug }) {
           <div className="grid animate-pulse grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
             {/* LEFT - PRODUCT IMAGE */}
             <div className="min-w-0">
-              <div className="aspect-square w-full rounded-[22px] bg-[#f1f1f1]" />
+              <div className="aspect-square w-full  bg-[#f1f1f1]" />
 
               {/* THUMBNAILS */}
               <div className="mt-[18px] flex gap-3 px-[28px]">
@@ -246,7 +246,7 @@ export default function ProductView({ slug }) {
             <div className="pt-[2px]">
               {/* PRODUCT NAME + WISHLIST */}
               <div className="flex items-start justify-between gap-4">
-                <div className="h-[80px] w-[75%] rounded bg-[#ededed]  " />
+                <div className="h-[80px] w-[75%]  bg-[#ededed]  " />
 
                 <div className="h-[42px] w-[42px] shrink-0 border border-[#eee] bg-[#f1f1f1]" />
               </div>
@@ -505,7 +505,7 @@ export default function ProductView({ slug }) {
       <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
         <div className="grid grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
           <div className="min-w-0">
-            <div className="group relative overflow-hidden rounded-[22px] border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
+            <div className="group relative overflow-hidden  border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
               <Swiper
                 modules={[Navigation, Thumbs, Autoplay]}
                 thumbs={{

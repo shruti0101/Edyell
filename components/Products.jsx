@@ -249,6 +249,7 @@ function ProductCard({ product }) {
             dispatch(
               addItem({
                 item: {
+
                   id: product.id,
                   name: product.name,
                   price: Number(product.price || 0),
@@ -309,6 +310,13 @@ function ProductCard({ product }) {
             />
           </svg>
         </button>
+
+
+
+
+
+
+        
       </div>
     </div>
   );
