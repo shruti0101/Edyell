@@ -338,7 +338,7 @@ export default function CartDrawer() {
                       </button>
                     </div>
 
-                    
+
                   </div>
                 </div>
               ))}
@@ -364,7 +364,7 @@ export default function CartDrawer() {
             <button
               type="button"
               disabled={!cart.length || cart.some((item) => item.outOfStock)}
-              className="h-[48px] w-full bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-[#ddd]"
+              className="h-[48px] w-full bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white  transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-[#ddd]"
             >
               {cart.some((item) => item.outOfStock)
                 ? "Remove out-of-stock items"

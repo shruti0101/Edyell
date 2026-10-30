@@ -242,7 +242,7 @@ export default function ProductView({ slug }) {
         <span className="sr-only">Loading product details...</span>
 
         {/* PRODUCT TOP SECTION */}
-        <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
+        <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px]  lg:px-0">
           <div className="grid animate-pulse grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
             {/* LEFT - PRODUCT IMAGE */}
             <div className="min-w-0">
@@ -742,8 +742,8 @@ export default function ProductView({ slug }) {
 
             {availableColors.length > 0 && (
               <fieldset className="mt-[20px] capitalize">
-                <legend className="mb-[10px] text-[13px] font-medium capitalize">
-                  Color: {selectedColor?.name}
+                <legend className="mb-[10px] text-[16px] font-medium capitalize">
+                  Color : {selectedColor?.name}
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {availableColors.map((color) => {
@@ -763,7 +763,7 @@ export default function ProductView({ slug }) {
                             productSwiper?.slideToLoop(imageIndex);
                           }
                         }}
-                        className={`flex min-w-[110px] capitalize items-center gap-2 border px-3 py-2 text-left transition ${
+                        className={`flex min-w-[110px] capitalize   items-center gap-2 border px-3 py-2 text-left transition ${
                           isSelected
                             ? "border-black"
                             : "border-[#ddd] hover:border-[#777]"
@@ -771,14 +771,14 @@ export default function ProductView({ slug }) {
                       >
                         <span
                           aria-hidden="true"
-                          className="h-5 w-5 shrink-0 rounded-full border border-[#ddd]"
+                          className="h-8 w-8 shrink-0 rounded-full border border-[#ddd]"
                           style={{ backgroundColor: color.value || "#000000" }}
                         />
                         <span className="flex flex-col">
-                          <span className="text-[12px] font-medium">
+                          <span className="text-[14px] font-medium">
                             {color.name}
                           </span>
-                          <span className="text-[11px] text-[#777]">
+                          <span className="text-[14px] text-[#777]">
                             ₹{colorPrice.toFixed(2)}
                           </span>
                         </span>
@@ -1058,10 +1058,15 @@ export default function ProductView({ slug }) {
             </div>
           ))}
         </div>
+
+
       </section>
 
+
+      {/* frequently bought together */}
+
       <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
-        {/* Heading */}
+    
         <div className="mb-[38px] text-center">
           <p className="mb-10 text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
             Frequently bought together
@@ -1071,7 +1076,7 @@ export default function ProductView({ slug }) {
         </div>
 
         <div className="mt-20 flex w-full items-start gap-[25px]">
-          {/* Products */}
+      
           <div className="flex min-w-0 flex-1 items-start">
             {frequentlyBoughtProducts.map((item, index) => {
               const image =
@@ -1089,9 +1094,9 @@ export default function ProductView({ slug }) {
                   key={item._id || index}
                   className="flex min-w-0 flex-1 items-start"
                 >
-                  {/* Product */}
+                
                   <div className="relative min-w-0 flex-1">
-                    {/* Checkbox */}
+                   
                     <label
                       className={`absolute left-0 top-0 z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center border bg-white ${
                         isSelected ? "border-black" : "border-[#bbb]"
@@ -1106,7 +1111,7 @@ export default function ProductView({ slug }) {
                       />
                     </label>
 
-                    {/* Image */}
+                 
                     <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
                       <Image
                         src={image}
@@ -1117,7 +1122,6 @@ export default function ProductView({ slug }) {
                       />
                     </div>
 
-                    {/* Product info */}
                     <div className="mt-[8px]">
                       <p className="line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.25]">
                         {item.name}
@@ -1138,7 +1142,7 @@ export default function ProductView({ slug }) {
                     </div>
                   </div>
 
-                  {/* Plus */}
+                 
                   {index < frequentlyBoughtProducts.length - 1 && (
                     <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
                       <span className="text-[27px] font-light text-black">
@@ -1151,7 +1155,7 @@ export default function ProductView({ slug }) {
             })}
           </div>
 
-          {/* Summary */}
+     
           <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
             <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
               TOTAL: ₹{bundleTotal.toFixed(0)}
@@ -1168,6 +1172,9 @@ export default function ProductView({ slug }) {
           </div>
         </div>
       </section>
+
+
+
 
       <section className="mx-auto w-full max-w-[1460px]">
         <div className="my-10 text-center">
