@@ -108,6 +108,8 @@ const emptyProduct = {
 
   shortDescription: "",
   description: "",
+  pack: "Single",
+  accessoryAvailable: false,
 
   features: [],
   whatsIncluded: [],
@@ -808,6 +810,8 @@ const removeDetailImage = (index) => {
         item.category?._id ||
         item.category ||
         "",
+      pack: typeof item.pack === "string" ? item.pack : "Single",
+      accessoryAvailable: item.accessoryAvailable === true,
 
    images: item.images || [],
 detailImages: item.detailImages || [],
@@ -920,6 +924,11 @@ frequentlyBoughtImages:
 
       const payload = {
         ...product,
+        pack:
+          typeof product.pack === "string"
+            ? product.pack.trim()
+            : "Single",
+        accessoryAvailable: product.accessoryAvailable === true,
 
         price: Number(
           product.price || 0
@@ -977,6 +986,15 @@ frequentlyBoughtImages:
         throw new Error(
           data.message ||
             "Something went wrong"
+        );
+      }
+
+      if (
+        data.product?.pack !== payload.pack ||
+        data.product?.accessoryAvailable !== payload.accessoryAvailable
+      ) {
+        throw new Error(
+          "The product was not saved with the updated pack and accessory availability. Please try again.",
         );
       }
 
@@ -1185,7 +1203,9 @@ frequentlyBoughtImages:
                     placeholder="edyell-c9-intercom"
                   />
 
-                  <div>
+
+
+  <div>
                     <label className="mb-2 block text-[12px] font-semibold text-[#333]">
                       Category *
                     </label>
@@ -1224,6 +1244,45 @@ frequentlyBoughtImages:
                       )}
                     </select>
                   </div>
+
+
+
+
+ 
+                  <Toggle
+                    label="Accessory Available"
+                    checked={Boolean(product.accessoryAvailable)}
+                    onChange={(value) =>
+                      updateProduct("accessoryAvailable", value)
+                    }
+                  />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+
+
+
+
+
+
+                    <Input
+                    label="Pack"
+                    value={product.pack}
+                    onChange={(value) => updateProduct("pack", value)}
+                    placeholder="Single"
+                  />
                 </div>
 
 
@@ -1883,6 +1942,8 @@ frequentlyBoughtImages:
                 description="Add product description and marketing content."
               >
                 <div className="space-y-5 ">
+               
+
                   {/* <TextArea
                     label="Short Description"
                     value={
@@ -2504,31 +2565,42 @@ function Toggle({
   onChange,
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between rounded border border-[#eee] p-3">
+    <div className="flex items-center justify-between rounded border border-[#eee] p-3">
       <span className="text-[11px] text-[#555]">
         {label}
       </span>
 
       <button
         type="button"
-        onClick={() =>
-          onChange(!checked)
-        }
-        className={`relative h-5 w-9 rounded-full transition ${
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={`flex items-center gap-2 rounded-full transition ${
           checked
-            ? "bg-[#DA291C]"
-            : "bg-[#ccc]"
+            ? "text-[#DA291C]"
+            : "text-[#777]"
         }`}
       >
+        <span className="text-[10px] font-semibold">
+          {checked ? "Yes" : "No"}
+        </span>
         <span
-          className={`absolute top-[3px] h-3.5 w-3.5 rounded-full bg-white transition ${
+          aria-hidden="true"
+          className={`relative h-5 w-9 rounded-full transition ${
             checked
-              ? "left-[18px]"
-              : "left-[3px]"
+              ? "bg-[#DA291C]"
+              : "bg-[#ccc]"
           }`}
-        />
+        >
+          <span
+            className={`absolute top-[3px] h-3.5 w-3.5 rounded-full bg-white transition ${
+              checked ? "left-[18px]" : "left-[3px]"
+            }`}
+          />
+        </span>
       </button>
-    </label>
+    </div>
   );
 }
 

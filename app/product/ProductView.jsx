@@ -138,6 +138,61 @@ export default function ProductView({ slug }) {
     loadProduct();
   }, [slug]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const refreshProduct = async () => {
+      try {
+        const response = await fetch("/api/products", {
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          throw new Error("Unable to refresh product details.");
+        }
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("The product response was invalid.");
+        }
+
+        const item =
+          data.find(
+            (product) =>
+              String(product.slug || "").toLowerCase() ===
+              String(slug || "").toLowerCase(),
+          ) ||
+          data.find(
+            (product) =>
+              String(product._id || "").toLowerCase() ===
+              String(slug || "").toLowerCase(),
+          );
+
+        if (!cancelled && item) {
+          setProduct(item);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to refresh product", error);
+        }
+      }
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        refreshProduct();
+      }
+    };
+
+    window.addEventListener("focus", refreshProduct);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refreshProduct);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [slug]);
+
   const submitReview = async (event) => {
     event.preventDefault();
 
@@ -731,7 +786,12 @@ export default function ProductView({ slug }) {
             {/* pack */}
 
             <p className="text-[#878787] text-[20px] leading-[40px]">
-              Pack | Single
+              Pack | {product.pack?.trim() || "Single"}
+            </p>
+
+            <p className="text-[#878787] text-[16px] leading-[28px]">
+              Accessory Available |{" "}
+              {product.accessoryAvailable ? "Yes" : "No"}
             </p>
 
             {/* TAX */}

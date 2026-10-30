@@ -202,6 +202,17 @@ detailImages: {
       default: "",
     },
 
+    pack: {
+      type: String,
+      default: "Single",
+      trim: true,
+    },
+
+    accessoryAvailable: {
+      type: Boolean,
+      default: false,
+    },
+
     features: [
       {
         type: String,
