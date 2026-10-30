@@ -999,7 +999,14 @@ export default function OrdersPage() {
                           className="border-b border-[#f0f1f3] pb-3 last:border-0 last:pb-0"
                         >
                           <div className="flex justify-between gap-3 text-sm">
-                            <p className="font-medium">{item.name}</p>
+                            <div>
+                              <p className="font-medium">{item.name}</p>
+                              {item.packName && (
+                                <p className="mt-1 text-xs text-[#737985]">
+                                  {item.packName} Pack
+                                </p>
+                              )}
+                            </div>
                             <p className="shrink-0 font-medium">
                               {formatPrice(
                                 item.lineTotalPaise,

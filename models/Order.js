@@ -10,6 +10,7 @@ const orderItemSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     sku: { type: String, default: "", trim: true },
     image: { type: String, default: "" },
+    packName: { type: String, default: "", trim: true },
     unitPricePaise: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1 },
     lineTotalPaise: { type: Number, required: true, min: 0 },

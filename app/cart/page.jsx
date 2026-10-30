@@ -105,6 +105,11 @@ export default function CartPage() {
                     <div className="flex justify-between gap-3">
                       <div>
                         <Link href={`/product/${item.slug || item.id}`} className="text-[15px] font-semibold hover:text-[#DA291C] sm:text-[18px]">{item.name}</Link>
+                        {item.packName && (
+                          <p className="mt-1 text-[13px] text-[#777]">
+                            {item.packName} Pack
+                          </p>
+                        )}
                         {item.colorName && (
                           <p className="mt-1 text-[13px] text-[#777]">
                             Color: {item.colorName}

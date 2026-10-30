@@ -25,6 +25,7 @@ function formatDate(value) {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
+
 }
 
 export default function CustomersPage() {

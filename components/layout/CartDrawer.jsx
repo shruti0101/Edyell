@@ -260,6 +260,11 @@ export default function CartDrawer() {
                       <p className="line-clamp-2 text-[13px] font-medium">
                         {item.name}
                       </p>
+                      {item.packName && (
+                        <p className="mt-1 text-[12px] text-[#777]">
+                          {item.packName} Pack
+                        </p>
+                      )}
                     
 
                       <button

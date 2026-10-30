@@ -79,6 +79,8 @@ const emptyProduct = {
   category: "",
 
   price: "",
+  singlePackPrice: "",
+  dualPackPrice: "",
   oldPrice: "",
 
   sale: false,
@@ -108,7 +110,6 @@ const emptyProduct = {
 
   shortDescription: "",
   description: "",
-  pack: "Single",
   accessoryAvailable: false,
 
   features: [],
@@ -810,7 +811,9 @@ const removeDetailImage = (index) => {
         item.category?._id ||
         item.category ||
         "",
-      pack: typeof item.pack === "string" ? item.pack : "Single",
+      price: String(item.price ?? item.singlePackPrice ?? ""),
+      singlePackPrice: String(item.singlePackPrice ?? ""),
+      dualPackPrice: String(item.dualPackPrice ?? ""),
       accessoryAvailable: item.accessoryAvailable === true,
 
    images: item.images || [],
@@ -901,6 +904,7 @@ frequentlyBoughtImages:
 
     if (
       product.price === "" ||
+      !Number.isFinite(Number(product.price)) ||
       Number(product.price) < 0
     ) {
       return toast.error(
@@ -919,20 +923,58 @@ frequentlyBoughtImages:
       return toast.error("Enter a valid price for each color.");
     }
 
+    const hasSinglePackPrice =
+      product.singlePackPrice !== "" && product.singlePackPrice != null;
+    const hasDualPackPrice =
+      product.dualPackPrice !== "" && product.dualPackPrice != null;
+    for (const [hasPrice, price, label] of [
+      [hasSinglePackPrice, product.singlePackPrice, "single"],
+      [hasDualPackPrice, product.dualPackPrice, "dual"],
+    ]) {
+      if (
+        hasPrice &&
+        (!Number.isFinite(Number(price)) || Number(price) < 0)
+      ) {
+        return toast.error(`Enter a valid ${label} pack price.`);
+      }
+    }
+
+    const colorPriceAdjustments = product.colors.map((color) =>
+      color.price === "" || color.price == null
+        ? 0
+        : Number(color.price) - Number(product.price || 0),
+    );
+    if (
+      [
+        Number(product.price),
+        ...(hasSinglePackPrice ? [Number(product.singlePackPrice)] : []),
+        ...(hasDualPackPrice ? [Number(product.dualPackPrice)] : []),
+      ].some(
+        (packPrice) =>
+          colorPriceAdjustments.some(
+            (adjustment) => packPrice + adjustment < 0,
+          ),
+      )
+    ) {
+      return toast.error(
+        "Pack and color prices cannot result in a negative product price.",
+      );
+    }
+
     try {
       setSaving(true);
 
       const payload = {
         ...product,
-        pack:
-          typeof product.pack === "string"
-            ? product.pack.trim()
-            : "Single",
+        singlePackPrice: hasSinglePackPrice
+          ? Number(product.singlePackPrice)
+          : null,
+        dualPackPrice: hasDualPackPrice
+          ? Number(product.dualPackPrice)
+          : null,
         accessoryAvailable: product.accessoryAvailable === true,
 
-        price: Number(
-          product.price || 0
-        ),
+        price: Number(product.price),
 
         oldPrice: Number(
           product.oldPrice || 0
@@ -990,11 +1032,16 @@ frequentlyBoughtImages:
       }
 
       if (
-        data.product?.pack !== payload.pack ||
+        (payload.singlePackPrice === null
+          ? data.product?.singlePackPrice != null
+          : Number(data.product?.singlePackPrice) !== payload.singlePackPrice) ||
+        (payload.dualPackPrice === null
+          ? data.product?.dualPackPrice != null
+          : Number(data.product?.dualPackPrice) !== payload.dualPackPrice) ||
         data.product?.accessoryAvailable !== payload.accessoryAvailable
       ) {
         throw new Error(
-          "The product was not saved with the updated pack and accessory availability. Please try again.",
+          "The product was not saved with the updated pack prices and accessory availability. Please try again.",
         );
       }
 
@@ -1275,14 +1322,6 @@ frequentlyBoughtImages:
 
 
 
-
-
-                    <Input
-                    label="Pack"
-                    value={product.pack}
-                    onChange={(value) => updateProduct("pack", value)}
-                    placeholder="Single"
-                  />
                 </div>
 
 
@@ -1292,24 +1331,9 @@ frequentlyBoughtImages:
 
               <Section
                 title="Pricing & Inventory"
-                description="Set price, sale price and inventory."
+                description="Set a product price and inventory. Leave both optional pack prices blank when the product has no pack options."
               >
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  <Input
-                    label="Selling Price *"
-                    type="number"
-                    value={
-                      product.price
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "price",
-                        value
-                      )
-                    }
-                    placeholder="999"
-                  />
-
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Input
                     label="Old Price"
                     type="number"
@@ -1338,6 +1362,40 @@ frequentlyBoughtImages:
                       )
                     }
                     placeholder="100"
+                  />
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <Input
+                    label="Product Price *"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={product.price}
+                    onChange={(value) => updateProduct("price", value)}
+                    placeholder="999"
+                  />
+                  <Input
+                    label="Single Pack Price (optional)"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={product.singlePackPrice}
+                    onChange={(value) =>
+                      updateProduct("singlePackPrice", value)
+                    }
+                    placeholder="999"
+                  />
+                  <Input
+                    label="Dual Pack Price (optional)"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={product.dualPackPrice}
+                    onChange={(value) =>
+                      updateProduct("dualPackPrice", value)
+                    }
+                    placeholder="1799"
                   />
                 </div>
 
@@ -2401,6 +2459,9 @@ frequentlyBoughtImages:
             <p className="mt-1 text-[11px] text-[#999]">
               Add your first product.
             </p>
+
+
+            
           </div>
         ) : (
           <div className="overflow-x-auto">

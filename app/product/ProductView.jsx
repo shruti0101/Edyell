@@ -51,10 +51,42 @@ const benefits = [
 const getColorKey = (color) =>
   String(color?._id || JSON.stringify([color?.name || "", color?.value || ""]));
 
-const getColorPrice = (product, color) =>
-  color?.price !== undefined && color?.price !== null && color.price !== ""
-    ? Number(color.price)
-    : Number(product.price || 0);
+const hasPackPrice = (product, packName) => {
+  const packPrice =
+    packName === "Dual"
+      ? product?.dualPackPrice
+      : product?.singlePackPrice;
+  return (
+    packPrice !== undefined &&
+    packPrice !== null &&
+    packPrice !== "" &&
+    Number.isFinite(Number(packPrice))
+  );
+};
+
+const getAvailablePacks = (product) =>
+  ["Single", "Dual"].filter((packName) => hasPackPrice(product, packName));
+
+const getPackPrice = (product, packName) => {
+  if (!hasPackPrice(product, packName)) {
+    return Number(product.price || 0);
+  }
+
+  return Number(
+    packName === "Dual" ? product.dualPackPrice : product.singlePackPrice,
+  );
+};
+
+const getColorPrice = (product, color, packName) => {
+  const packPrice = getPackPrice(product, packName);
+  return color?.price !== undefined && color?.price !== null && color.price !== ""
+    ? packPrice + Number(color.price) - Number(product.price || 0)
+    : packPrice;
+    
+};
+
+const getCartVariantId = (packName, color) =>
+  JSON.stringify([packName, color ? getColorKey(color) : ""]);
 
 export default function ProductView({ slug }) {
   const [product, setProduct] = useState(null);
@@ -75,6 +107,7 @@ export default function ProductView({ slug }) {
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColorId, setSelectedColorId] = useState("");
+  const [selectedPackName, setSelectedPackName] = useState("");
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [productSwiper, setProductSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -109,6 +142,7 @@ export default function ProductView({ slug }) {
 
         setProduct(item || null);
         setSelectedImage(0);
+        setSelectedPackName(getAvailablePacks(item)[0] || "");
         const colors = Array.isArray(item?.colors)
           ? item.colors.filter((color) => color.name?.trim())
           : [];
@@ -528,8 +562,8 @@ export default function ProductView({ slug }) {
     availableColors.find((color) => getColorKey(color) === selectedColorId) ||
     availableColors[0] ||
     null;
-  const selectedPrice = getColorPrice(product, selectedColor);
-  const selectedVariantId = selectedColor ? getColorKey(selectedColor) : "";
+  const selectedPrice = getColorPrice(product, selectedColor, selectedPackName);
+  const availablePacks = getAvailablePacks(product);
 
   const productDetailImages = product.detailImages || [];
 
@@ -553,7 +587,9 @@ export default function ProductView({ slug }) {
         total +
         (String(item._id) === String(product._id) && selectedColor
           ? selectedPrice
-          : Number(item.price || 0)),
+          : String(item._id) === String(product._id)
+            ? getPackPrice(item, selectedPackName)
+            : getPackPrice(item, getAvailablePacks(item)[0] || "")),
       0,
     );
 
@@ -569,15 +605,18 @@ export default function ProductView({ slug }) {
     }
 
     selectedProducts.forEach((item) => {
+      const isCurrentProduct = String(item._id) === String(product._id);
+      const packName = isCurrentProduct
+        ? selectedPackName
+        : getAvailablePacks(item)[0] || "";
       const image =
-        String(item._id) === String(product._id) && selectedColor?.image
+        isCurrentProduct && selectedColor?.image
           ? selectedColor.image
           : item.mainImage ||
             item.image ||
             item.images?.[0] ||
             "/singleprod/1.png";
-      const color =
-        String(item._id) === String(product._id) ? selectedColor : null;
+      const color = isCurrentProduct ? selectedColor : null;
 
       dispatch(
         addItem({
@@ -585,11 +624,12 @@ export default function ProductView({ slug }) {
             id: item._id,
             slug: item.slug,
             name: item.name,
-            price: color ? getColorPrice(item, color) : Number(item.price || 0),
+            price: getColorPrice(item, color, packName),
             image,
+            packName,
+            variantId: getCartVariantId(packName, color),
             ...(color
               ? {
-                  variantId: getColorKey(color),
                   colorId: color._id ? String(color._id) : "",
                   colorName: color.name,
                   colorValue: color.value || "",
@@ -785,11 +825,46 @@ export default function ProductView({ slug }) {
 
             {/* pack */}
 
-            <p className="text-[#878787] text-[20px] leading-[40px]">
-              Pack | {product.pack?.trim() || "Single"}
-            </p>
+            {availablePacks.length > 0 && (
+              <fieldset className="mt-2">
+                <legend className="mb-[10px] text-[16px] font-medium">
+                  Choose Pack
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {availablePacks.map((packName) => {
+                    const isSelected = selectedPackName === packName;
+                    const packPrice = getColorPrice(
+                      product,
+                      selectedColor,
+                      packName,
+                    );
 
-            <p className="text-[#878787] text-[16px] leading-[28px]">
+                    return (
+                      <button
+                        key={packName}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedPackName(packName)}
+                        className={`flex min-w-[130px] flex-col border px-4 py-2 text-left transition ${
+                          isSelected
+                            ? "border-black"
+                            : "border-[#ddd] hover:border-[#777]"
+                        }`}
+                      >
+                        <span className="text-[14px] font-medium">
+                          {packName} Pack
+                        </span>
+                        <span className="text-[14px] text-[#777]">
+                          ₹{packPrice.toFixed(2)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+
+            <p className="text-[#878787] text-[16px] leading-[28px] mt-[20px]">
               Accessory Available |{" "}
               {product.accessoryAvailable ? "Yes" : "No"}
             </p>
@@ -809,7 +884,11 @@ export default function ProductView({ slug }) {
                   {availableColors.map((color) => {
                     const isSelected =
                       getColorKey(color) === selectedColorId;
-                    const colorPrice = getColorPrice(product, color);
+                    const colorPrice = getColorPrice(
+                      product,
+                      color,
+                      selectedPackName,
+                    );
 
                     return (
                       <button
@@ -899,13 +978,17 @@ export default function ProductView({ slug }) {
                       slug: product.slug,
                       name: product.name,
                       price: selectedPrice,
+                      packName: selectedPackName,
+                      variantId: getCartVariantId(
+                        selectedPackName,
+                        selectedColor,
+                      ),
                       image:
                         selectedColor?.image ||
                         productImages[0] ||
                         "/singleprod/1.png",
                       ...(selectedColor
                         ? {
-                            variantId: selectedVariantId,
                             colorId: selectedColor._id
                               ? String(selectedColor._id)
                               : "",

@@ -138,11 +138,16 @@ export async function POST(request) {
         typeof item?.colorName === "string" ? item.colorName.trim() : "";
       const colorValue =
         typeof item?.colorValue === "string" ? item.colorValue.trim() : "";
+      const packName =
+        typeof item?.packName === "string" && item.packName.trim()
+          ? item.packName.trim()
+          : "Single";
       if (
         !mongoose.Types.ObjectId.isValid(productId) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
         quantity > 99 ||
+        !["Single", "Dual"].includes(packName) ||
         colorId.length > 64 ||
         (colorId && !mongoose.Types.ObjectId.isValid(colorId)) ||
         colorName.length > 100 ||
@@ -157,10 +162,11 @@ export async function POST(request) {
       const variantKey = colorId
         ? `id:${colorId}`
         : JSON.stringify([colorName, colorValue]);
-      const itemKey = JSON.stringify([productId, variantKey]);
+      const itemKey = JSON.stringify([productId, packName, variantKey]);
       const existingItem = requestedItems.get(itemKey);
       requestedItems.set(itemKey, {
         productId,
+        packName,
         colorId,
         colorName,
         colorValue,
@@ -184,7 +190,7 @@ export async function POST(request) {
       _id: { $in: [...quantities.keys()] },
       active: true,
     })
-      .select("name sku price colors images mainImage stock trackInventory outOfStock")
+      .select("name sku price singlePackPrice dualPackPrice colors images mainImage stock trackInventory outOfStock")
       .lean();
 
     if (products.length !== quantities.size) {
@@ -253,12 +259,49 @@ export async function POST(request) {
         );
       }
 
-      const price =
+      const packPrice =
+        requestedItem.packName === "Dual"
+          ? product.dualPackPrice
+          : product.singlePackPrice;
+      const hasSinglePackPrice =
+        product.singlePackPrice !== undefined &&
+        product.singlePackPrice !== null &&
+        product.singlePackPrice !== "";
+      const hasDualPackPrice =
+        product.dualPackPrice !== undefined &&
+        product.dualPackPrice !== null &&
+        product.dualPackPrice !== "";
+      const hasPackOptions = hasSinglePackPrice || hasDualPackPrice;
+      const hasSelectedPackPrice =
+        requestedItem.packName === "Single"
+          ? hasSinglePackPrice
+          : requestedItem.packName === "Dual"
+            ? hasDualPackPrice
+            : false;
+      if (
+        (requestedItem.packName === "Dual" && !hasDualPackPrice) ||
+        (hasPackOptions && !hasSelectedPackPrice)
+      ) {
+        return Response.json(
+          {
+            success: false,
+            message: `The selected pack for ${product.name} is no longer available.`,
+          },
+          { status: 409 },
+        );
+      }
+      const selectedPackPrice =
+        hasPackOptions && hasSelectedPackPrice
+          ? Number(packPrice)
+          : Number(product.price);
+      const selectedPackName = hasPackOptions ? requestedItem.packName : "";
+      const colorPriceAdjustment =
         selectedColor?.price !== undefined &&
         selectedColor?.price !== null &&
         selectedColor?.price !== ""
-          ? Number(selectedColor.price)
-          : Number(product.price);
+          ? Number(selectedColor.price) - Number(product.price)
+          : 0;
+      const price = selectedPackPrice + colorPriceAdjustment;
       const unitPricePaise = Math.round(price * 100);
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
         throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
@@ -270,10 +313,11 @@ export async function POST(request) {
 
       items.push({
         productId: product._id,
-        name: selectedColor
-          ? `${product.name} - ${selectedColor.name}`
-          : product.name,
+        name: `${product.name}${
+          selectedColor ? ` - ${selectedColor.name}` : ""
+        }`,
         sku: product.sku || "",
+        packName: selectedPackName,
         image:
           selectedColor?.image ||
           product.mainImage ||
@@ -392,6 +436,7 @@ export async function POST(request) {
       items: items.map((item) => ({
         productId: item.productId.toString(),
         name: item.name,
+        packName: item.packName,
         unitPricePaise: item.unitPricePaise,
         quantity: item.quantity,
         lineTotalPaise: item.lineTotalPaise,

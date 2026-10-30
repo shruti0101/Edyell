@@ -483,6 +483,9 @@ export default function AccountPage() {
                                     <div>
                                       <p className="text-sm font-medium">
                                         {item.name}
+                                        {item.packName
+                                          ? ` · ${item.packName} Pack`
+                                          : ""}
                                       </p>
                                       <p className="mt-1 text-xs text-black/50">
                                         {item.quantity} ×{" "}

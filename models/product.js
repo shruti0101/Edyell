@@ -36,6 +36,18 @@ const ProductSchema = new mongoose.Schema(
       min: 0,
     },
 
+    singlePackPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
+    dualPackPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
     oldPrice: {
       type: Number,
       default: 0,

@@ -207,6 +207,7 @@ export default function CheckoutClient({ initialCoupon }) {
             colorId: item.colorId || "",
             colorName: item.colorName || "",
             colorValue: item.colorValue || "",
+            packName: item.packName || "Single",
             quantity: Number(item.quantity),
           })),
           couponCode: appliedCoupon?.code || "",
@@ -484,6 +485,7 @@ export default function CheckoutClient({ initialCoupon }) {
                     productId: item.productId || item.id,
                     name: item.name,
                     colorName: item.colorName,
+                    packName: item.packName,
                     quantity: item.quantity,
                     lineTotalPaise:
                       Math.round(Number(item.price || 0) * 100) *
@@ -491,13 +493,16 @@ export default function CheckoutClient({ initialCoupon }) {
                   }))
                 ).map((item) => (
                   <li
-                    key={`${item.productId}-${item.colorName || "default"}`}
+                    key={`${item.productId}-${item.packName || "Single"}-${item.colorName || "default"}`}
                     className="flex justify-between gap-4 py-3 text-sm"
                   >
                     <span className="min-w-0 text-[#555]">
                       {item.name}
                       {item.colorName && (
                         <span className="text-[#888]"> · {item.colorName}</span>
+                      )}{" "}
+                      {item.packName && (
+                        <span className="text-[#888]"> · {item.packName} Pack</span>
                       )}{" "}
                       <span className="text-[#888]">× {item.quantity}</span>
                     </span>
