@@ -48,6 +48,14 @@ const benefits = [
   },
 ];
 
+const getColorKey = (color) =>
+  String(color?._id || JSON.stringify([color?.name || "", color?.value || ""]));
+
+const getColorPrice = (product, color) =>
+  color?.price !== undefined && color?.price !== null && color.price !== ""
+    ? Number(color.price)
+    : Number(product.price || 0);
+
 export default function ProductView({ slug }) {
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -66,7 +74,9 @@ export default function ProductView({ slug }) {
   const wishlist = useSelector((state) => state.wishlist);
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedColorId, setSelectedColorId] = useState("");
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
+  const [productSwiper, setProductSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState("description");
   const [selectedBundleItems, setSelectedBundleItems] = useState([]);
@@ -99,6 +109,10 @@ export default function ProductView({ slug }) {
 
         setProduct(item || null);
         setSelectedImage(0);
+        const colors = Array.isArray(item?.colors)
+          ? item.colors.filter((color) => color.name?.trim())
+          : [];
+        setSelectedColorId(colors.length ? getColorKey(colors[0]) : "");
 
         if (item) {
           const reviewsRes = await fetch(`/api/products/${item._id}/reviews`, {
@@ -195,6 +209,9 @@ export default function ProductView({ slug }) {
       product.mainImage,
       product.image,
       ...(Array.isArray(product.images) ? product.images : []),
+      ...(Array.isArray(product.colors)
+        ? product.colors.map((color) => color.image)
+        : []),
     ].filter(Boolean);
 
     return [...new Set(images)];
@@ -449,6 +466,16 @@ export default function ProductView({ slug }) {
     );
   }
 
+  const availableColors = Array.isArray(product.colors)
+    ? product.colors.filter((color) => color.name?.trim())
+    : [];
+  const selectedColor =
+    availableColors.find((color) => getColorKey(color) === selectedColorId) ||
+    availableColors[0] ||
+    null;
+  const selectedPrice = getColorPrice(product, selectedColor);
+  const selectedVariantId = selectedColor ? getColorKey(selectedColor) : "";
+
   const productDetailImages = product.detailImages || [];
 
   const frequentlyBoughtProducts = [
@@ -466,7 +493,14 @@ export default function ProductView({ slug }) {
 
   const bundleTotal = frequentlyBoughtProducts
     .filter((item) => selectedBundleItems.includes(String(item._id)))
-    .reduce((total, item) => total + Number(item.price || 0), 0);
+    .reduce(
+      (total, item) =>
+        total +
+        (String(item._id) === String(product._id) && selectedColor
+          ? selectedPrice
+          : Number(item.price || 0)),
+      0,
+    );
 
   const handleAddAllToCart = () => {
     const selectedProducts = frequentlyBoughtProducts.filter(
@@ -481,7 +515,14 @@ export default function ProductView({ slug }) {
 
     selectedProducts.forEach((item) => {
       const image =
-        item.mainImage || item.image || item.images?.[0] || "/singleprod/1.png";
+        String(item._id) === String(product._id) && selectedColor?.image
+          ? selectedColor.image
+          : item.mainImage ||
+            item.image ||
+            item.images?.[0] ||
+            "/singleprod/1.png";
+      const color =
+        String(item._id) === String(product._id) ? selectedColor : null;
 
       dispatch(
         addItem({
@@ -489,8 +530,16 @@ export default function ProductView({ slug }) {
             id: item._id,
             slug: item.slug,
             name: item.name,
-            price: Number(item.price || 0),
+            price: color ? getColorPrice(item, color) : Number(item.price || 0),
             image,
+            ...(color
+              ? {
+                  variantId: getColorKey(color),
+                  colorId: color._id ? String(color._id) : "",
+                  colorName: color.name,
+                  colorValue: color.value || "",
+                }
+              : {}),
           },
           quantity: 1,
         }),
@@ -508,6 +557,7 @@ export default function ProductView({ slug }) {
             <div className="group relative overflow-hidden  border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
               <Swiper
                 modules={[Navigation, Thumbs, Autoplay]}
+                onSwiper={setProductSwiper}
                 thumbs={{
                   swiper:
                     thumbsSwiper && !thumbsSwiper.destroyed
@@ -666,7 +716,7 @@ export default function ProductView({ slug }) {
 
             <div className="mb-2 flex items-center gap-[12px]">
               <span className="text-[28px] font-semibold text-[#464646]">
-                ₹{Number(product.price || 0).toFixed(2)}
+                ₹{selectedPrice.toFixed(2)}
               </span>
 
               {product.oldPrice !== "" &&
@@ -690,27 +740,54 @@ export default function ProductView({ slug }) {
               Tax included.
             </p> */}
 
-            {/* VARIANT */}
+            {availableColors.length > 0 && (
+              <fieldset className="mt-[20px] capitalize">
+                <legend className="mb-[10px] text-[13px] font-medium capitalize">
+                  Color: {selectedColor?.name}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {availableColors.map((color) => {
+                    const isSelected =
+                      getColorKey(color) === selectedColorId;
+                    const colorPrice = getColorPrice(product, color);
 
-            {/* <div className="mt-[25px]">
-
-              <p className="mb-[8px] text-[11px] font-medium">
-                Color
-              </p>
-
-              <div className="flex gap-[8px]">
-
-                <button className="border border-black bg-black px-[17px] py-[8px] text-[11px] text-white">
-                  Black
-                </button>
-
-                <button className="border border-[#ccc] px-[17px] py-[8px] text-[11px]">
-                  Blue
-                </button>
-
-              </div>
-
-            </div> */}
+                    return (
+                      <button
+                        key={getColorKey(color)}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedColorId(getColorKey(color));
+                          const imageIndex = productImages.indexOf(color.image);
+                          if (imageIndex >= 0) {
+                            productSwiper?.slideToLoop(imageIndex);
+                          }
+                        }}
+                        className={`flex min-w-[110px] capitalize items-center gap-2 border px-3 py-2 text-left transition ${
+                          isSelected
+                            ? "border-black"
+                            : "border-[#ddd] hover:border-[#777]"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 rounded-full border border-[#ddd]"
+                          style={{ backgroundColor: color.value || "#000000" }}
+                        />
+                        <span className="flex flex-col">
+                          <span className="text-[12px] font-medium">
+                            {color.name}
+                          </span>
+                          <span className="text-[11px] text-[#777]">
+                            ₹{colorPrice.toFixed(2)}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
 
             {/* QUANTITY */}
 
@@ -761,8 +838,21 @@ export default function ProductView({ slug }) {
                       id: product._id,
                       slug: product.slug,
                       name: product.name,
-                      price: Number(product.price || 0),
-                      image: productImages[0] || "/singleprod/1.png",
+                      price: selectedPrice,
+                      image:
+                        selectedColor?.image ||
+                        productImages[0] ||
+                        "/singleprod/1.png",
+                      ...(selectedColor
+                        ? {
+                            variantId: selectedVariantId,
+                            colorId: selectedColor._id
+                              ? String(selectedColor._id)
+                              : "",
+                            colorName: selectedColor.name,
+                            colorValue: selectedColor.value || "",
+                          }
+                        : {}),
                     },
                     quantity,
                   }),
@@ -775,7 +865,7 @@ export default function ProductView({ slug }) {
               {!product.outOfStock && (
                 <>
                   <span className="text-[18px] leading-none">•</span>
-                  <span>${product.price}</span>
+                  <span>₹{selectedPrice.toFixed(2)}</span>
                 </>
               )}
             </button>

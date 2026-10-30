@@ -203,7 +203,10 @@ export default function CheckoutClient({ initialCoupon }) {
           customer,
           shippingAddress: address,
           items: cart.map((item) => ({
-            productId: String(item.id),
+            productId: String(item.productId || item.id),
+            colorId: item.colorId || "",
+            colorName: item.colorName || "",
+            colorValue: item.colorValue || "",
             quantity: Number(item.quantity),
           })),
           couponCode: appliedCoupon?.code || "",
@@ -478,8 +481,9 @@ export default function CheckoutClient({ initialCoupon }) {
               <ul className="mt-5 divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
                 {(serverItems ||
                   cart.map((item) => ({
-                    productId: item.id,
+                    productId: item.productId || item.id,
                     name: item.name,
+                    colorName: item.colorName,
                     quantity: item.quantity,
                     lineTotalPaise:
                       Math.round(Number(item.price || 0) * 100) *
@@ -487,11 +491,15 @@ export default function CheckoutClient({ initialCoupon }) {
                   }))
                 ).map((item) => (
                   <li
-                    key={item.productId}
+                    key={`${item.productId}-${item.colorName || "default"}`}
                     className="flex justify-between gap-4 py-3 text-sm"
                   >
                     <span className="min-w-0 text-[#555]">
-                      {item.name} <span className="text-[#888]">× {item.quantity}</span>
+                      {item.name}
+                      {item.colorName && (
+                        <span className="text-[#888]"> · {item.colorName}</span>
+                      )}{" "}
+                      <span className="text-[#888]">× {item.quantity}</span>
                     </span>
                     <span className="shrink-0">
                       {formatPrice(item.lineTotalPaise)}

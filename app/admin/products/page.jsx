@@ -192,6 +192,8 @@ function Input({
   onChange,
   placeholder,
   type = "text",
+  min,
+  step,
 }) {
   return (
     <div>
@@ -204,6 +206,8 @@ function Input({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        min={min}
+        step={step}
         className="h-[44px] w-full rounded-[4px] border border-[#ddd] bg-white px-3 text-[13px] outline-none transition focus:border-[#DA291C]"
       />
     </div>
@@ -289,6 +293,9 @@ export default function ProductsPage() {
 
   const [showForm, setShowForm] =
     useState(false);
+
+  const [draggedImage, setDraggedImage] = useState(null);
+  const [dragOverImage, setDragOverImage] = useState(null);
 
   
   // FETCH
@@ -563,6 +570,51 @@ const removeDetailImage = (index) => {
     });
   };
 
+  const moveImage = (field, fromIndex, toIndex) => {
+    setProduct((prev) => {
+      const images = [...(prev[field] || [])];
+
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= images.length ||
+        toIndex >= images.length
+      ) {
+        return prev;
+      }
+
+      const [movedImage] = images.splice(fromIndex, 1);
+      images.splice(toIndex, 0, movedImage);
+
+      return {
+        ...prev,
+        [field]: images,
+      };
+    });
+  };
+
+  const startImageDrag = (event, field, index) => {
+    setDraggedImage({ field, index });
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", `${field}:${index}`);
+  };
+
+  const finishImageDrag = () => {
+    setDraggedImage(null);
+    setDragOverImage(null);
+  };
+
+  const dropImage = (event, field, index) => {
+    event.preventDefault();
+
+    if (draggedImage?.field === field) {
+      moveImage(field, draggedImage.index, index);
+    }
+
+    finishImageDrag();
+  };
+
   
   // ADD COLOR
  
@@ -578,6 +630,7 @@ const removeDetailImage = (index) => {
           name: "",
           value: "#000000",
           image: "",
+          price: "",
         },
       ],
     }));
@@ -851,6 +904,17 @@ frequentlyBoughtImages:
       );
     }
 
+    if (
+      product.colors.some(
+        (color) =>
+          color.price !== "" &&
+          color.price != null &&
+          (!Number.isFinite(Number(color.price)) || Number(color.price) < 0),
+      )
+    ) {
+      return toast.error("Enter a valid price for each color.");
+    }
+
     try {
       setSaving(true);
 
@@ -872,6 +936,14 @@ frequentlyBoughtImages:
         displayOrder: Number(
           product.displayOrder || 0
         ),
+
+        colors: product.colors.map((color) => ({
+          ...color,
+          price:
+            color.price === "" || color.price == null
+              ? null
+              : Number(color.price),
+        })),
       };
 
       const url = editingId
@@ -1277,7 +1349,7 @@ frequentlyBoughtImages:
 
               <Section
                 title="Product Images"
-                description="Upload product gallery images."
+                description="Upload product gallery images. Drag images to change their order."
               >
                 <label className="flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
                   <Upload
@@ -1321,7 +1393,29 @@ frequentlyBoughtImages:
                       ) => (
                         <div
                           key={`${image}-${index}`}
-                          className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
+                          draggable
+                          onDragStart={(event) =>
+                            startImageDrag(event, "images", index)
+                          }
+                          onDragOver={(event) => {
+                            event.preventDefault();
+                            setDragOverImage({ field: "images", index });
+                          }}
+                          onDrop={(event) =>
+                            dropImage(event, "images", index)
+                          }
+                          onDragEnd={finishImageDrag}
+                          className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
+                            dragOverImage?.field === "images" &&
+                            dragOverImage.index === index
+                              ? "border-2 border-[#DA291C]"
+                              : "border-[#ddd]"
+                          } ${
+                            draggedImage?.field === "images" &&
+                            draggedImage.index === index
+                              ? "opacity-50"
+                              : ""
+                          }`}
                         >
                           <img
                             src={image}
@@ -1336,7 +1430,7 @@ frequentlyBoughtImages:
                             </div>
                           )}
 
-                          <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-black/70 p-2 opacity-0 transition group-hover:opacity-100">
+                          <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-black/70 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
                             <button
                               type="button"
                               onClick={() =>
@@ -1426,7 +1520,7 @@ frequentlyBoughtImages:
 
 <Section
   title="Product Detail Images"
-  description="Upload the large product detail banners shown on the single product page."
+  description="Upload the large product detail banners shown on the single product page. Drag images to change their order."
 >
   <label className="flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] transition hover:border-[#DA291C]">
 
@@ -1474,7 +1568,29 @@ frequentlyBoughtImages:
         (image, index) => (
           <div
             key={`${image}-${index}`}
-            className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
+            draggable
+            onDragStart={(event) =>
+              startImageDrag(event, "detailImages", index)
+            }
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragOverImage({ field: "detailImages", index });
+            }}
+            onDrop={(event) =>
+              dropImage(event, "detailImages", index)
+            }
+            onDragEnd={finishImageDrag}
+            className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
+              dragOverImage?.field === "detailImages" &&
+              dragOverImage.index === index
+                ? "border-2 border-[#DA291C]"
+                : "border-[#ddd]"
+            } ${
+              draggedImage?.field === "detailImages" &&
+              draggedImage.index === index
+                ? "opacity-50"
+                : ""
+            }`}
           >
 
             {/* IMAGE NUMBER */}
@@ -1493,15 +1609,16 @@ frequentlyBoughtImages:
 
             {/* DELETE */}
 
-            <button
-              type="button"
-              onClick={() =>
-                removeDetailImage(index)
-              }
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center bg-[#DA291C] text-white opacity-0 transition group-hover:opacity-100"
-            >
-              <Trash2 size={14} />
-            </button>
+            <div className="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+              <button
+                type="button"
+                onClick={() => removeDetailImage(index)}
+                aria-label={`Remove detail image ${index + 1}`}
+                className="flex h-8 w-8 items-center justify-center bg-[#DA291C] text-white"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
 
           </div>
         )
@@ -1531,7 +1648,7 @@ frequentlyBoughtImages:
 
               <Section
                 title="Product Colors"
-                description="Add available product colors."
+                description="Add color options and optional price overrides. Leave a price blank to use the product price."
               >
                 <div className="space-y-3">
                   {product.colors.map(
@@ -1541,7 +1658,7 @@ frequentlyBoughtImages:
                     ) => (
                       <div
                         key={index}
-                        className="grid grid-cols-[1fr_70px_1fr_40px] items-end gap-3"
+                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[1fr_70px_1fr_150px_40px]"
                       >
                         <Input
                           label="Color Name"
@@ -1600,6 +1717,18 @@ frequentlyBoughtImages:
                             )
                           }
                           placeholder="/uploads/black.jpg"
+                        />
+
+                        <Input
+                          label="Price Override (₹)"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={color.price ?? ""}
+                          onChange={(value) =>
+                            updateColor(index, "price", value)
+                          }
+                          placeholder="Use product price"
                         />
 
                         <button
@@ -1753,8 +1882,8 @@ frequentlyBoughtImages:
                 title="Product Content"
                 description="Add product description and marketing content."
               >
-                <div className="space-y-5">
-                  <TextArea
+                <div className="space-y-5 ">
+                  {/* <TextArea
                     label="Short Description"
                     value={
                       product.shortDescription
@@ -1767,12 +1896,12 @@ frequentlyBoughtImages:
                     }
                     placeholder="Short product description..."
                     rows={3}
-                  />
+                  /> */}
 
                   <TextArea
                     label="Full Description"
                     value={
-                      product.description
+                      product.shortDescription
                     }
                     onChange={(value) =>
                       updateProduct(
@@ -1781,7 +1910,7 @@ frequentlyBoughtImages:
                       )
                     }
                     placeholder="Complete product description..."
-                    rows={8}
+                    rows={15}
                   />
                 </div>
               </Section>

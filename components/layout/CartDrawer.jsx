@@ -240,7 +240,7 @@ export default function CartDrawer() {
             <div className="space-y-5">
               {cart.map((item) => (
                 <div
-                  key={item.id}
+                  key={`${item.id}-${item.variantId || "default"}`}
                   className="flex gap-3 border-b border-[#eee] pb-5"
                 >
                   {/* Product Image */}
@@ -260,6 +260,7 @@ export default function CartDrawer() {
                       <p className="line-clamp-2 text-[13px] font-medium">
                         {item.name}
                       </p>
+                    
 
                       <button
                         type="button"
@@ -267,6 +268,7 @@ export default function CartDrawer() {
                           dispatch(
                             updateQuantity({
                               id: item.id,
+                              variantId: item.variantId,
                               quantity: 0,
                             })
                           )
@@ -274,13 +276,19 @@ export default function CartDrawer() {
                         aria-label={`Remove ${item.name}`}
                         className="shrink-0 text-[#888] transition hover:text-[#DA291C]"
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={19} />
                       </button>
                     </div>
 
-                    <p className="mt-2 text-[13px] text-[#555]">
+                    <p className="mt-2 text-[15px] text-[#555]">
                       ₹{Number(item.price || 0).toFixed(2)}
                     </p>
+
+                      {item.colorName && (
+                        <p className="mt-1 text-[12px] text-[#222121] capitalize">
+                          Color : {item.colorName}
+                        </p>
+                      )}
 
                     {item.outOfStock && (
                       <p className="mt-1 text-[11px] font-semibold text-[#DA291C]">
@@ -297,6 +305,7 @@ export default function CartDrawer() {
                           dispatch(
                             updateQuantity({
                               id: item.id,
+                              variantId: item.variantId,
                               quantity: item.quantity - 1,
                             })
                           )
@@ -317,6 +326,7 @@ export default function CartDrawer() {
                           dispatch(
                             updateQuantity({
                               id: item.id,
+                              variantId: item.variantId,
                               quantity: item.quantity + 1,
                             })
                           )
@@ -327,6 +337,8 @@ export default function CartDrawer() {
                         <Plus size={12} />
                       </button>
                     </div>
+
+                    
                   </div>
                 </div>
               ))}

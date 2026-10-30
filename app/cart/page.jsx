@@ -97,7 +97,7 @@ export default function CartPage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_330px]">
             <div className="divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
               {cart.map((item) => (
-                <div key={item.id} className="flex gap-4 py-5 sm:gap-6">
+                <div key={`${item.id}-${item.variantId || "default"}`} className="flex gap-4 py-5 sm:gap-6">
                   <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center bg-[#f7f7f7] sm:h-[150px] sm:w-[150px]">
                     <Image src={item.image} alt={item.name} width={150} height={150} className="h-full w-full object-contain" />
                   </div>
@@ -105,6 +105,11 @@ export default function CartPage() {
                     <div className="flex justify-between gap-3">
                       <div>
                         <Link href={`/product/${item.slug || item.id}`} className="text-[15px] font-semibold hover:text-[#DA291C] sm:text-[18px]">{item.name}</Link>
+                        {item.colorName && (
+                          <p className="mt-1 text-[13px] text-[#777]">
+                            Color: {item.colorName}
+                          </p>
+                        )}
                         <p className="mt-2 text-[14px] text-[#555]">₹{Number(item.price || 0).toFixed(2)}</p>
                         {item.outOfStock && (
                           <p className="mt-1 text-[12px] font-semibold text-[#DA291C]">
@@ -112,13 +117,13 @@ export default function CartPage() {
                           </p>
                         )}
                       </div>
-                      <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, quantity: 0 }))} aria-label={`Remove ${item.name}`} className="text-[#777] transition hover:text-[#DA291C]"><Trash2 size={17} /></button>
+                      <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, variantId: item.variantId, quantity: 0 }))} aria-label={`Remove ${item.name}`} className="text-[#777] transition hover:text-[#DA291C]"><Trash2 size={17} /></button>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex h-[34px] w-[105px] items-center border border-[#ccc]">
-                        <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))} aria-label="Decrease quantity" className="flex h-full w-[34px] items-center justify-center"><Minus size={13} /></button>
+                        <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, variantId: item.variantId, quantity: item.quantity - 1 }))} aria-label="Decrease quantity" className="flex h-full w-[34px] items-center justify-center"><Minus size={13} /></button>
                         <span className="flex-1 text-center text-[13px]">{item.quantity}</span>
-                        <button type="button" disabled={item.outOfStock} onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))} aria-label="Increase quantity" className="flex h-full w-[34px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"><Plus size={13} /></button>
+                        <button type="button" disabled={item.outOfStock} onClick={() => dispatch(updateQuantity({ id: item.id, variantId: item.variantId, quantity: item.quantity + 1 }))} aria-label="Increase quantity" className="flex h-full w-[34px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"><Plus size={13} /></button>
                       </div>
                       <p className="text-[15px] font-semibold">₹{(Number(item.price || 0) * item.quantity).toFixed(2)}</p>
                     </div>

@@ -128,14 +128,25 @@ export async function POST(request) {
     }
 
     const quantities = new Map();
+    const requestedItems = new Map();
     for (const item of body.items) {
       const productId = String(item?.productId || item?.id || "");
       const quantity = Number(item?.quantity);
+      const colorId =
+        typeof item?.colorId === "string" ? item.colorId.trim() : "";
+      const colorName =
+        typeof item?.colorName === "string" ? item.colorName.trim() : "";
+      const colorValue =
+        typeof item?.colorValue === "string" ? item.colorValue.trim() : "";
       if (
         !mongoose.Types.ObjectId.isValid(productId) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
-        quantity > 99
+        quantity > 99 ||
+        colorId.length > 64 ||
+        (colorId && !mongoose.Types.ObjectId.isValid(colorId)) ||
+        colorName.length > 100 ||
+        colorValue.length > 30
       ) {
         return Response.json(
           { success: false, message: "Your cart contains an invalid item or quantity." },
@@ -143,10 +154,25 @@ export async function POST(request) {
         );
       }
 
+      const variantKey = colorId
+        ? `id:${colorId}`
+        : JSON.stringify([colorName, colorValue]);
+      const itemKey = JSON.stringify([productId, variantKey]);
+      const existingItem = requestedItems.get(itemKey);
+      requestedItems.set(itemKey, {
+        productId,
+        colorId,
+        colorName,
+        colorValue,
+        quantity: (existingItem?.quantity || 0) + quantity,
+      });
       quantities.set(productId, (quantities.get(productId) || 0) + quantity);
     }
 
-    if ([...quantities.values()].some((quantity) => quantity > 99)) {
+    if (
+      [...quantities.values()].some((quantity) => quantity > 99) ||
+      [...requestedItems.values()].some((item) => item.quantity > 99)
+    ) {
       return Response.json(
         { success: false, message: "An item quantity cannot exceed 99." },
         { status: 400 },
@@ -158,7 +184,7 @@ export async function POST(request) {
       _id: { $in: [...quantities.keys()] },
       active: true,
     })
-      .select("name sku price images mainImage stock trackInventory outOfStock")
+      .select("name sku price colors images mainImage stock trackInventory outOfStock")
       .lean();
 
     if (products.length !== quantities.size) {
@@ -168,7 +194,10 @@ export async function POST(request) {
       );
     }
 
-    const items = products.map((product) => {
+    const productsById = new Map(
+      products.map((product) => [String(product._id), product]),
+    );
+    for (const product of products) {
       const quantity = quantities.get(String(product._id));
       if (product.outOfStock) {
         throw new Error(`OUT_OF_STOCK:${product.name}`);
@@ -176,25 +205,85 @@ export async function POST(request) {
       if (product.trackInventory && quantity > Number(product.stock || 0)) {
         throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
       }
-      const unitPricePaise = Math.round(Number(product.price) * 100);
+    }
+
+    const items = [];
+    for (const requestedItem of requestedItems.values()) {
+      const product = productsById.get(requestedItem.productId);
+      const availableColors = Array.isArray(product.colors)
+        ? product.colors.filter((color) => color.name?.trim())
+        : [];
+      let selectedColor = null;
+
+      if (availableColors.length > 0) {
+        if (!requestedItem.colorId && !requestedItem.colorName) {
+          return Response.json(
+            { success: false, message: `Choose a color for ${product.name}.` },
+            { status: 400 },
+          );
+        }
+
+        selectedColor =
+          availableColors.find(
+            (color) => String(color._id) === requestedItem.colorId,
+          ) ||
+          availableColors.find(
+            (color) =>
+              color.name.trim() === requestedItem.colorName &&
+              (!requestedItem.colorValue ||
+                String(color.value || "") === requestedItem.colorValue),
+          );
+
+        if (!selectedColor) {
+          return Response.json(
+            {
+              success: false,
+              message: `The selected color for ${product.name} is no longer available.`,
+            },
+            { status: 409 },
+          );
+        }
+      } else if (requestedItem.colorId || requestedItem.colorName) {
+        return Response.json(
+          {
+            success: false,
+            message: `The selected color for ${product.name} is no longer available.`,
+          },
+          { status: 409 },
+        );
+      }
+
+      const price =
+        selectedColor?.price !== undefined &&
+        selectedColor?.price !== null &&
+        selectedColor?.price !== ""
+          ? Number(selectedColor.price)
+          : Number(product.price);
+      const unitPricePaise = Math.round(price * 100);
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
         throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
       }
-      const lineTotalPaise = unitPricePaise * quantity;
+      const lineTotalPaise = unitPricePaise * requestedItem.quantity;
       if (!Number.isSafeInteger(lineTotalPaise)) {
         throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
       }
 
-      return {
+      items.push({
         productId: product._id,
-        name: product.name,
+        name: selectedColor
+          ? `${product.name} - ${selectedColor.name}`
+          : product.name,
         sku: product.sku || "",
-        image: product.mainImage || product.images?.[0] || "",
+        image:
+          selectedColor?.image ||
+          product.mainImage ||
+          product.images?.[0] ||
+          "",
         unitPricePaise,
-        quantity,
+        quantity: requestedItem.quantity,
         lineTotalPaise,
-      };
-    });
+      });
+    }
 
     const subtotalPaise = items.reduce(
       (total, item) => total + item.lineTotalPaise,

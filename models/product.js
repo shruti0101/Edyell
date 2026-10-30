@@ -139,6 +139,12 @@ detailImages: {
           type: String,
           default: "",
         },
+
+        price: {
+          type: Number,
+          min: 0,
+          default: undefined,
+        },
       },
     ],
 
