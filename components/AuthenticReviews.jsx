@@ -16,9 +16,7 @@ const videos = [
 export default function AuthenticReviews() {
   const [activeIndex, setActiveIndex] = useState(2);
   const [playingIndex, setPlayingIndex] = useState(null);
-const [muted, setMuted] = useState(
-  videos.map(() => true)
-);
+  const [muted, setMuted] = useState(videos.map(() => true));
 
   const videoRefs = useRef([]);
 
@@ -37,8 +35,11 @@ const [muted, setMuted] = useState(
   }, [playingIndex]);
 
   /*
-   * Pause videos when active slide changes.
+   * Pause videos when 
+   active slide changes.
    */
+
+
   useEffect(() => {
     videoRefs.current.forEach((video, index) => {
       if (!video) return;
@@ -50,15 +51,21 @@ const [muted, setMuted] = useState(
     });
 
 
+
     setPlayingIndex(null);
   }, [activeIndex]);
+
+
+
+
+
 
   const getPosition = (index) => {
     let position = index - activeIndex;
 
     if (position > videos.length / 2) {
       position -= videos.length;
-    }
+    }      
 
     if (position < -videos.length / 2) {
       position += videos.length;
@@ -67,64 +74,58 @@ const [muted, setMuted] = useState(
     return position;
   };
 
+  const togglePlay = (index) => {
+    const video = videoRefs.current[index];
 
- const togglePlay = (index) => {
-  const video = videoRefs.current[index];
+    if (!video) return;
 
-  if (!video) return;
+    if (video.paused) {
+      // Pause all other videos
+      videoRefs.current.forEach((otherVideo, otherIndex) => {
+        if (otherVideo && otherIndex !== index) {
+          otherVideo.pause();
+        }
+      });
 
-  if (video.paused) {
-    // Pause all other videos
-    videoRefs.current.forEach((otherVideo, otherIndex) => {
-      if (otherVideo && otherIndex !== index) {
-        otherVideo.pause();
-      }
-    });
+      // Apply this video's own mute state
+      video.muted = muted[index];
 
-
-
-    
-    // Apply this video's own mute state
-    video.muted = muted[index];
-
-    video
-      .play()
-      .then(() => {
-        setPlayingIndex(index);
-      })
-      .catch(() => {});
-  } else {
-    video.pause();
-    setPlayingIndex(null);
-  }
-};
+      video
+        .play()
+        .then(() => {
+          setPlayingIndex(index);
+        })
+        .catch(() => {});
+    } else {
+      video.pause();
+      setPlayingIndex(null);
+    }
+  };
 
   // function for the sound control
-  
-const toggleMute = (e, index) => {
-  e.stopPropagation();
 
-  const video = videoRefs.current[index];
+  const toggleMute = (e, index) => {
+    e.stopPropagation();
 
-  if (!video) return;
+    const video = videoRefs.current[index];
 
-  const newMuted = !video.muted;
+    if (!video) return;
 
-  video.muted = newMuted;
+    const newMuted = !video.muted;
 
-  setMuted((prev) => {
-    const updated = [...prev];
-    updated[index] = newMuted;
-    return updated;
-  });
-};
+    video.muted = newMuted;
 
-
+    setMuted((prev) => {
+      const updated = [...prev];
+      updated[index] = newMuted;
+      return updated;
+    });
+  };
 
   return (
     <section className="w-full overflow-hidden bg-white py-7 md:py-19">
       <div className="mx-auto w-full">
-
+        
         {/* Heading */}
         <h2 className="md:mb-16 text-center text-[42px] md:heading-size">
           Authentic Reviews
@@ -167,14 +168,13 @@ const toggleMute = (e, index) => {
                 }}
               >
                 <div className="relative h-full w-full bg-black">
-
                   {/* Video */}
                   <video
                     ref={(el) => {
                       videoRefs.current[index] = el;
                     }}
                     src={video}
-                  muted={muted[index]}
+                    muted={muted[index]}
                     playsInline
                     preload="metadata"
                     className="h-full w-full object-cover"
@@ -193,13 +193,12 @@ const toggleMute = (e, index) => {
                     <div className="absolute inset-0 bg-black/10" />
                   )}
 
-               
-              <button
-  onClick={(e) => {
-    e.stopPropagation();
-    togglePlay(index);
-  }}
-  className="
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePlay(index);
+                    }}
+                    className="
     absolute
     bottom-4
     left-4
@@ -218,25 +217,28 @@ const toggleMute = (e, index) => {
     transition
     hover:scale-110
   "
-  aria-label={isPlaying ? "Pause video" : "Play video"}
->
-  {isPlaying ? (
-    <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
-      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-    </svg>
-  ) : (
-    <svg className="ml-0.5 h-4 w-4 fill-current" viewBox="0 0 24 24">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  )}
-</button>
+                    aria-label={isPlaying ? "Pause video" : "Play video"}
+                  >
+                    {isPlaying ? (
+                      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="ml-0.5 h-4 w-4 fill-current"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    )}
+                  </button>
 
-{/* Volume button remains in bottom-right corner */}
+                  {/* Volume button remains in bottom-right corner */}
 
-{/* Volume / Music Control */}
-<button
-  onClick={(e) => toggleMute(e, index)}
-  className="
+                  {/* Volume / Music Control */}
+                  <button
+                    onClick={(e) => toggleMute(e, index)}
+                    className="
     absolute
     bottom-4
     right-4
@@ -255,39 +257,38 @@ const toggleMute = (e, index) => {
     hover:scale-110
     active:scale-95
   "
-  aria-label={muted[index] ? "Unmute video" : "Mute video"}
->
-  {muted[index] ? (
-    /* Muted */
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      className="h-5 w-5 fill-none stroke-current"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M11 5 6 9H2v6h4l5 4V5z" />
-      <line x1="23" y1="9" x2="17" y2="15" />
-      <line x1="17" y1="9" x2="23" y2="15" />
-    </svg>
-  ) : (
-    /* Unmuted */
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      className="h-5 w-5 fill-none stroke-current"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M11 5 6 9H2v6h4l5 4V5z" />
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-    </svg>
-  )}
-</button>
-
+                    aria-label={muted[index] ? "Unmute video" : "Mute video"}
+                  >
+                    {muted[index] ? (
+                      /* Muted */
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5 fill-none stroke-current"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                        <line x1="23" y1="9" x2="17" y2="15" />
+                        <line x1="17" y1="9" x2="23" y2="15" />
+                      </svg>
+                    ) : (
+                      /* Unmuted */
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5 fill-none stroke-current"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      </svg>
+                    )}
+                  </button>
                 </div>
               </div>
             );
@@ -295,7 +296,7 @@ const toggleMute = (e, index) => {
         </div>
 
 
-        
+
       </div>
     </section>
   );

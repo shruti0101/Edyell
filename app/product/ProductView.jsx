@@ -1064,6 +1064,7 @@ export default function ProductView({ slug }) {
                 )}
               </div>
 
+
               {/* WHAT'S INCLUDED */}
 
               <div className="border-b border-[#ddd]">
@@ -1197,7 +1198,7 @@ export default function ProductView({ slug }) {
                 {item.title}
               </p>
 
-              <p className="mt-[3px] text-[16px] text-[#353535]">{item.text}</p>
+              <p className="mt-[3px] text-[16px] text-[#7c5454]">{item.text}</p>
             </div>
           ))}
         </div>

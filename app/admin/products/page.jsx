@@ -1819,23 +1819,7 @@ frequentlyBoughtImages:
                           />
                         </div>
 
-                        <Input
-                          label="Image URL"
-                          value={
-                            color.image
-                          }
-                          onChange={(
-                            value
-                          ) =>
-                            updateColor(
-                              index,
-                              "image",
-                              value
-                            )
-                          }
-                          placeholder="/uploads/black.jpg"
-                        />
-
+                    
                         <Input
                           label="Price Override (₹)"
                           type="number"
