@@ -233,6 +233,7 @@ export default function Hero() {
                     {slide.description}
                   </p>
                 )}
+                
 
                 {index !== slides.length - 1 &&
                   slide.title && (

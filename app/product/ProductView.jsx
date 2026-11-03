@@ -24,6 +24,11 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
+import {
+  getAvailablePacks,
+  getColorPrice,
+  getPackPrice,
+} from "@/lib/product-pricing";
 
 const benefits = [
   {
@@ -50,40 +55,6 @@ const benefits = [
 
 const getColorKey = (color) =>
   String(color?._id || JSON.stringify([color?.name || "", color?.value || ""]));
-
-const hasPackPrice = (product, packName) => {
-  const packPrice =
-    packName === "Dual"
-      ? product?.dualPackPrice
-      : product?.singlePackPrice;
-  return (
-    packPrice !== undefined &&
-    packPrice !== null &&
-    packPrice !== "" &&
-    Number.isFinite(Number(packPrice))
-  );
-};
-
-const getAvailablePacks = (product) =>
-  ["Single", "Dual"].filter((packName) => hasPackPrice(product, packName));
-
-const getPackPrice = (product, packName) => {
-  if (!hasPackPrice(product, packName)) {
-    return Number(product.price || 0);
-  }
-
-  return Number(
-    packName === "Dual" ? product.dualPackPrice : product.singlePackPrice,
-  );
-};
-
-const getColorPrice = (product, color, packName) => {
-  const packPrice = getPackPrice(product, packName);
-  return color?.price !== undefined && color?.price !== null && color.price !== ""
-    ? packPrice + Number(color.price) - Number(product.price || 0)
-    : packPrice;
-    
-};
 
 const getCartVariantId = (packName, color) =>
   JSON.stringify([packName, color ? getColorKey(color) : ""]);

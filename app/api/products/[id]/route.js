@@ -53,16 +53,9 @@ export async function PUT(req, { params }) {
 
     const body = await req.json();
 
-    const updated = await Product.findByIdAndUpdate(
-      id,
-      body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const product = await Product.findById(id);
 
-    if (!updated) {
+    if (!product) {
       return Response.json(
         {
           success: false,
@@ -73,6 +66,11 @@ export async function PUT(req, { params }) {
         }
       );
     }
+
+    const { _id, __v, createdAt, updatedAt, ...updates } = body;
+    product.set(updates);
+
+    const updated = await product.save();
 
     return Response.json({
       success: true,

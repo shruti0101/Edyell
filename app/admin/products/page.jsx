@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   Save,
   Search,
+  
   ChevronDown,
   ChevronUp,
   Eye,
@@ -53,6 +54,7 @@ const BATTERY_CAPACITIES = [
 
 const WATERPROOF_RATINGS = [
   "IPX5",
+  
   "IPX6",
   "IPX7",
 ];
@@ -822,7 +824,10 @@ frequentlyBoughtImages:
   item.frequentlyBoughtImages || [],
 
 
-      colors: item.colors || [],
+      colors: (item.colors || []).map((color) => ({
+        ...color,
+        price: color.price == null ? "" : String(color.price),
+      })),
 
       communicationMode:
         item.communicationMode ||
@@ -939,23 +944,28 @@ frequentlyBoughtImages:
       }
     }
 
-    const colorPriceAdjustments = product.colors.map((color) =>
-      color.price === "" || color.price == null
-        ? 0
-        : Number(color.price) - Number(product.price || 0),
-    );
-    if (
-      [
-        Number(product.price),
-        ...(hasSinglePackPrice ? [Number(product.singlePackPrice)] : []),
-        ...(hasDualPackPrice ? [Number(product.dualPackPrice)] : []),
-      ].some(
-        (packPrice) =>
-          colorPriceAdjustments.some(
-            (adjustment) => packPrice + adjustment < 0,
-          ),
-      )
-    ) {
+    const packPrices = [
+      { price: Number(product.price), quantity: 1 },
+      ...(hasSinglePackPrice
+        ? [{ price: Number(product.singlePackPrice), quantity: 1 }]
+        : []),
+      ...(hasDualPackPrice
+        ? [{ price: Number(product.dualPackPrice), quantity: 2 }]
+        : []),
+    ];
+    const hasNegativeColorPackPrice = product.colors.some((color) => {
+      if (color.price === "" || color.price == null) {
+        return false;
+      }
+
+      const colorPriceDifference =
+        Number(color.price) - Number(product.price);
+      return packPrices.some(
+        ({ price, quantity }) =>
+          price + colorPriceDifference * quantity < 0,
+      );
+    });
+    if (hasNegativeColorPackPrice) {
       return toast.error(
         "Pack and color prices cannot result in a negative product price.",
       );
@@ -1042,6 +1052,23 @@ frequentlyBoughtImages:
       ) {
         throw new Error(
           "The product was not saved with the updated pack prices and accessory availability. Please try again.",
+        );
+      }
+
+      const savedColors = data.product?.colors;
+      if (
+        !Array.isArray(savedColors) ||
+        savedColors.length !== payload.colors.length ||
+        payload.colors.some((color, index) => {
+          const savedPrice =
+            savedColors[index]?.price == null
+              ? null
+              : Number(savedColors[index].price);
+          return savedPrice !== color.price;
+        })
+      ) {
+        throw new Error(
+          "The product was not saved with the updated color prices. Please try again.",
         );
       }
 
@@ -1331,7 +1358,7 @@ frequentlyBoughtImages:
 
               <Section
                 title="Pricing & Inventory"
-                description="Set a product price and inventory. Leave both optional pack prices blank when the product has no pack options."
+                description="Set the base unit price and optional total prices for Single and Dual packs. Color price differences apply per item in a pack."
               >
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Input
@@ -1376,7 +1403,7 @@ frequentlyBoughtImages:
                     placeholder="999"
                   />
                   <Input
-                    label="Single Pack Price (optional)"
+                    label="Single Pack Price Total (optional)"
                     type="number"
                     min="0"
                     step="0.01"
@@ -1387,7 +1414,7 @@ frequentlyBoughtImages:
                     placeholder="999"
                   />
                   <Input
-                    label="Dual Pack Price (optional)"
+                    label="Dual Pack Price Total (optional)"
                     type="number"
                     min="0"
                     step="0.01"
@@ -1765,7 +1792,7 @@ frequentlyBoughtImages:
 
               <Section
                 title="Product Colors"
-                description="Add color options and optional price overrides. Leave a price blank to use the product price."
+                description="Set an optional per-item price for each color. Its difference from the base unit price is applied once per item in a pack."
               >
                 <div className="space-y-3">
                   {product.colors.map(
@@ -1775,7 +1802,7 @@ frequentlyBoughtImages:
                     ) => (
                       <div
                         key={index}
-                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[1fr_70px_1fr_150px_40px]"
+                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_40px]"
                       >
                         <Input
                           label="Color Name"
@@ -1821,7 +1848,7 @@ frequentlyBoughtImages:
 
                     
                         <Input
-                          label="Price Override (₹)"
+                          label="Unit Price Override (₹)"
                           type="number"
                           min="0"
                           step="0.01"

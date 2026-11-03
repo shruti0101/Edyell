@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { connectDB } from "@/lib/db";
+import { getColorPrice } from "@/lib/product-pricing";
 import {
   calculateCouponDiscountPaise,
   couponAvailabilityFilter,
@@ -259,10 +260,6 @@ export async function POST(request) {
         );
       }
 
-      const packPrice =
-        requestedItem.packName === "Dual"
-          ? product.dualPackPrice
-          : product.singlePackPrice;
       const hasSinglePackPrice =
         product.singlePackPrice !== undefined &&
         product.singlePackPrice !== null &&
@@ -290,18 +287,8 @@ export async function POST(request) {
           { status: 409 },
         );
       }
-      const selectedPackPrice =
-        hasPackOptions && hasSelectedPackPrice
-          ? Number(packPrice)
-          : Number(product.price);
       const selectedPackName = hasPackOptions ? requestedItem.packName : "";
-      const colorPriceAdjustment =
-        selectedColor?.price !== undefined &&
-        selectedColor?.price !== null &&
-        selectedColor?.price !== ""
-          ? Number(selectedColor.price) - Number(product.price)
-          : 0;
-      const price = selectedPackPrice + colorPriceAdjustment;
+      const price = getColorPrice(product, selectedColor, selectedPackName);
       const unitPricePaise = Math.round(price * 100);
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
         throw new Error(`INVALID_PRODUCT_PRICE:${product._id}`);
