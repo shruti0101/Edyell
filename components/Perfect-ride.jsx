@@ -1,12 +1,6 @@
 "use client";
 
 import React from "react";
-import { Science_Gothic } from "next/font/google";
-
-const scienceGothic = Science_Gothic({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 const categories = [
   {
@@ -390,7 +384,6 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
                 {/* TITLE */}
                 <h2
                   className={`
-                    ${scienceGothic.className}
                     m-0
                     text-center
                     font-semibold
@@ -486,4 +479,3 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
 
   );
 }
-
