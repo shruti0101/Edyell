@@ -620,7 +620,7 @@ export default function ProductView({ slug }) {
       <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
         <div className="grid grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
           <div className="min-w-0">
-            <div className="group relative overflow-hidden  border border-[#f0f0f0] bg-[#f7f7f7] shadow-[0_24px_60px_rgba(17,17,17,0.05)]">
+            <div className="group relative overflow-hidden ">
               <Swiper
                 modules={[Navigation, Thumbs, Autoplay]}
                 onSwiper={setProductSwiper}
@@ -650,7 +650,7 @@ export default function ProductView({ slug }) {
               >
                 {productImages.map((image, index) => (
                   <SwiperSlide key={`${image}-${index}`}>
-                    <div className="flex aspect-square w-full  items-center justify-center overflow-hidden bg-[#f7f7f7]">
+                    <div className="flex aspect-square w-full  items-center justify-center overflow-hidden ">
                       <Image
                         src={image}
                         alt={`${product.name} ${index + 1}`}
@@ -674,7 +674,7 @@ export default function ProductView({ slug }) {
                     className="thumb-prev absolute left-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
                     aria-label="Previous thumbnails"
                   >
-                    <span className="text-[22px] font-light leading-none">
+                    <span className="text-[36px] cursor-pointer font-light leading-none">
                       ‹
                     </span>
                   </button>
@@ -691,6 +691,9 @@ export default function ProductView({ slug }) {
                   slidesPerView={Math.min(productImages.length, 5)}
                   spaceBetween={12}
                   className="gallery-thumbs"
+                  loop={productImages.length > 5}
+loopAdditionalSlides={5}
+rewind={false}
                 >
                   {productImages.map((image, index) => (
                     <SwiperSlide
@@ -706,6 +709,7 @@ export default function ProductView({ slug }) {
                             : "border-[#e5e5e5] hover:border-[#777]"
                         }`}
                       >
+                        
                         <Image
                           src={image}
                           alt={`${product.name} thumbnail ${index + 1}`}
@@ -725,7 +729,7 @@ export default function ProductView({ slug }) {
                     className="thumb-next absolute right-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
                     aria-label="Next thumbnails"
                   >
-                    <span className="text-[22px] font-light leading-none">
+                    <span className="text-[36px] cursor-pointer font-light leading-none">
                       ›
                     </span>
                   </button>

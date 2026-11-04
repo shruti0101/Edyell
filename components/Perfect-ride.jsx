@@ -180,12 +180,21 @@ text-[42px]
         <div className="mx-auto w-[1000px] max-lg:w-full max-lg:px-5">
        
           <h2
+       
             className="
               mb-[55px]
               text-center
-              md:heading-size
-text-[42px]
+             
+text-[42px] 
               max-md:mb-[35px]
+
+
+
+
+text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal
+
+
+
             "
           >
             Your Perfect Ride

@@ -141,6 +141,7 @@ export default function CouponsPage() {
         body: JSON.stringify(payload),
       });
       const data = await response.json();
+      
       if (!response.ok || !data.success) {
         setAccessRequired(response.status === 401 || response.status === 403);
         setError(data.message || "Unable to save coupon.");

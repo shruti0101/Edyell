@@ -1426,6 +1426,29 @@ frequentlyBoughtImages:
                   />
                 </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-5">
                   <Toggle
                     label="Out of Stock"
@@ -1488,6 +1511,117 @@ frequentlyBoughtImages:
                   />
                 </div>
               </Section>
+
+
+
+
+
+
+
+
+
+
+
+                 {/* COLORS */}
+
+              <Section
+                title="Product Colors"
+                description="Set an optional per-item price for each color. Its difference from the base unit price is applied once per item in a pack."
+              >
+                <div className="space-y-3">
+                  {product.colors.map(
+                    (
+                      color,
+                      index
+                    ) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_40px]"
+                      >
+                        <Input
+                          label="Color Name"
+                          value={
+                            color.name
+                          }
+                          onChange={(
+                            value
+                          ) =>
+                            updateColor(
+                              index,
+                              "name",
+                              value
+                            )
+                          }
+                          placeholder="Black"
+                        />
+
+                        <div>
+                          <label className="mb-2 block text-[12px] font-semibold">
+                            Color
+                          </label>
+
+                          <input
+                            type="color"
+                            value={
+                              color.value ||
+                              "#000000"
+                            }
+                            onChange={(
+                              
+                              e
+                            ) =>
+                              updateColor(
+                                index,
+                                "value",
+                                e.target.value
+                              )
+                            }
+                            className="h-[44px] w-full cursor-pointer"
+                          />
+                        </div>
+
+                    
+                        <Input
+                          label="Unit Price Override (₹)"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={color.price ?? ""}
+                          onChange={(value) =>
+                            updateColor(index, "price", value)
+                          }
+                          placeholder="Use product price"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeColor(
+                              index
+                            )
+                          }
+                          className="flex h-[44px] items-center justify-center bg-red-50 text-red-500"
+                        >
+                          <Trash2
+                            size={15}
+                          />
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={addColor}
+                  className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
+                >
+                  <Plus size={14} />
+
+                  Add Color
+                </button>
+              </Section>
+
 
               {/* IMAGES */}
 
@@ -1788,106 +1922,7 @@ frequentlyBoughtImages:
 
 </Section>
 
-              {/* COLORS */}
-
-              <Section
-                title="Product Colors"
-                description="Set an optional per-item price for each color. Its difference from the base unit price is applied once per item in a pack."
-              >
-                <div className="space-y-3">
-                  {product.colors.map(
-                    (
-                      color,
-                      index
-                    ) => (
-                      <div
-                        key={index}
-                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_40px]"
-                      >
-                        <Input
-                          label="Color Name"
-                          value={
-                            color.name
-                          }
-                          onChange={(
-                            value
-                          ) =>
-                            updateColor(
-                              index,
-                              "name",
-                              value
-                            )
-                          }
-                          placeholder="Black"
-                        />
-
-                        <div>
-                          <label className="mb-2 block text-[12px] font-semibold">
-                            Color
-                          </label>
-
-                          <input
-                            type="color"
-                            value={
-                              color.value ||
-                              "#000000"
-                            }
-                            onChange={(
-                              
-                              e
-                            ) =>
-                              updateColor(
-                                index,
-                                "value",
-                                e.target.value
-                              )
-                            }
-                            className="h-[44px] w-full cursor-pointer"
-                          />
-                        </div>
-
-                    
-                        <Input
-                          label="Unit Price Override (₹)"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={color.price ?? ""}
-                          onChange={(value) =>
-                            updateColor(index, "price", value)
-                          }
-                          placeholder="Use product price"
-                        />
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeColor(
-                              index
-                            )
-                          }
-                          className="flex h-[44px] items-center justify-center bg-red-50 text-red-500"
-                        >
-                          <Trash2
-                            size={15}
-                          />
-                        </button>
-                      </div>
-                    )
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={addColor}
-                  className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
-                >
-                  <Plus size={14} />
-
-                  Add Color
-                </button>
-              </Section>
-
+           
               {/* FILTERS */}
 
               <div className="space-y-3">

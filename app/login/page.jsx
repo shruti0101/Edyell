@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, ArrowLeft, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -125,6 +125,19 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#f6f6f5]">
+
+
+
+
+
+
+
+
+
+
+
+
+
       <div className="flex min-h-screen items-center justify-center px-4 py-10">
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
           {/* 
@@ -372,18 +385,22 @@ export default function LoginPage() {
                   </button>
                 ) : (
                   <button
+                  
                     type="button"
                     onClick={handleSendOtp}
                     disabled={otpLoading}
-                    className="flex h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[#DA291C] text-sm font-semibold text-white transition hover:bg-[#b92117] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-[52px] w-full items-center justify-center gap-2 rounded-lg
+                    
+                    bg-[#DA291C] text-sm font-semibold text-white transition hover:bg-[#b92117] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {otpLoading ? "Sending code..." : "Send email code"}
+
                   </button>
                 )}
               </form>
 
               {/* Register */}
-              <div className="mt-7 border-t border-[#eeeeee] pt-6 text-center">
+              <div className="mt-5 border-t border-[#eeeeee] pt-6 text-center">
                 <p className="text-sm text-[#777]">
                   Don&apos;t have an account?{" "}
                   <Link
@@ -393,7 +410,41 @@ export default function LoginPage() {
                     Create Account
                   </Link>
                 </p>
+
+
+
+
+
+
+
+
+
+          <Link
+  href="/"
+  className=" mt-3 z-50 inline-flex items-center gap-2 rounded-lg border border-[#e5e5e5] bg-white px-4 py-2.5 text-sm font-medium text-[#333] shadow-sm transition-all duration-200 hover:border-[#DA291C] hover:text-[#DA291C] sm:left-8 sm:top-8"
+>
+  <ArrowLeft size={17} />
+  Back to Home
+</Link>
+
+
+
               </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              
 
               {/* Security */}
               <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-[#999]">
@@ -401,8 +452,51 @@ export default function LoginPage() {
 
                 <span>Secure and encrypted login</span>
               </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              
             </div>
+
+
+
+
+
+  
+
           </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         </div>
       </div>
     </main>

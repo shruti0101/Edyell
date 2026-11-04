@@ -69,7 +69,7 @@ export default function PerfectSound() {
      <h2
   className="
     m-0
-    md:heading-size
+   text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal
     text-center
 
     max-md:w-full

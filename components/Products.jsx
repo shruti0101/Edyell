@@ -75,10 +75,12 @@ export default function RidingBluetoothHeadset() {
         zIndex: 1,
       }}
       className="w-full py-[100px] pb-59 max-md:py-12 max-md:pb-12"
+      
+
     >
       {/* Heading */}
       <div className="mb-[58px] text-center max-md:mb-8 max-sm:px-4">
-        <h2 className="md:heading-size text-[42px]  max-sm:text-[28px] max-[380px]:text-[25px]">
+        <h2 className=" text-[42px]  max-sm:text-[28px] max-[380px]:text-[25px]   text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal    ">
           Riding Bluetooth Headset
         </h2>
 

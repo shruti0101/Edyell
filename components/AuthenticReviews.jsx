@@ -127,7 +127,7 @@ export default function AuthenticReviews() {
       <div className="mx-auto w-full">
         
         {/* Heading */}
-        <h2 className="md:mb-16 text-center text-[42px] md:heading-size">
+        <h2 className="md:mb-16 text-center text-[42px]  text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal">
           Authentic Reviews
         </h2>
 
