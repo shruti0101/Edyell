@@ -82,6 +82,7 @@ export default function ReviewsPage() {
           <h1 className="text-[28px] font-semibold text-black">Review Approval</h1>
           <p className="mt-1 text-[14px] text-[#777]">Approve customer ratings before they appear in your store.</p>
         </div>
+
         <div className="flex gap-2 text-[12px]">
           {[
             ["pending", "Pending"],
@@ -94,6 +95,7 @@ export default function ReviewsPage() {
             </button>
           ))}
         </div>
+        
       </div>
 
       {loading ? (

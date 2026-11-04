@@ -306,14 +306,14 @@ export default function ProductView({ slug }) {
           <div className="grid animate-pulse grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
             {/* LEFT - PRODUCT IMAGE */}
             <div className="min-w-0">
-              <div className="aspect-square w-full  bg-[#f1f1f1]" />
+              <div className="aspect-square w-full  " />
 
               {/* THUMBNAILS */}
               <div className="mt-[18px] flex gap-3 px-[28px]">
                 {Array.from({ length: 5 }).map((_, index) => (
                   <div
                     key={index}
-                    className="h-[78px] w-[78px] shrink-0 bg-[#ededed]"
+                    className="h-[78px] w-[78px] shrink-0 "
                   />
                 ))}
               </div>
