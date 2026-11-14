@@ -149,16 +149,16 @@ export default function LoginPage() {
 
             {/* Logo */}
             <div className="relative z-10">
-              <div className="inline-flex rounded-lg px-5">
+              <Link href="/" className="">
                 <Image
                   src="/edyell-logoo.png"
                   alt="Company Logo"
-                  width={400}
+                  width={200}
                   height={55}
-                  className="h-auto w-[145px] object-contain"
+                  className=" object-contain"
                   priority
                 />
-              </div>
+              </Link>
             </div>
 
             {/* Content */}

@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 
 
-// OPTIONS
+// OPTIONS for the product in admin panel
+
 
 
 const COMMUNICATION_MODES = [
@@ -1795,6 +1796,9 @@ frequentlyBoughtImages:
               {/* =====================================================
     PRODUCT DETAIL IMAGES
 ===================================================== */}
+
+
+
 
 <Section
   title="Product Detail Images"

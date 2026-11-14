@@ -712,6 +712,7 @@ export default function OrdersPage() {
                           <ShoppingBag
                             size={24}
                             className="mx-auto text-[#9298a2]"
+                            
                           />
                         )}
                         <p className="mt-3 text-sm font-semibold">

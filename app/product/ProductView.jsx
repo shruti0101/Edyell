@@ -311,10 +311,7 @@ export default function ProductView({ slug }) {
               {/* THUMBNAILS */}
               <div className="mt-[18px] flex gap-3 px-[28px]">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-[78px] w-[78px] shrink-0 "
-                  />
+                  <div key={index} className="h-[78px] w-[78px] shrink-0 " />
                 ))}
               </div>
             </div>
@@ -323,32 +320,32 @@ export default function ProductView({ slug }) {
             <div className="pt-[2px]">
               {/* PRODUCT NAME + WISHLIST */}
               <div className="flex items-start justify-between gap-4">
-                <div className="h-[80px] w-[75%]  bg-[#ededed]  " />
+                <div className="h-[80px] w-[75%]  bg-white " />
 
-                <div className="h-[42px] w-[42px] shrink-0 border border-[#eee] bg-[#f1f1f1]" />
+                <div className="h-[42px] w-[42px] shrink-0 border border-[#eee] bg-white "/>
               </div>
 
               {/* SKU */}
-              <div className="mt-[15px] h-[25px] w-[45%] rounded bg-[#f0f0f0]" />
+              <div className="mt-[15px] h-[25px] w-[45%] rounded bg-white" />
 
               {/* PRICE */}
               <div className="mt-[15px] flex gap-3">
-                <div className="h-[35px] w-[130px] rounded bg-[#ededed]" />
-                <div className="h-[28px] w-[90px] rounded bg-[#f0f0f0]" />
+                <div className="h-[35px] w-[130px] rounded bg-white" />
+                <div className="h-[28px] w-[90px] rounded bg-white" />
               </div>
 
               {/* PACK */}
-              <div className="mt-[15px] h-[25px] w-[25%] rounded bg-[#f0f0f0]" />
+              <div className="mt-[15px] h-[25px] w-[25%] rounded bg-white" />
 
               {/* QUANTITY */}
               <div className="mt-[25px]">
-                <div className="mb-[8px] h-[15px] w-[60px] rounded bg-[#ededed]" />
+                <div className="mb-[8px] h-[15px] w-[60px] rounded bg-white" />
 
-                <div className="h-[38px] w-[115px] border border-[#eee] bg-[#f5f5f5]" />
+                <div className="h-[38px] w-[115px] border border-[#eee] bg-white" />
               </div>
 
               {/* ADD TO CART */}
-              <div className="mt-[20px] h-[54px] w-full rounded bg-[#ededed]" />
+              <div className="mt-[20px] h-[54px] w-full rounded bg-white" />
 
               {/* ACCORDIONS */}
               <div className="mt-[25px] border-t border-[#eee]">
@@ -358,7 +355,7 @@ export default function ProductView({ slug }) {
                     className="flex h-[58px] items-center justify-between border-b border-[#eee]"
                   >
                     <div
-                      className={`h-[20px] rounded bg-[#ededed] ${
+                      className={`h-[20px] rounded bg-white ${
                         index === 0
                           ? "w-[110px]"
                           : index === 1
@@ -367,7 +364,7 @@ export default function ProductView({ slug }) {
                       }`}
                     />
 
-                    <div className="h-[16px] w-[16px] rounded bg-[#ededed]" />
+                    <div className="h-[16px] w-[16px] rounded bg-white" />
                   </div>
                 ))}
               </div>
@@ -383,11 +380,11 @@ export default function ProductView({ slug }) {
                 key={index}
                 className="flex flex-col items-center text-center"
               >
-                <div className="mb-[9px] h-[54px] w-[54px] rounded-full bg-[#ededed]" />
+                <div className="mb-[9px] h-[54px] w-[54px] rounded-full bg-white" />
 
-                <div className="h-[20px] w-[150px] rounded bg-[#ededed]" />
+                <div className="h-[20px] w-[150px] rounded bg-white" />
 
-                <div className="mt-[8px] h-[16px] w-[120px] rounded bg-[#f0f0f0]" />
+                <div className="mt-[8px] h-[16px] w-[120px] rounded bg-white" />
               </div>
             ))}
           </div>
@@ -396,9 +393,9 @@ export default function ProductView({ slug }) {
         {/* FREQUENTLY BOUGHT TOGETHER */}
         <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
           <div className="mb-[38px] text-center">
-            <div className="mx-auto h-[24px] w-[260px] animate-pulse rounded bg-[#ededed]" />
+            <div className="mx-auto h-[24px] w-[260px] animate-pulse rounded bg-white" />
 
-            <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
+            <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-white" />
           </div>
 
           <div className="mt-20 flex w-full items-start gap-[25px] animate-pulse">
@@ -408,18 +405,18 @@ export default function ProductView({ slug }) {
                 <div key={index} className="min-w-0 flex-1">
                   <div className="h-[250px] w-full bg-[#f1f1f1]" />
 
-                  <div className="mt-[12px] h-[30px] w-[90%] rounded bg-[#ededed]" />
+                  <div className="mt-[12px] h-[30px] w-[90%] rounded bg-white" />
 
-                  <div className="mt-[8px] h-[15px] w-[70px] rounded bg-[#f0f0f0]" />
+                  <div className="mt-[8px] h-[15px] w-[70px] rounded bg-white" />
                 </div>
               ))}
             </div>
 
             {/* SUMMARY */}
             <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
-              <div className="mb-[10px] h-[18px] w-[120px] rounded bg-[#ededed]" />
+              <div className="mb-[10px] h-[18px] w-[120px] rounded bg-white" />
 
-              <div className="h-[42px] w-full rounded bg-[#ededed]" />
+              <div className="h-[42px] w-full rounded bg-white" />
             </div>
           </div>
         </section>
@@ -427,12 +424,12 @@ export default function ProductView({ slug }) {
         {/* DETAIL IMAGES */}
         <section className="mx-auto w-full max-w-[1460px]">
           <div className="my-10 flex justify-center">
-            <div className="h-[42px] w-[350px] animate-pulse rounded bg-[#ededed]" />
+            <div className="h-[42px] w-[350px] animate-pulse rounded bg-white" />
           </div>
 
           <div className="space-y-3 animate-pulse">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-[500px] w-full bg-[#f1f1f1]" />
+              <div key={index} className="h-[500px] w-full bg-white" />
             ))}
           </div>
         </section>
@@ -440,25 +437,25 @@ export default function ProductView({ slug }) {
         {/* RELATED PRODUCTS */}
         <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
           <div className="mb-[65px] flex flex-col items-center">
-            <div className="h-[24px] w-[180px] animate-pulse rounded bg-[#ededed]" />
+            <div className="h-[24px] w-[180px] animate-pulse rounded bg-white" />
 
-            <div className="mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
+            <div className="mt-[34px] h-[1px] w-[34px] bg-white" />
           </div>
 
           <div className="grid animate-pulse grid-cols-2 gap-[12px] md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index}>
                 {/* IMAGE */}
-                <div className="h-[195px] w-full bg-[#f1f1f1]" />
+                <div className="h-[195px] w-full bg-white" />
 
                 {/* NAME */}
-                <div className="mt-[10px] h-[40px] w-[90%] rounded bg-[#ededed]" />
+                <div className="mt-[10px] h-[40px] w-[90%] rounded bg-white" />
 
                 {/* RATING */}
-                <div className="mt-[10px] h-[15px] w-[100px] rounded bg-[#f0f0f0]" />
+                <div className="mt-[10px] h-[15px] w-[100px] rounded bg-white" />
 
                 {/* PRICE */}
-                <div className="mt-[10px] h-[20px] w-[90px] rounded bg-[#ededed]" />
+                <div className="mt-[10px] h-[20px] w-[90px] rounded bg-white" />
               </div>
             ))}
           </div>
@@ -468,29 +465,29 @@ export default function ProductView({ slug }) {
         <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
           <div className="flex flex-col items-center animate-pulse">
             {/* TITLE */}
-            <div className="h-[42px] w-[300px] rounded bg-[#ededed]" />
+            <div className="h-[42px] w-[300px] rounded bg-white" />
 
             {/* RATING */}
-            <div className="mt-[15px] h-[70px] w-[180px] rounded bg-[#ededed]" />
+            <div className="mt-[15px] h-[70px] w-[180px] rounded bg-white" />
 
             {/* REVIEW COUNT */}
-            <div className="mt-[10px] h-[18px] w-[180px] rounded bg-[#f0f0f0]" />
+            <div className="mt-[10px] h-[18px] w-[180px] rounded bg-white" />
           </div>
 
           {/* REVIEW FORM */}
           <div className="mx-auto mt-[30px] max-w-[600px] animate-pulse">
             <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2">
-              <div className="h-[35px] bg-[#ededed]" />
-              <div className="h-[35px] bg-[#ededed]" />
+              <div className="h-[35px] bg-white" />
+              <div className="h-[35px] bg-white" />
             </div>
 
-            <div className="mt-[10px] h-[20px] w-[120px] rounded bg-[#f0f0f0]" />
+            <div className="mt-[10px] h-[20px] w-[120px] rounded bg-white" />
 
-            <div className="mt-[8px] h-[80px] w-full bg-[#ededed]" />
+            <div className="mt-[8px] h-[80px] w-full bg-white" />
 
-            <div className="mt-[10px] h-[42px] w-full bg-[#f0f0f0]" />
+            <div className="mt-[10px] h-[42px] w-full bg-white" />
 
-            <div className="mt-[8px] h-[35px] w-[110px] bg-[#ededed]" />
+            <div className="mt-[8px] h-[35px] w-[110px] bg-white" />
           </div>
         </section>
 
@@ -692,8 +689,8 @@ export default function ProductView({ slug }) {
                   spaceBetween={12}
                   className="gallery-thumbs"
                   loop={productImages.length > 5}
-loopAdditionalSlides={5}
-rewind={false}
+                  loopAdditionalSlides={5}
+                  rewind={false}
                 >
                   {productImages.map((image, index) => (
                     <SwiperSlide
@@ -709,7 +706,6 @@ rewind={false}
                             : "border-[#e5e5e5] hover:border-[#777]"
                         }`}
                       >
-                        
                         <Image
                           src={image}
                           alt={`${product.name} thumbnail ${index + 1}`}
@@ -736,20 +732,20 @@ rewind={false}
                 )}
               </div>
             )}
-          </div>
 
-          <div className="pt-[2px]">
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="my-3 max-w-[400px] text-[34px] font-semibold leading-[40px] capitalize">
-                {product.name}
-              </h2>
+            {/* WISHLIST BUTTON - BELOW THUMBNAILS */}
+            <div className="mt-[30px] flex justify-end ">
               <button
                 type="button"
                 onClick={() => dispatch(toggleItem(product._id))}
                 aria-label={
                   isWishlisted ? "Remove from wishlist" : "Add to wishlist"
                 }
-                className={`mt-4 flex h-[42px] w-[42px] shrink-0 items-center justify-center border transition ${isWishlisted ? "border-[#DA291C] text-[#DA291C]" : "border-[#ccc] text-[#444] hover:border-black hover:text-black"}`}
+                className={`flex h-[42px] w-[42px] items-center justify-center border transition ${
+                  isWishlisted
+                    ? "border-[#DA291C] text-[#DA291C]"
+                    : "border-[#ccc] text-[#444] hover:border-black hover:text-black"
+                }`}
               >
                 <Heart
                   size={20}
@@ -757,6 +753,12 @@ rewind={false}
                 />
               </button>
             </div>
+          </div>
+
+          <div className="pt-[2px]">
+            <h2 className="mb-4 text-[34px] font-semibold leading-[40px] capitalize">
+              {product.name}
+            </h2>
 
             <p className="text-[16px] mb-2 font-light leading-[40px] text-[#878787]">
               {" "}
@@ -829,9 +831,6 @@ rewind={false}
                         <span className="text-[14px] font-medium">
                           {packName} Pack
                         </span>
-                        <span className="text-[14px] text-[#777]">
-                          ₹{packPrice.toFixed(2)}
-                        </span>
                       </button>
                     );
                   })}
@@ -840,15 +839,8 @@ rewind={false}
             )}
 
             <p className="text-[#878787] text-[16px] leading-[28px] mt-[20px]">
-              Accessory Available |{" "}
-              {product.accessoryAvailable ? "Yes" : "No"}
+              Accessory Available | {product.accessoryAvailable ? "Yes" : "No"}
             </p>
-
-            {/* TAX */}
-
-            {/* <p className="mt-[5px] text-[10px] text-[#777]">
-              Tax included.
-            </p> */}
 
             {availableColors.length > 0 && (
               <fieldset className="mt-[20px] capitalize">
@@ -857,8 +849,7 @@ rewind={false}
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {availableColors.map((color) => {
-                    const isSelected =
-                      getColorKey(color) === selectedColorId;
+                    const isSelected = getColorKey(color) === selectedColorId;
                     const colorPrice = getColorPrice(
                       product,
                       color,
@@ -891,9 +882,6 @@ rewind={false}
                         <span className="flex flex-col">
                           <span className="text-[14px] font-medium">
                             {color.name}
-                          </span>
-                          <span className="text-[14px] text-[#777]">
-                            ₹{colorPrice.toFixed(2)}
                           </span>
                         </span>
                       </button>
@@ -1039,7 +1027,6 @@ rewind={false}
                 )}
               </div>
 
-
               {/* WHAT'S INCLUDED */}
 
               <div className="border-b border-[#ddd]">
@@ -1177,15 +1164,11 @@ rewind={false}
             </div>
           ))}
         </div>
-
-
       </section>
-
 
       {/* frequently bought together */}
 
       <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
-    
         <div className="mb-[38px] text-center">
           <p className="mb-10 text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
             Frequently bought together
@@ -1195,7 +1178,6 @@ rewind={false}
         </div>
 
         <div className="mt-20 flex w-full items-start gap-[25px]">
-      
           <div className="flex min-w-0 flex-1 items-start">
             {frequentlyBoughtProducts.map((item, index) => {
               const image =
@@ -1213,9 +1195,7 @@ rewind={false}
                   key={item._id || index}
                   className="flex min-w-0 flex-1 items-start"
                 >
-                
                   <div className="relative min-w-0 flex-1">
-                   
                     <label
                       className={`absolute left-0 top-0 z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center border bg-white ${
                         isSelected ? "border-black" : "border-[#bbb]"
@@ -1230,7 +1210,6 @@ rewind={false}
                       />
                     </label>
 
-                 
                     <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
                       <Image
                         src={image}
@@ -1261,7 +1240,6 @@ rewind={false}
                     </div>
                   </div>
 
-                 
                   {index < frequentlyBoughtProducts.length - 1 && (
                     <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
                       <span className="text-[27px] font-light text-black">
@@ -1274,7 +1252,6 @@ rewind={false}
             })}
           </div>
 
-     
           <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
             <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
               TOTAL: ₹{bundleTotal.toFixed(0)}
@@ -1291,9 +1268,6 @@ rewind={false}
           </div>
         </div>
       </section>
-
-
-
 
       <section className="mx-auto w-full max-w-[1460px]">
         <div className="my-10 text-center">
@@ -1555,7 +1529,7 @@ rewind={false}
             {submittingReview ? "Submitting..." : "Submit review"}
           </button>
           <p className="mt-2 text-[9px] text-[#777]">
-            Reviews are published after admin approval.
+            . Reviews are published after admin approval.
           </p>
         </form>
       </section>
@@ -1584,11 +1558,13 @@ rewind={false}
                     />
                   ))}
                 </div>
+
                 <p className="mt-[3px] text-[16px] text-[#999]">
                   {review.createdAt
                     ? new Date(review.createdAt).toLocaleDateString("en-GB")
                     : ""}
                 </p>
+
                 <p className="text-[16px] leading-[1.7] text-[#444]">
                   {review.text}
                 </p>
