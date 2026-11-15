@@ -29,7 +29,7 @@ export default function LoginPage() {
 
     if (!email || !password) {
       setError("Please enter your email and password.");
-      return;
+    return;
     }
 
     try {
@@ -130,14 +130,6 @@ export default function LoginPage() {
 
 
 
-
-
-
-
-
-
-
-
       <div className="flex min-h-screen items-center justify-center px-4 py-10">
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
           {/* 
@@ -160,6 +152,7 @@ export default function LoginPage() {
                 />
               </Link>
             </div>
+
 
             {/* Content */}
             <div className="relative z-10 max-w-[390px]">
@@ -204,26 +197,27 @@ export default function LoginPage() {
               {/* Mobile Logo */}
               <div className="mb-8 flex justify-center lg:hidden">
                 <Image
-                  src="/logo.png"
+                  src="/invoice.png"
                   alt="Company Logo"
                   width={170}
                   height={60}
-                  className="h-auto w-[160px] object-contain"
+                  className="h-auto w-[160px] object-contain"  
                   priority
                 />
               </div>
 
               {/* Heading */}
               <div className="mb-8">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#DA291C]">
+                <p className="hidden md:block mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#DA291C]">
                   Account Login
                 </p>
 
-                <h1 className="text-[30px] font-semibold tracking-[-0.025em] text-[#151515] sm:text-[34px]">
+                <h1 className="text-center md:text-start text-[30px] font-semibold tracking-[-0.025em] text-[#151515] sm:text-[34px]">
                   Sign in to your account
                 </h1>
 
-                <p className="mt-2.5 text-sm leading-6 text-[#777]">
+                <p className="text-center md:text-start mt-2.5 text-sm leading-6 tex
+                t-[#777]">
                   Enter your credentials to continue.
                 </p>
               </div>
@@ -399,6 +393,7 @@ export default function LoginPage() {
                 )}
               </form>
 
+
               {/* Register */}
               <div className="mt-5 border-t border-[#eeeeee] pt-6 text-center">
                 <p className="text-sm text-[#777]">
@@ -432,18 +427,6 @@ export default function LoginPage() {
               </div>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
               
 
               {/* Security */}
@@ -452,19 +435,6 @@ export default function LoginPage() {
 
                 <span>Secure and encrypted login</span>
               </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
               
             </div>
@@ -476,25 +446,6 @@ export default function LoginPage() {
   
 
           </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
         </div>

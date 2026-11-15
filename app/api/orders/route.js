@@ -2,7 +2,11 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { connectDB } from "@/lib/db";
-import { getColorPrice } from "@/lib/product-pricing";
+import {
+  getAvailableColors,
+  getAvailablePacks,
+  getColorPrice,
+} from "@/lib/product-pricing";
 import {
   calculateCouponDiscountPaise,
   couponAvailabilityFilter,
@@ -191,7 +195,7 @@ export async function POST(request) {
       _id: { $in: [...quantities.keys()] },
       active: true,
     })
-      .select("name sku price singlePackPrice dualPackPrice colors images mainImage stock trackInventory outOfStock")
+      .select("name sku price singlePackPrice dualPackPrice packOptions colors images mainImage stock trackInventory outOfStock")
       .lean();
 
     if (products.length !== quantities.size) {
@@ -217,9 +221,22 @@ export async function POST(request) {
     const items = [];
     for (const requestedItem of requestedItems.values()) {
       const product = productsById.get(requestedItem.productId);
-      const availableColors = Array.isArray(product.colors)
-        ? product.colors.filter((color) => color.name?.trim())
-        : [];
+      const packNames = getAvailablePacks(product);
+      const selectedPackName = packNames.length ? requestedItem.packName : "";
+      if (
+        (packNames.length && !packNames.includes(requestedItem.packName)) ||
+        (!packNames.length && requestedItem.packName)
+      ) {
+        return Response.json(
+          {
+            success: false,
+            message: `The selected pack for ${product.name} is no longer available.`,
+          },
+          { status: 409 },
+        );
+      }
+
+      const availableColors = getAvailableColors(product, selectedPackName);
       let selectedColor = null;
 
       if (availableColors.length > 0) {
@@ -260,34 +277,6 @@ export async function POST(request) {
         );
       }
 
-      const hasSinglePackPrice =
-        product.singlePackPrice !== undefined &&
-        product.singlePackPrice !== null &&
-        product.singlePackPrice !== "";
-      const hasDualPackPrice =
-        product.dualPackPrice !== undefined &&
-        product.dualPackPrice !== null &&
-        product.dualPackPrice !== "";
-      const hasPackOptions = hasSinglePackPrice || hasDualPackPrice;
-      const hasSelectedPackPrice =
-        requestedItem.packName === "Single"
-          ? hasSinglePackPrice
-          : requestedItem.packName === "Dual"
-            ? hasDualPackPrice
-            : false;
-      if (
-        (requestedItem.packName === "Dual" && !hasDualPackPrice) ||
-        (hasPackOptions && !hasSelectedPackPrice)
-      ) {
-        return Response.json(
-          {
-            success: false,
-            message: `The selected pack for ${product.name} is no longer available.`,
-          },
-          { status: 409 },
-        );
-      }
-      const selectedPackName = hasPackOptions ? requestedItem.packName : "";
       const price = getColorPrice(product, selectedColor, selectedPackName);
       const unitPricePaise = Math.round(price * 100);
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {

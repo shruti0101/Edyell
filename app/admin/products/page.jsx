@@ -12,17 +12,18 @@ import {
   Image as ImageIcon,
   Save,
   Search,
-  
   ChevronDown,
   ChevronUp,
   Eye,
   Package,
 } from "lucide-react";
-
+import {
+  getAvailablePacks,
+  getColorPrice,
+  getPackPrice,
+} from "@/lib/product-pricing";
 
 // OPTIONS for the product in admin panel
-
-
 
 const COMMUNICATION_MODES = [
   "Mesh Intercom",
@@ -30,35 +31,15 @@ const COMMUNICATION_MODES = [
   "Group Chat Mode",
 ];
 
-const NUMBER_OF_USERS = [
-  "Unlimited",
-  "Up to 24",
-  "1 : 1",
-];
+const NUMBER_OF_USERS = ["Unlimited", "Up to 24", "1 : 1"];
 
-const BLUETOOTH_VERSIONS = [
-  "BT 6.0",
-  "BT 5.4",
-  "BT 5.3",
-];
+const BLUETOOTH_VERSIONS = ["BT 6.0", "BT 5.4", "BT 5.3"];
 
-const PROCESSOR_CHIPS = [
-  "Single-core",
-  "Dual-core",
-];
+const PROCESSOR_CHIPS = ["Single-core", "Dual-core"];
 
-const BATTERY_CAPACITIES = [
-  "1500mAh",
-  "1000mAh",
-  "800mAh",
-];
+const BATTERY_CAPACITIES = ["1500mAh", "1000mAh", "800mAh"];
 
-const WATERPROOF_RATINGS = [
-  "IPX5",
-  
-  "IPX6",
-  "IPX7",
-];
+const WATERPROOF_RATINGS = ["IPX5", "IPX6", "IPX7"];
 
 const OTHER_FUNCTIONS = [
   "Audio Mix Mode",
@@ -70,9 +51,7 @@ const OTHER_FUNCTIONS = [
   "LED Light",
 ];
 
-
 // EMPTY PRODUCT
-
 
 const emptyProduct = {
   name: "",
@@ -84,6 +63,7 @@ const emptyProduct = {
   price: "",
   singlePackPrice: "",
   dualPackPrice: "",
+  packOptions: [],
   oldPrice: "",
 
   sale: false,
@@ -127,16 +107,9 @@ const emptyProduct = {
   displayOrder: 0,
 };
 
-
 // CHECKBOX GROUP
 
-
-function CheckboxGroup({
-  title,
-  options,
-  values,
-  onChange,
-}) {
+function CheckboxGroup({ title, options, values, onChange }) {
   const [open, setOpen] = useState(true);
 
   const toggle = (value) => {
@@ -154,15 +127,9 @@ function CheckboxGroup({
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between px-4 py-4"
       >
-        <span className="text-[13px] font-semibold text-[#222]">
-          {title}
-        </span>
+        <span className="text-[13px] font-semibold text-[#222]">{title}</span>
 
-        {open ? (
-          <ChevronUp size={16} />
-        ) : (
-          <ChevronDown size={16} />
-        )}
+        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>
 
       {open && (
@@ -188,9 +155,7 @@ function CheckboxGroup({
   );
 }
 
-
 // INPUT
-
 
 function Input({
   label,
@@ -220,17 +185,9 @@ function Input({
   );
 }
 
-
 // TEXTAREA
 
-
-function TextArea({
-  label,
-  value,
-  onChange,
-  placeholder,
-  rows = 5,
-}) {
+function TextArea({ label, value, onChange, placeholder, rows = 5 }) {
   return (
     <div>
       <label className="mb-2 block text-[12px] font-semibold text-[#333]">
@@ -248,21 +205,16 @@ function TextArea({
   );
 }
 
-
 // SECTION
 
 function Section({ title, description, children }) {
   return (
     <div className="rounded-[6px] border border-[#e5e5e5] bg-white">
       <div className="border-b border-[#eee] px-5 py-4">
-        <h2 className="text-[16px] font-semibold text-[#222]">
-          {title}
-        </h2>
+        <h2 className="text-[16px] font-semibold text-[#222]">{title}</h2>
 
         {description && (
-          <p className="mt-1 text-[11px] text-[#999]">
-            {description}
-          </p>
+          <p className="mt-1 text-[11px] text-[#999]">{description}</p>
         )}
       </div>
 
@@ -271,41 +223,30 @@ function Section({ title, description, children }) {
   );
 }
 
-
 // PRODUCT PAGE
-
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [product, setProduct] =
-    useState(emptyProduct);
+  const [product, setProduct] = useState(emptyProduct);
 
-  const [editingId, setEditingId] =
-    useState(null);
+  const [editingId, setEditingId] = useState(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const [uploading, setUploading] =
-    useState(false);
+  const [uploading, setUploading] = useState(false);
 
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
-  const [showForm, setShowForm] =
-    useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   const [draggedImage, setDraggedImage] = useState(null);
   const [dragOverImage, setDragOverImage] = useState(null);
 
-  
   // FETCH
- 
 
   useEffect(() => {
     loadData();
@@ -315,202 +256,136 @@ export default function ProductsPage() {
     try {
       setLoading(true);
 
-      const [productsRes, categoriesRes] =
-        await Promise.all([
-          fetch("/api/products", {
-            cache: "no-store",
-          }),
+      const [productsRes, categoriesRes] = await Promise.all([
+        fetch("/api/products", {
+          cache: "no-store",
+        }),
 
-          fetch("/api/categories", {
-            cache: "no-store",
-          }),
-        ]);
+        fetch("/api/categories", {
+          cache: "no-store",
+        }),
+      ]);
 
-      const productsData =
-        await productsRes.json();
+      const productsData = await productsRes.json();
 
-      const categoriesData =
-        await categoriesRes.json();
+      const categoriesData = await categoriesRes.json();
 
-      setProducts(
-        Array.isArray(productsData)
-          ? productsData
-          : []
-      );
+      setProducts(Array.isArray(productsData) ? productsData : []);
 
-      setCategories(
-        Array.isArray(categoriesData)
-          ? categoriesData
-          : []
-      );
+      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
     } catch (error) {
       console.error(error);
 
-      toast.error(
-        "Failed to load products"
-      );
+      toast.error("Failed to load products");
     } finally {
       setLoading(false);
     }
   };
 
-  
   // FORM CHANGE
 
-
-  const updateProduct = (
-    field,
-    value
-  ) => {
+  const updateProduct = (field, value) => {
     setProduct((prev) => ({
       ...prev,
       [field]: value,
     }));
   };
 
-  const uploadImages = async (
-    files
-  ) => {
+  const uploadImages = async (files) => {
     if (!files?.length) return;
 
     try {
       setUploading(true);
 
-      const formData =
-        new FormData();
+      const formData = new FormData();
 
-      Array.from(files).forEach(
-        (file) => {
-          formData.append(
-            "files",
-            file
-          );
-        }
-      );
+      Array.from(files).forEach((file) => {
+        formData.append("files", file);
+      });
 
-      const res = await fetch(
-        "/api/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-      const data =
-        await res.json();
+      const data = await res.json();
 
       if (!data.success) {
-        throw new Error(
-          data.message ||
-            "Upload failed"
-        );
+        throw new Error(data.message || "Upload failed");
       }
 
       setProduct((prev) => {
-        const images = [
-          ...prev.images,
-          ...data.urls,
-        ];
+        const images = [...prev.images, ...data.urls];
 
         return {
           ...prev,
 
           images,
 
-          mainImage:
-            prev.mainImage ||
-            images[0] ||
-            "",
+          mainImage: prev.mainImage || images[0] || "",
         };
       });
 
-      toast.success(
-        "Images uploaded"
-      );
+      toast.success("Images uploaded");
     } catch (error) {
       console.error(error);
 
-      toast.error(
-        "Image upload failed"
-      );
+      toast.error("Image upload failed");
     } finally {
       setUploading(false);
     }
   };
 
+  // UPLOAD PRODUCT DETAIL IMAGES
 
+  const uploadDetailImages = async (files) => {
+    if (!files?.length) return;
 
+    try {
+      setUploading(true);
 
+      const formData = new FormData();
 
+      Array.from(files).forEach((file) => {
+        formData.append("files", file);
+      });
 
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-// UPLOAD PRODUCT DETAIL IMAGES
+      const data = await res.json();
 
+      if (!data.success) {
+        throw new Error(data.message || "Upload failed");
+      }
 
-const uploadDetailImages = async (files) => {
-  if (!files?.length) return;
+      setProduct((prev) => ({
+        ...prev,
 
-  try {
-    setUploading(true);
+        detailImages: [...(prev.detailImages || []), ...(data.urls || [])],
+      }));
 
-    const formData = new FormData();
+      toast.success("Product detail images uploaded");
+    } catch (error) {
+      console.error(error);
 
-    Array.from(files).forEach((file) => {
-      formData.append("files", file);
-    });
-
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-
-    if (!data.success) {
-      throw new Error(
-        data.message || "Upload failed"
-      );
+      toast.error(error.message || "Detail image upload failed");
+    } finally {
+      setUploading(false);
     }
+  };
 
+  // REMOVE PRODUCT DETAIL IMAGE
+
+  const removeDetailImage = (index) => {
     setProduct((prev) => ({
       ...prev,
 
-      detailImages: [
-        ...(prev.detailImages || []),
-        ...(data.urls || []),
-      ],
+      detailImages: (prev.detailImages || []).filter((_, i) => i !== index),
     }));
-
-    toast.success("Product detail images uploaded");
-  } catch (error) {
-    console.error(error);
-
-    toast.error(
-      error.message || "Detail image upload failed"
-    );
-  } finally {
-    setUploading(false);
-  }
-};
-
-
-
-
-
-// REMOVE PRODUCT DETAIL IMAGE
-
-
-const removeDetailImage = (index) => {
-  setProduct((prev) => ({
-    ...prev,
-
-    detailImages: (prev.detailImages || []).filter(
-      (_, i) => i !== index
-    ),
-  }));
-};
-
-
+  };
 
   const uploadFrequentlyBoughtImages = async (files) => {
     if (!files?.length) return;
@@ -534,7 +409,10 @@ const removeDetailImage = (index) => {
 
       setProduct((prev) => ({
         ...prev,
-        frequentlyBoughtImages: [...(prev.frequentlyBoughtImages || []), ...(data.urls || [])],
+        frequentlyBoughtImages: [
+          ...(prev.frequentlyBoughtImages || []),
+          ...(data.urls || []),
+        ],
       }));
 
       toast.success("Frequently bought images uploaded");
@@ -546,26 +424,16 @@ const removeDetailImage = (index) => {
     }
   };
 
-
   // REMOVE IMAGE
-
 
   const removeImage = (index) => {
     setProduct((prev) => {
-      const images =
-        prev.images.filter(
-          (_, i) => i !== index
-        );
+      const images = prev.images.filter((_, i) => i !== index);
 
-      let mainImage =
-        prev.mainImage;
+      let mainImage = prev.mainImage;
 
-      if (
-        mainImage ===
-        prev.images[index]
-      ) {
-        mainImage =
-          images[0] || "";
+      if (mainImage === prev.images[index]) {
+        mainImage = images[0] || "";
       }
 
       return {
@@ -621,117 +489,119 @@ const removeDetailImage = (index) => {
     finishImageDrag();
   };
 
-  
-  // ADD COLOR
- 
-
-  const addColor = () => {
+  const addPackOption = () => {
     setProduct((prev) => ({
       ...prev,
-
-      colors: [
-        ...prev.colors,
-
+      packOptions: [
+        ...prev.packOptions,
         {
-          name: "",
-          value: "#000000",
-          image: "",
+          name:
+            ["Single", "Dual"].find(
+              (name) =>
+                !prev.packOptions.some(
+                  (option) =>
+                    option.name.trim().toLowerCase() === name.toLowerCase(),
+                ),
+            ) || `Pack ${prev.packOptions.length + 1}`,
           price: "",
+          colors: [],
         },
       ],
     }));
   };
 
-
-  // UPDATE COLOR
-  
-
-  const updateColor = (
-    index,
-    field,
-    value
-  ) => {
+  const updatePackOption = (index, field, value) => {
     setProduct((prev) => ({
       ...prev,
-
-      colors: prev.colors.map(
-        (color, i) =>
-          i === index
-            ? {
-                ...color,
-                [field]: value,
-              }
-            : color
+      packOptions: prev.packOptions.map((option, optionIndex) =>
+        optionIndex === index ? { ...option, [field]: value } : option,
       ),
     }));
   };
 
-
-  // REMOVE COLOR
- 
-
-  const removeColor = (
-    index
-  ) => {
+  const removePackOption = (index) => {
     setProduct((prev) => ({
       ...prev,
-
-      colors: prev.colors.filter(
-        (_, i) => i !== index
+      packOptions: prev.packOptions.filter(
+        (_, optionIndex) => optionIndex !== index,
       ),
     }));
   };
 
- 
+  const addPackColor = (packIndex) => {
+    setProduct((prev) => ({
+      ...prev,
+      packOptions: prev.packOptions.map((option, optionIndex) =>
+        optionIndex === packIndex
+          ? {
+              ...option,
+              colors: [
+                ...option.colors,
+                { name: "", value: "#000000", image: "", price: "" },
+              ],
+            }
+          : option,
+      ),
+    }));
+  };
+
+  const updatePackColor = (packIndex, colorIndex, field, value) => {
+    setProduct((prev) => ({
+      ...prev,
+      packOptions: prev.packOptions.map((option, optionIndex) =>
+        optionIndex === packIndex
+          ? {
+              ...option,
+              colors: option.colors.map((color, index) =>
+                index === colorIndex ? { ...color, [field]: value } : color,
+              ),
+            }
+          : option,
+      ),
+    }));
+  };
+
+  const removePackColor = (packIndex, colorIndex) => {
+    setProduct((prev) => ({
+      ...prev,
+      packOptions: prev.packOptions.map((option, optionIndex) =>
+        optionIndex === packIndex
+          ? {
+              ...option,
+              colors: option.colors.filter((_, index) => index !== colorIndex),
+            }
+          : option,
+      ),
+    }));
+  };
+
   // ARRAY FIELD
-  
 
-  const addArrayItem = (
-    field
-  ) => {
+  const addArrayItem = (field) => {
     setProduct((prev) => ({
       ...prev,
 
-      [field]: [
-        ...prev[field],
-        "",
-      ],
+      [field]: [...prev[field], ""],
     }));
   };
 
-  const updateArrayItem = (
-    field,
-    index,
-    value
-  ) => {
+  const updateArrayItem = (field, index, value) => {
     setProduct((prev) => ({
       ...prev,
 
-      [field]: prev[field].map(
-        (item, i) =>
-          i === index
-            ? value
-            : item
-      ),
+      [field]: prev[field].map((item, i) => (i === index ? value : item)),
     }));
   };
 
-  const removeArrayItem = (
-    field,
-    index
-  ) => {
+  const removeArrayItem = (field, index) => {
     setProduct((prev) => ({
       ...prev,
 
-      [field]: prev[field].filter(
-        (_, i) => i !== index
-      ),
+      [field]: prev[field].filter((_, i) => i !== index),
     }));
   };
-
 
   // SPECIFICATION
- 
 
   const addSpecification = () => {
     setProduct((prev) => ({
@@ -748,37 +618,26 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  const updateSpecification = (
-    index,
-    field,
-    value
-  ) => {
+  const updateSpecification = (index, field, value) => {
     setProduct((prev) => ({
       ...prev,
 
-      specifications:
-        prev.specifications.map(
-          (item, i) =>
-            i === index
-              ? {
-                  ...item,
-                  [field]: value,
-                }
-              : item
-        ),
+      specifications: prev.specifications.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [field]: value,
+            }
+          : item,
+      ),
     }));
   };
 
-  const removeSpecification = (
-    index
-  ) => {
+  const removeSpecification = (index) => {
     setProduct((prev) => ({
       ...prev,
 
-      specifications:
-        prev.specifications.filter(
-          (_, i) => i !== index
-        ),
+      specifications: prev.specifications.filter((_, i) => i !== index),
     }));
   };
 
@@ -786,7 +645,7 @@ const removeDetailImage = (index) => {
     setProduct((prev) => ({
       ...prev,
       reviews: prev.reviews.map((review, reviewIndex) =>
-        reviewIndex === index ? { ...review, [field]: value } : review
+        reviewIndex === index ? { ...review, [field]: value } : review,
       ),
     }));
   };
@@ -798,79 +657,80 @@ const removeDetailImage = (index) => {
     }));
   };
 
-  
   // EDIT
-  
 
   const handleEdit = (item) => {
     setEditingId(item._id);
+
+    const savedPackOptions = Array.isArray(item.packOptions)
+      ? item.packOptions
+      : [];
+    const legacyPackNames = getAvailablePacks(item);
+    const packOptionsToEdit =
+      savedPackOptions.length > 0
+        ? savedPackOptions
+        : (legacyPackNames.length
+            ? legacyPackNames
+            : item.colors?.length
+              ? ["Single"]
+              : []
+          ).map((name) => ({
+            name,
+            price: getPackPrice(item, name),
+            colors: (item.colors || []).map((color) => ({
+              ...color,
+              price:
+                color.price == null ? "" : getColorPrice(item, color, name),
+            })),
+          }));
 
     setProduct({
       ...emptyProduct,
 
       ...item,
 
-      category:
-        item.category?._id ||
-        item.category ||
-        "",
+      category: item.category?._id || item.category || "",
       price: String(item.price ?? item.singlePackPrice ?? ""),
-      singlePackPrice: String(item.singlePackPrice ?? ""),
-      dualPackPrice: String(item.dualPackPrice ?? ""),
+      singlePackPrice: "",
+      dualPackPrice: "",
+      packOptions: packOptionsToEdit.map((option) => ({
+        ...option,
+        name: option.name || "",
+        price: option.price == null ? "" : String(option.price),
+        colors: (option.colors || []).map((color) => ({
+          ...color,
+          price: color.price == null ? "" : String(color.price),
+        })),
+      })),
       accessoryAvailable: item.accessoryAvailable === true,
 
-   images: item.images || [],
-detailImages: item.detailImages || [],
-frequentlyBoughtImages:
-  item.frequentlyBoughtImages || [],
+      images: item.images || [],
+      detailImages: item.detailImages || [],
+      frequentlyBoughtImages: item.frequentlyBoughtImages || [],
 
+      colors: [],
 
-      colors: (item.colors || []).map((color) => ({
-        ...color,
-        price: color.price == null ? "" : String(color.price),
-      })),
+      communicationMode: item.communicationMode || [],
 
-      communicationMode:
-        item.communicationMode ||
-        [],
+      numberOfUsers: item.numberOfUsers || [],
 
-      numberOfUsers:
-        item.numberOfUsers || [],
+      bluetoothVersion: item.bluetoothVersion || [],
 
-      bluetoothVersion:
-        item.bluetoothVersion ||
-        [],
+      processorChip: item.processorChip || [],
 
-      processorChip:
-        item.processorChip ||
-        [],
+      batteryCapacity: item.batteryCapacity || [],
 
-      batteryCapacity:
-        item.batteryCapacity ||
-        [],
+      waterproofRating: item.waterproofRating || [],
 
-      waterproofRating:
-        item.waterproofRating ||
-        [],
+      otherFunctions: item.otherFunctions || [],
 
-      otherFunctions:
-        item.otherFunctions ||
-        [],
+      features: item.features || [],
 
-      features:
-        item.features || [],
+      whatsIncluded: item.whatsIncluded || [],
 
-      whatsIncluded:
-        item.whatsIncluded ||
-        [],
+      specifications: item.specifications || [],
 
-      specifications:
-        item.specifications ||
-        [],
-
-      reviews:
-        item.reviews ||
-        [],
+      reviews: item.reviews || [],
     });
 
     setShowForm(true);
@@ -881,8 +741,6 @@ frequentlyBoughtImages:
     });
   };
 
-
-
   const resetForm = () => {
     setProduct(emptyProduct);
 
@@ -891,21 +749,15 @@ frequentlyBoughtImages:
     setShowForm(false);
   };
 
- 
   // SAVE
-
 
   const handleSubmit = async () => {
     if (!product.name.trim()) {
-      return toast.error(
-        "Product name is required"
-      );
+      return toast.error("Product name is required");
     }
 
     if (!product.category) {
-      return toast.error(
-        "Please select category"
-      );
+      return toast.error("Please select category");
     }
 
     if (
@@ -913,63 +765,43 @@ frequentlyBoughtImages:
       !Number.isFinite(Number(product.price)) ||
       Number(product.price) < 0
     ) {
-      return toast.error(
-        "Enter valid price"
-      );
+      return toast.error("Enter valid price");
     }
 
+    const packNames = product.packOptions.map((option) =>
+      option.name.trim().toLowerCase(),
+    );
     if (
-      product.colors.some(
-        (color) =>
-          color.price !== "" &&
-          color.price != null &&
-          (!Number.isFinite(Number(color.price)) || Number(color.price) < 0),
-      )
+      packNames.some((name) => !name) ||
+      new Set(packNames).size !== packNames.length
     ) {
-      return toast.error("Enter a valid price for each color.");
+      return toast.error("Enter a unique name for each pack option.");
     }
 
-    const hasSinglePackPrice =
-      product.singlePackPrice !== "" && product.singlePackPrice != null;
-    const hasDualPackPrice =
-      product.dualPackPrice !== "" && product.dualPackPrice != null;
-    for (const [hasPrice, price, label] of [
-      [hasSinglePackPrice, product.singlePackPrice, "single"],
-      [hasDualPackPrice, product.dualPackPrice, "dual"],
-    ]) {
+    for (const option of product.packOptions) {
       if (
-        hasPrice &&
-        (!Number.isFinite(Number(price)) || Number(price) < 0)
+        option.price !== "" &&
+        option.price != null &&
+        (!Number.isFinite(Number(option.price)) || Number(option.price) < 0)
       ) {
-        return toast.error(`Enter a valid ${label} pack price.`);
-      }
-    }
-
-    const packPrices = [
-      { price: Number(product.price), quantity: 1 },
-      ...(hasSinglePackPrice
-        ? [{ price: Number(product.singlePackPrice), quantity: 1 }]
-        : []),
-      ...(hasDualPackPrice
-        ? [{ price: Number(product.dualPackPrice), quantity: 2 }]
-        : []),
-    ];
-    const hasNegativeColorPackPrice = product.colors.some((color) => {
-      if (color.price === "" || color.price == null) {
-        return false;
+        return toast.error(`Enter a valid price for ${option.name}.`);
       }
 
-      const colorPriceDifference =
-        Number(color.price) - Number(product.price);
-      return packPrices.some(
-        ({ price, quantity }) =>
-          price + colorPriceDifference * quantity < 0,
-      );
-    });
-    if (hasNegativeColorPackPrice) {
-      return toast.error(
-        "Pack and color prices cannot result in a negative product price.",
-      );
+      for (const color of option.colors) {
+        if (!color.name.trim()) {
+          return toast.error(`Enter a color name for ${option.name}.`);
+        }
+        if (
+          color.price === "" ||
+          color.price == null ||
+          !Number.isFinite(Number(color.price)) ||
+          Number(color.price) < 0
+        ) {
+          return toast.error(
+            `Enter a valid selling price for ${color.name} in ${option.name}.`,
+          );
+        }
+      }
     }
 
     try {
@@ -977,107 +809,83 @@ frequentlyBoughtImages:
 
       const payload = {
         ...product,
-        singlePackPrice: hasSinglePackPrice
-          ? Number(product.singlePackPrice)
-          : null,
-        dualPackPrice: hasDualPackPrice
-          ? Number(product.dualPackPrice)
-          : null,
+        singlePackPrice: null,
+        dualPackPrice: null,
+        packOptions: product.packOptions.map((option) => ({
+          ...option,
+          name: option.name.trim(),
+          price:
+            option.price === "" || option.price == null
+              ? null
+              : Number(option.price),
+          colors: option.colors.map((color) => ({
+            ...color,
+            name: color.name.trim(),
+            price: Number(color.price),
+          })),
+        })),
         accessoryAvailable: product.accessoryAvailable === true,
 
         price: Number(product.price),
 
-        oldPrice: Number(
-          product.oldPrice || 0
-        ),
+        oldPrice: Number(product.oldPrice || 0),
 
-        stock: Number(
-          product.stock || 0
-        ),
+        stock: Number(product.stock || 0),
 
-        displayOrder: Number(
-          product.displayOrder || 0
-        ),
+        displayOrder: Number(product.displayOrder || 0),
 
-        colors: product.colors.map((color) => ({
-          ...color,
-          price:
-            color.price === "" || color.price == null
-              ? null
-              : Number(color.price),
-        })),
+        colors: [],
       };
 
-      const url = editingId
-        ? `/api/products/${editingId}`
-        : "/api/products";
+      const url = editingId ? `/api/products/${editingId}` : "/api/products";
 
-      const method = editingId
-        ? "PUT"
-        : "POST";
+      const method = editingId ? "PUT" : "POST";
 
-      const res = await fetch(
-        url,
-        {
-          method,
+      const res = await fetch(url, {
+        method,
 
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
+        headers: {
+          "Content-Type": "application/json",
+        },
 
-          body: JSON.stringify(
-            payload
-          ),
-        }
-      );
+        body: JSON.stringify(payload),
+      });
 
-      const data =
-        await res.json();
+      const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(
-          data.message ||
-            "Something went wrong"
-        );
+        throw new Error(data.message || "Something went wrong");
       }
 
       if (
-        (payload.singlePackPrice === null
-          ? data.product?.singlePackPrice != null
-          : Number(data.product?.singlePackPrice) !== payload.singlePackPrice) ||
-        (payload.dualPackPrice === null
-          ? data.product?.dualPackPrice != null
-          : Number(data.product?.dualPackPrice) !== payload.dualPackPrice) ||
+        !Array.isArray(data.product?.packOptions) ||
+        data.product.packOptions.length !== payload.packOptions.length ||
+        payload.packOptions.some((option, index) => {
+          const savedOption = data.product.packOptions[index];
+          return (
+            savedOption?.name !== option.name ||
+            (savedOption?.price == null
+              ? option.price !== null
+              : Number(savedOption.price) !== option.price) ||
+            !Array.isArray(savedOption?.colors) ||
+            savedOption.colors.length !== option.colors.length ||
+            option.colors.some((color, colorIndex) => {
+              const savedColor = savedOption.colors[colorIndex];
+              return (
+                savedColor?.name !== color.name ||
+                Number(savedColor?.price) !== color.price
+              );
+            })
+          );
+        }) ||
         data.product?.accessoryAvailable !== payload.accessoryAvailable
       ) {
         throw new Error(
-          "The product was not saved with the updated pack prices and accessory availability. Please try again.",
+          "The product was not saved with the updated pack options and prices. Please try again.",
         );
       }
 
-      const savedColors = data.product?.colors;
-      if (
-        !Array.isArray(savedColors) ||
-        savedColors.length !== payload.colors.length ||
-        payload.colors.some((color, index) => {
-          const savedPrice =
-            savedColors[index]?.price == null
-              ? null
-              : Number(savedColors[index].price);
-          return savedPrice !== color.price;
-        })
-      ) {
-        throw new Error(
-          "The product was not saved with the updated color prices. Please try again.",
-        );
-      }
-
-      toast.success(
-        editingId
-          ? "Product updated"
-          : "Product created"
-      );
+      toast.success(editingId ? "Product updated" : "Product created");
 
       resetForm();
 
@@ -1085,10 +893,7 @@ frequentlyBoughtImages:
     } catch (error) {
       console.error(error);
 
-      toast.error(
-        error.message ||
-          "Failed to save product"
-      );
+      toast.error(error.message || "Failed to save product");
     } finally {
       setSaving(false);
     }
@@ -1096,94 +901,56 @@ frequentlyBoughtImages:
 
   // DELETE
 
-
-  const handleDelete = async (
-    id
-  ) => {
-    const confirmed =
-      window.confirm(
-        "Are you sure you want to delete this product?"
-      );
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this product?",
+    );
 
     if (!confirmed) return;
 
     try {
-      const res =
-        await fetch(
-          `/api/products/${id}`,
-          {
-            method: "DELETE",
-          }
-        );
+      const res = await fetch(`/api/products/${id}`, {
+        method: "DELETE",
+      });
 
-      const data =
-        await res.json();
+      const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(
-          data.message ||
-            "Delete failed"
-        );
+        throw new Error(data.message || "Delete failed");
       }
 
-      setProducts((prev) =>
-        prev.filter(
-          (item) =>
-            item._id !== id
-        )
-      );
+      setProducts((prev) => prev.filter((item) => item._id !== id));
 
-      toast.success(
-        "Product deleted"
-      );
+      toast.success("Product deleted");
     } catch (error) {
       console.error(error);
 
-      toast.error(
-        "Failed to delete product"
-      );
+      toast.error("Failed to delete product");
     }
   };
 
-
   // FILTER PRODUCTS
- 
 
-  const filteredProducts =
-    useMemo(() => {
-      const value =
-        search
-          .trim()
-          .toLowerCase();
+  const filteredProducts = useMemo(() => {
+    const value = search.trim().toLowerCase();
 
-      if (!value) {
-        return products;
-      }
+    if (!value) {
+      return products;
+    }
 
-      return products.filter(
-        (item) =>
-          item.name
-            ?.toLowerCase()
-            .includes(value) ||
-          item.sku
-            ?.toLowerCase()
-            .includes(value) ||
-          item.category?.name
-            ?.toLowerCase()
-            .includes(value)
-      );
-    }, [products, search]);
-
+    return products.filter(
+      (item) =>
+        item.name?.toLowerCase().includes(value) ||
+        item.sku?.toLowerCase().includes(value) ||
+        item.category?.name?.toLowerCase().includes(value),
+    );
+  }, [products, search]);
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] p-5 md:p-8">
-    
-
       <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-[28px] font-semibold text-black">
-            Products
-          </h1>
+          <h1 className="text-[28px] font-semibold text-black">Products</h1>
 
           <p className="mt-1 text-[13px] text-[#777]">
             Add and manage all EDYELL products.
@@ -1198,21 +965,16 @@ frequentlyBoughtImages:
           className="flex h-[42px] items-center justify-center gap-2 bg-[#DA291C] px-5 text-[13px] font-medium text-white hover:bg-[#b91f15]"
         >
           <Plus size={16} />
-
           Add Product
         </button>
       </div>
-
-     
 
       {showForm && (
         <div className="mb-8">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-[21px] font-semibold text-black">
-                {editingId
-                  ? "Edit Product"    
-                  : "Add New Product"}
+                {editingId ? "Edit Product" : "Add New Product"}
               </h2>
 
               <p className="mt-1 text-[12px] text-[#888]">
@@ -1225,14 +987,11 @@ frequentlyBoughtImages:
               className="flex h-[38px] items-center gap-2 border border-[#ddd] bg-white px-4 text-[12px]"
             >
               <X size={15} />
-
               Close
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_350px]">
-        
-
             <div className="space-y-6">
               {/* BASIC INFORMATION */}
 
@@ -1240,90 +999,50 @@ frequentlyBoughtImages:
                 title="Basic Information"
                 description="Product name, SKU, category and URL."
               >
-
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Input
                     label="Product Name *"
                     value={product.name}
-                    onChange={(value) =>
-                      updateProduct(
-                        "name",
-                        value
-                      )
-                    }
+                    onChange={(value) => updateProduct("name", value)}
                     placeholder="EDYELL C9 Intercom"
                   />
 
                   <Input
                     label="SKU"
                     value={product.sku}
-                    onChange={(value) =>
-                      updateProduct(
-                        "sku",
-                        value
-                      )
-                    }
+                    onChange={(value) => updateProduct("sku", value)}
                     placeholder="EDYELL-C9"
                   />
 
                   <Input
                     label="Slug"
                     value={product.slug}
-                    onChange={(value) =>
-                      updateProduct(
-                        "slug",
-                        value
-                      )
-                    }
+                    onChange={(value) => updateProduct("slug", value)}
                     placeholder="edyell-c9-intercom"
                   />
 
-
-
-  <div>
+                  <div>
                     <label className="mb-2 block text-[12px] font-semibold text-[#333]">
                       Category *
                     </label>
 
                     <select
-                      value={
-                        product.category
-                      }
+                      value={product.category}
                       onChange={(e) =>
-                        updateProduct(
-                          "category",
-                          e.target.value
-                        )
+                        updateProduct("category", e.target.value)
                       }
                       className="h-[44px] w-full rounded-[4px] border border-[#ddd] bg-white px-3 text-[13px] outline-none focus:border-[#DA291C]"
                     >
-                      <option value="">
-                        Select Category
-                      </option>
+                      <option value="">Select Category</option>
 
-                      {categories.map(
-                        (category) => (
-                          <option
-                            key={
-                              category._id
-                            }
-                            value={
-                              category._id
-                            }
-                          >
-                            {
-                              category.name
-                            }
-                          </option>
-                        )
-                      )}
+                      {categories.map((category) => (
+                        <option key={category._id} value={category._id}>
+                          {category.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
-
-
-
- 
                   <Toggle
                     label="Accessory Available"
                     checked={Boolean(product.accessoryAvailable)}
@@ -1331,53 +1050,35 @@ frequentlyBoughtImages:
                       updateProduct("accessoryAvailable", value)
                     }
                   />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
-
-
-
-
                 </div>
-
-
               </Section>
 
               {/* PRICING */}
 
               <Section
                 title="Pricing & Inventory"
-                description="Set the base unit price and optional total prices for Single and Dual packs. Color price differences apply per item in a pack."
+                description="Set the regular product price here. Add pack and color prices in Pack Options below."
               >
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Input
-                    label="Old Price"
+                    label="Product Price *"
                     type="number"
-                    value={
-                      product.oldPrice
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "oldPrice",
-                        value
-                      )
-                    }
-                    placeholder="1299"
+                    min="0"
+                    step="0.01"
+                    value={product.price}
+                    onChange={(value) => updateProduct("price", value)}
+                    placeholder="999"
                   />
 
                   <Input
+                    label="Old Price"
+                    type="number"
+                    value={product.oldPrice}
+                    onChange={(value) => updateProduct("oldPrice", value)}
+                    placeholder="1299"
+                  />
+
+                  {/* <Input
                     label="Stock Quantity"
                     type="number"
                     value={
@@ -1390,239 +1091,172 @@ frequentlyBoughtImages:
                       )
                     }
                     placeholder="100"
-                  />
+                  /> */}
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-                  <Input
-                    label="Product Price *"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={product.price}
-                    onChange={(value) => updateProduct("price", value)}
-                    placeholder="999"
-                  />
-                  <Input
-                    label="Single Pack Price Total (optional)"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={product.singlePackPrice}
-                    onChange={(value) =>
-                      updateProduct("singlePackPrice", value)
-                    }
-                    placeholder="999"
-                  />
-                  <Input
-                    label="Dual Pack Price Total (optional)"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={product.dualPackPrice}
-                    onChange={(value) =>
-                      updateProduct("dualPackPrice", value)
-                    }
-                    placeholder="1799"
-                  />
-                </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2"></div>
 
                 <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-5">
                   <Toggle
                     label="Out of Stock"
                     checked={product.outOfStock}
-                    onChange={(value) =>
-                      updateProduct("outOfStock", value)
-                    }
+                    onChange={(value) => updateProduct("outOfStock", value)}
                   />
 
                   <Toggle
                     label="On Sale"
-                    checked={
-                      product.sale
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "sale",
-                        value
-                      )
-                    }
+                    checked={product.sale}
+                    onChange={(value) => updateProduct("sale", value)}
                   />
 
                   <Toggle
                     label="Active"
-                    checked={
-                      product.active
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "active",
-                        value
-                      )
-                    }
+                    checked={product.active}
+                    onChange={(value) => updateProduct("active", value)}
                   />
 
                   <Toggle
                     label="Featured"
-                    checked={
-                      product.featured
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "featured",
-                        value
-                      )
-                    }
+                    checked={product.featured}
+                    onChange={(value) => updateProduct("featured", value)}
                   />
 
                   <Toggle
                     label="HOT"
-                    checked={
-                      product.hot
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "hot",
-                        value
-                      )
-                    }
+                    checked={product.hot}
+                    onChange={(value) => updateProduct("hot", value)}
                   />
                 </div>
               </Section>
 
-
-
-
-
-
-
-
-
-
-
-                 {/* COLORS */}
-
               <Section
-                title="Product Colors"
-                description="Set an optional per-item price for each color. Its difference from the base unit price is applied once per item in a pack."
+                title="Pack Options"
+                description="Add a pack such as Single or Dual, then add its colors and exact selling prices. If a pack has no colors, its pack price is used (or the regular product price when left blank)."
               >
-                <div className="space-y-3">
-                  {product.colors.map(
-                    (
-                      color,
-                      index
-                    ) => (
-                      <div
-                        key={index}
-                        className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_40px]"
-                      >
+                <div className="space-y-5">
+                  {product.packOptions.map((option, packIndex) => (
+                    <div
+                      key={option._id || packIndex}
+                      className="rounded border border-[#e5e5e5] p-4"
+                    >
+                      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]">
                         <Input
-                          label="Color Name"
-                          value={
-                            color.name
+                          label="Pack Name"
+                          value={option.name}
+                          onChange={(value) =>
+                            updatePackOption(packIndex, "name", value)
                           }
-                          onChange={(
-                            value
-                          ) =>
-                            updateColor(
-                              index,
-                              "name",
-                              value
-                            )
-                          }
-                          placeholder="Black"
+                          placeholder="Single"
                         />
-
-                        <div>
-                          <label className="mb-2 block text-[12px] font-semibold">
-                            Color
-                          </label>
-
-                          <input
-                            type="color"
-                            value={
-                              color.value ||
-                              "#000000"
-                            }
-                            onChange={(
-                              
-                              e
-                            ) =>
-                              updateColor(
-                                index,
-                                "value",
-                                e.target.value
-                              )
-                            }
-                            className="h-[44px] w-full cursor-pointer"
-                          />
-                        </div>
-
-                    
                         <Input
-                          label="Unit Price Override (₹)"
+                          label="Pack Price (₹, if no colors)"
                           type="number"
                           min="0"
                           step="0.01"
-                          value={color.price ?? ""}
+                          value={option.price}
                           onChange={(value) =>
-                            updateColor(index, "price", value)
+                            updatePackOption(packIndex, "price", value)
                           }
-                          placeholder="Use product price"
+                          placeholder="Uses product price"
                         />
-
                         <button
                           type="button"
-                          onClick={() =>
-                            removeColor(
-                              index
-                            )
-                          }
+                          aria-label={`Remove ${option.name || "pack"} option`}
+                          onClick={() => removePackOption(packIndex)}
                           className="flex h-[44px] items-center justify-center bg-red-50 text-red-500"
                         >
-                          <Trash2
-                            size={15}
-                          />
+                          <Trash2 size={15} />
                         </button>
                       </div>
-                    )
-                  )}
+
+                      <div className="mt-4 space-y-3">
+                        {option.colors.map((color, colorIndex) => (
+                          <div
+                            key={color._id || colorIndex}
+                            className="grid grid-cols-1 items-end gap-3 rounded bg-[#fafafa] p-3 md:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_44px]"
+                          >
+                            <Input
+                              label="Color Name"
+                              value={color.name}
+                              onChange={(value) =>
+                                updatePackColor(
+                                  packIndex,
+                                  colorIndex,
+                                  "name",
+                                  value,
+                                )
+                              }
+                              placeholder="Red"
+                            />
+                            <div>
+                              <label className="mb-2 block text-[12px] font-semibold">
+                                Color
+                              </label>
+                              <input
+                                type="color"
+                                value={color.value || "#000000"}
+                                onChange={(event) =>
+                                  updatePackColor(
+                                    packIndex,
+                                    colorIndex,
+                                    "value",
+                                    event.target.value,
+                                  )
+                                }
+                                className="h-[44px] w-full cursor-pointer"
+                              />
+                            </div>
+                            <Input
+                              label="Selling Price (₹)"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={color.price}
+                              onChange={(value) =>
+                                updatePackColor(
+                                  packIndex,
+                                  colorIndex,
+                                  "price",
+                                  value,
+                                )
+                              }
+                              placeholder="250"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove ${color.name || "color"} from ${option.name || "pack"}`}
+                              onClick={() =>
+                                removePackColor(packIndex, colorIndex)
+                              }
+                              className="flex h-[44px] items-center justify-center bg-red-50 text-red-500"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => addPackColor(packIndex)}
+                        className="mt-3 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px] hover:border-black"
+                      >
+                        <Plus size={14} />
+                        Add Color
+                      </button>
+                    </div>
+                  ))}
                 </div>
 
                 <button
                   type="button"
-                  onClick={addColor}
-                  className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
+                  onClick={addPackOption}
+                  className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px] hover:border-black"
                 >
                   <Plus size={14} />
-
-                  Add Color
+                  Add Pack Option
                 </button>
               </Section>
-
 
               {/* IMAGES */}
 
@@ -1631,10 +1265,7 @@ frequentlyBoughtImages:
                 description="Upload product gallery images. Drag images to change their order."
               >
                 <label className="flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
-                  <Upload
-                    size={28}
-                    className="text-[#888]"
-                  />
+                  <Upload size={28} className="text-[#888]" />
 
                   <p className="mt-3 text-[13px] font-medium">
                     {uploading
@@ -1642,106 +1273,76 @@ frequentlyBoughtImages:
                       : "Click to upload product images"}
                   </p>
 
-                  <p className="mt-1 text-[11px] text-[#999]">
-                    PNG, JPG, WEBP
-                  </p>
+                  <p className="mt-1 text-[11px] text-[#999]">PNG, JPG, WEBP</p>
 
                   <input
                     type="file"
                     accept="image/*"
                     multiple
                     className="hidden"
-                    disabled={
-                      uploading
-                    }
-                    onChange={(e) =>
-                      uploadImages(
-                        e.target.files
-                      )
-                    }
+                    disabled={uploading}
+                    onChange={(e) => uploadImages(e.target.files)}
                   />
                 </label>
 
-                {product.images
-                  .length > 0 && (
+                {product.images.length > 0 && (
                   <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {product.images.map(
-                      (
-                        image,
-                        index
-                      ) => (
-                        <div
-                          key={`${image}-${index}`}
-                          draggable
-                          onDragStart={(event) =>
-                            startImageDrag(event, "images", index)
-                          }
-                          onDragOver={(event) => {
-                            event.preventDefault();
-                            setDragOverImage({ field: "images", index });
-                          }}
-                          onDrop={(event) =>
-                            dropImage(event, "images", index)
-                          }
-                          onDragEnd={finishImageDrag}
-                          className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
-                            dragOverImage?.field === "images" &&
-                            dragOverImage.index === index
-                              ? "border-2 border-[#DA291C]"
-                              : "border-[#ddd]"
-                          } ${
-                            draggedImage?.field === "images" &&
-                            draggedImage.index === index
-                              ? "opacity-50"
-                              : ""
-                          }`}
-                        >
-                          <img
-                            src={image}
-                            alt=""
-                            className="h-[160px] w-full object-contain"
-                          />
+                    {product.images.map((image, index) => (
+                      <div
+                        key={`${image}-${index}`}
+                        draggable
+                        onDragStart={(event) =>
+                          startImageDrag(event, "images", index)
+                        }
+                        onDragOver={(event) => {
+                          event.preventDefault();
+                          setDragOverImage({ field: "images", index });
+                        }}
+                        onDrop={(event) => dropImage(event, "images", index)}
+                        onDragEnd={finishImageDrag}
+                        className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
+                          dragOverImage?.field === "images" &&
+                          dragOverImage.index === index
+                            ? "border-2 border-[#DA291C]"
+                            : "border-[#ddd]"
+                        } ${
+                          draggedImage?.field === "images" &&
+                          draggedImage.index === index
+                            ? "opacity-50"
+                            : ""
+                        }`}
+                      >
+                        <img
+                          src={image}
+                          alt=""
+                          className="h-[160px] w-full object-contain"
+                        />
 
-                          {product.mainImage ===
-                            image && (
-                            <div className="absolute left-2 top-2 bg-[#DA291C] px-2 py-1 text-[9px] text-white">
-                              MAIN IMAGE
-                            </div>
-                          )}
-
-                          <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-black/70 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateProduct(
-                                  "mainImage",
-                                  image
-                                )
-                              }
-                              className="flex-1 bg-white py-2 text-[9px]"
-                            >
-                              Set Main
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                removeImage(
-                                  index
-                                )
-                              }
-                              className="bg-[#DA291C] px-3 text-white"
-                            >
-                              <Trash2
-                                size={
-                                  12
-                                }
-                              />
-                            </button>
+                        {product.mainImage === image && (
+                          <div className="absolute left-2 top-2 bg-[#DA291C] px-2 py-1 text-[9px] text-white">
+                            MAIN IMAGE
                           </div>
+                        )}
+
+                        <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-black/70 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => updateProduct("mainImage", image)}
+                            className="flex-1 bg-white py-2 text-[9px]"
+                          >
+                            Set Main
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => removeImage(index)}
+                            className="bg-[#DA291C] px-3 text-white"
+                          >
+                            <Trash2 size={12} />
+                          </button>
                         </div>
-                      )
-                    )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </Section>
@@ -1755,7 +1356,9 @@ frequentlyBoughtImages:
                 <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
                   <Upload size={24} className="text-[#888]" />
                   <p className="mt-3 text-[13px] font-medium">
-                    {uploading ? "Uploading..." : "Click to upload bundle images"}
+                    {uploading
+                      ? "Uploading..."
+                      : "Click to upload bundle images"}
                   </p>
                   <p className="mt-1 text-[11px] text-[#999]">PNG, JPG, WEBP</p>
                   <input
@@ -1764,21 +1367,33 @@ frequentlyBoughtImages:
                     multiple
                     className="hidden"
                     disabled={uploading}
-                    onChange={(e) => uploadFrequentlyBoughtImages(e.target.files)}
+                    onChange={(e) =>
+                      uploadFrequentlyBoughtImages(e.target.files)
+                    }
                   />
                 </label>
 
                 {product.frequentlyBoughtImages?.length > 0 && (
                   <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     {product.frequentlyBoughtImages.map((image, index) => (
-                      <div key={`${image}-${index}`} className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]">
-                        <img src={image} alt="" className="h-[140px] w-full object-cover" />
+                      <div
+                        key={`${image}-${index}`}
+                        className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
+                      >
+                        <img
+                          src={image}
+                          alt=""
+                          className="h-[140px] w-full object-cover"
+                        />
                         <button
                           type="button"
                           onClick={() =>
                             setProduct((prev) => ({
                               ...prev,
-                              frequentlyBoughtImages: prev.frequentlyBoughtImages.filter((_, i) => i !== index),
+                              frequentlyBoughtImages:
+                                prev.frequentlyBoughtImages.filter(
+                                  (_, i) => i !== index,
+                                ),
                             }))
                           }
                           className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black text-white"
@@ -1791,255 +1406,171 @@ frequentlyBoughtImages:
                 )}
               </Section>
 
-
-
               {/* =====================================================
     PRODUCT DETAIL IMAGES
 ===================================================== */}
 
-
-
-
-<Section
-  title="Product Detail Images"
-  description="Upload the large product detail banners shown on the single product page. Drag images to change their order."
->
-  <label className="flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] transition hover:border-[#DA291C]">
-
-    <Upload
-      size={28}
-      className="text-[#888]"
-    />
-
-    <p className="mt-3 text-[13px] font-medium">
-      {uploading
-        ? "Uploading..."
-        : "Click to upload product detail images"}
-    </p>
-
-    <p className="mt-1 text-[11px] text-[#999]">
-      Upload the images in the order you want them displayed
-    </p>
-
-    <p className="mt-1 text-[10px] text-[#aaa]">
-      PNG, JPG, WEBP
-    </p>
-
-    <input
-      type="file"
-      accept="image/png,image/jpeg,image/webp"
-      multiple
-      className="hidden"
-      disabled={uploading}
-      onChange={(e) => {
-        uploadDetailImages(e.target.files);
-
-        // Allow selecting the same file again
-        e.target.value = "";
-      }}
-    />
-
-  </label>
-
-  {/* PREVIEW */}
-
-  {product.detailImages?.length > 0 && (
-    <div className="mt-5 space-y-4">
-
-      {product.detailImages.map(
-        (image, index) => (
-          <div
-            key={`${image}-${index}`}
-            draggable
-            onDragStart={(event) =>
-              startImageDrag(event, "detailImages", index)
-            }
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragOverImage({ field: "detailImages", index });
-            }}
-            onDrop={(event) =>
-              dropImage(event, "detailImages", index)
-            }
-            onDragEnd={finishImageDrag}
-            className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
-              dragOverImage?.field === "detailImages" &&
-              dragOverImage.index === index
-                ? "border-2 border-[#DA291C]"
-                : "border-[#ddd]"
-            } ${
-              draggedImage?.field === "detailImages" &&
-              draggedImage.index === index
-                ? "opacity-50"
-                : ""
-            }`}
-          >
-
-            {/* IMAGE NUMBER */}
-
-            <div className="absolute left-3 top-3 z-10 bg-black px-2 py-1 text-[9px] font-medium text-white">
-              IMAGE {index + 1}
-            </div>
-
-            {/* IMAGE */}
-
-            <img
-              src={image}
-              alt={`Product detail ${index + 1}`}
-              className="block max-h-[500px] w-full object-contain"
-            />
-
-            {/* DELETE */}
-
-            <div className="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-              <button
-                type="button"
-                onClick={() => removeDetailImage(index)}
-                aria-label={`Remove detail image ${index + 1}`}
-                className="flex h-8 w-8 items-center justify-center bg-[#DA291C] text-white"
+              <Section
+                title="Product Detail Images"
+                description="Upload the large product detail banners shown on the single product page. Drag images to change their order."
               >
-                <Trash2 size={14} />
-              </button>
-            </div>
+                <label className="flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] transition hover:border-[#DA291C]">
+                  <Upload size={28} className="text-[#888]" />
 
-          </div>
-        )
-      )}
+                  <p className="mt-3 text-[13px] font-medium">
+                    {uploading
+                      ? "Uploading..."
+                      : "Click to upload product detail images"}
+                  </p>
 
-    </div>
-  )}
+                  <p className="mt-1 text-[11px] text-[#999]">
+                    Upload the images in the order you want them displayed
+                  </p>
 
-  {/* EMPTY STATE */}
+                  <p className="mt-1 text-[10px] text-[#aaa]">PNG, JPG, WEBP</p>
 
-  {!product.detailImages?.length && (
-    <div className="mt-4 border border-dashed border-[#ddd] p-6 text-center">
-      <ImageIcon
-        size={28}
-        className="mx-auto text-[#ccc]"
-      />
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      uploadDetailImages(e.target.files);
 
-      <p className="mt-2 text-[11px] text-[#999]">
-        No product detail images uploaded yet.
-      </p>
-    </div>
-  )}
+                      // Allow selecting the same file again
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
 
-</Section>
+                {/* PREVIEW */}
 
-           
+                {product.detailImages?.length > 0 && (
+                  <div className="mt-5 space-y-4">
+                    {product.detailImages.map((image, index) => (
+                      <div
+                        key={`${image}-${index}`}
+                        draggable
+                        onDragStart={(event) =>
+                          startImageDrag(event, "detailImages", index)
+                        }
+                        onDragOver={(event) => {
+                          event.preventDefault();
+                          setDragOverImage({ field: "detailImages", index });
+                        }}
+                        onDrop={(event) =>
+                          dropImage(event, "detailImages", index)
+                        }
+                        onDragEnd={finishImageDrag}
+                        className={`group relative cursor-grab overflow-hidden border bg-[#f7f7f7] active:cursor-grabbing ${
+                          dragOverImage?.field === "detailImages" &&
+                          dragOverImage.index === index
+                            ? "border-2 border-[#DA291C]"
+                            : "border-[#ddd]"
+                        } ${
+                          draggedImage?.field === "detailImages" &&
+                          draggedImage.index === index
+                            ? "opacity-50"
+                            : ""
+                        }`}
+                      >
+                        {/* IMAGE NUMBER */}
+
+                        <div className="absolute left-3 top-3 z-10 bg-black px-2 py-1 text-[9px] font-medium text-white">
+                          IMAGE {index + 1}
+                        </div>
+
+                        {/* IMAGE */}
+
+                        <img
+                          src={image}
+                          alt={`Product detail ${index + 1}`}
+                          className="block max-h-[500px] w-full object-contain"
+                        />
+
+                        {/* DELETE */}
+
+                        <div className="absolute right-3 top-3 flex gap-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => removeDetailImage(index)}
+                            aria-label={`Remove detail image ${index + 1}`}
+                            className="flex h-8 w-8 items-center justify-center bg-[#DA291C] text-white"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* EMPTY STATE */}
+
+                {!product.detailImages?.length && (
+                  <div className="mt-4 border border-dashed border-[#ddd] p-6 text-center">
+                    <ImageIcon size={28} className="mx-auto text-[#ccc]" />
+
+                    <p className="mt-2 text-[11px] text-[#999]">
+                      No product detail images uploaded yet.
+                    </p>
+                  </div>
+                )}
+              </Section>
+
               {/* FILTERS */}
 
               <div className="space-y-3">
                 <CheckboxGroup
                   title="Communication Mode"
-                  options={
-                    COMMUNICATION_MODES
-                  }
-                  values={
-                    product.communicationMode
-                  }
+                  options={COMMUNICATION_MODES}
+                  values={product.communicationMode}
                   onChange={(value) =>
-                    updateProduct(
-                      "communicationMode",
-                      value
-                    )
+                    updateProduct("communicationMode", value)
                   }
                 />
 
                 <CheckboxGroup
                   title="Number of Users"
-                  options={
-                    NUMBER_OF_USERS
-                  }
-                  values={
-                    product.numberOfUsers
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "numberOfUsers",
-                      value
-                    )
-                  }
+                  options={NUMBER_OF_USERS}
+                  values={product.numberOfUsers}
+                  onChange={(value) => updateProduct("numberOfUsers", value)}
                 />
 
                 <CheckboxGroup
                   title="Bluetooth Version"
-                  options={
-                    BLUETOOTH_VERSIONS
-                  }
-                  values={
-                    product.bluetoothVersion
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "bluetoothVersion",
-                      value
-                    )
-                  }
+                  options={BLUETOOTH_VERSIONS}
+                  values={product.bluetoothVersion}
+                  onChange={(value) => updateProduct("bluetoothVersion", value)}
                 />
 
                 <CheckboxGroup
                   title="Processor Chip"
-                  options={
-                    PROCESSOR_CHIPS
-                  }
-                  values={
-                    product.processorChip
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "processorChip",
-                      value
-                    )
-                  }
+                  options={PROCESSOR_CHIPS}
+                  values={product.processorChip}
+                  onChange={(value) => updateProduct("processorChip", value)}
                 />
 
                 <CheckboxGroup
                   title="Battery Capacity"
-                  options={
-                    BATTERY_CAPACITIES
-                  }
-                  values={
-                    product.batteryCapacity
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "batteryCapacity",
-                      value
-                    )
-                  }
+                  options={BATTERY_CAPACITIES}
+                  values={product.batteryCapacity}
+                  onChange={(value) => updateProduct("batteryCapacity", value)}
                 />
 
                 <CheckboxGroup
                   title="Waterproof Rating"
-                  options={
-                    WATERPROOF_RATINGS
-                  }
-                  values={
-                    product.waterproofRating
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "waterproofRating",
-                      value
-                    )
-                  }
+                  options={WATERPROOF_RATINGS}
+                  values={product.waterproofRating}
+                  onChange={(value) => updateProduct("waterproofRating", value)}
                 />
 
                 <CheckboxGroup
                   title="Other Functions"
-                  options={
-                    OTHER_FUNCTIONS
-                  }
-                  values={
-                    product.otherFunctions
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "otherFunctions",
-                      value
-                    )
-                  }
+                  options={OTHER_FUNCTIONS}
+                  values={product.otherFunctions}
+                  onChange={(value) => updateProduct("otherFunctions", value)}
                 />
               </div>
 
@@ -2050,8 +1581,6 @@ frequentlyBoughtImages:
                 description="Add product description and marketing content."
               >
                 <div className="space-y-5 ">
-               
-
                   {/* <TextArea
                     label="Short Description"
                     value={
@@ -2069,15 +1598,8 @@ frequentlyBoughtImages:
 
                   <TextArea
                     label="Full Description"
-                    value={
-                      product.shortDescription
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "description",
-                        value
-                      )
-                    }
+                    value={product.shortDescription}
+                    onChange={(value) => updateProduct("description", value)}
                     placeholder="Complete product description..."
                     rows={15}
                   />
@@ -2091,30 +1613,12 @@ frequentlyBoughtImages:
                 description="Add feature bullet points."
               >
                 <DynamicArray
-                  items={
-                    product.features
+                  items={product.features}
+                  onAdd={() => addArrayItem("features")}
+                  onUpdate={(index, value) =>
+                    updateArrayItem("features", index, value)
                   }
-                  onAdd={() =>
-                    addArrayItem(
-                      "features"
-                    )
-                  }
-                  onUpdate={(
-                    index,
-                    value
-                  ) =>
-                    updateArrayItem(
-                      "features",
-                      index,
-                      value
-                    )
-                  }
-                  onRemove={(index) =>
-                    removeArrayItem(
-                      "features",
-                      index
-                    )
-                  }
+                  onRemove={(index) => removeArrayItem("features", index)}
                   placeholder="50mm Graphene Vibrating Unit"
                 />
               </Section>
@@ -2126,30 +1630,12 @@ frequentlyBoughtImages:
                 description="Products/accessories included in the box."
               >
                 <DynamicArray
-                  items={
-                    product.whatsIncluded
+                  items={product.whatsIncluded}
+                  onAdd={() => addArrayItem("whatsIncluded")}
+                  onUpdate={(index, value) =>
+                    updateArrayItem("whatsIncluded", index, value)
                   }
-                  onAdd={() =>
-                    addArrayItem(
-                      "whatsIncluded"
-                    )
-                  }
-                  onUpdate={(
-                    index,
-                    value
-                  ) =>
-                    updateArrayItem(
-                      "whatsIncluded",
-                      index,
-                      value
-                    )
-                  }
-                  onRemove={(index) =>
-                    removeArrayItem(
-                      "whatsIncluded",
-                      index
-                    )
-                  }
+                  onRemove={(index) => removeArrayItem("whatsIncluded", index)}
                   placeholder="C9 Bluetooth Intercom"
                 />
               </Section>
@@ -2161,76 +1647,46 @@ frequentlyBoughtImages:
                 description="Add technical specifications."
               >
                 <div className="space-y-3">
-                  {product.specifications.map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <div
-                        key={index}
-                        className="grid grid-cols-[1fr_1fr_40px] gap-3"
+                  {product.specifications.map((item, index) => (
+                    <div
+                      key={index}
+                      className="grid grid-cols-[1fr_1fr_40px] gap-3"
+                    >
+                      <input
+                        value={item.label}
+                        onChange={(e) =>
+                          updateSpecification(index, "label", e.target.value)
+                        }
+                        placeholder="Battery"
+                        className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
+                      />
+
+                      <input
+                        value={item.value}
+                        onChange={(e) =>
+                          updateSpecification(index, "value", e.target.value)
+                        }
+                        placeholder="1000mAh"
+                        className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => removeSpecification(index)}
+                        className="flex items-center justify-center bg-red-50 text-red-500"
                       >
-                        <input
-                          value={
-                            item.label
-                          }
-                          onChange={(
-                            e
-                          ) =>
-                            updateSpecification(
-                              index,
-                              "label",
-                              e.target.value
-                            )
-                          }
-                          placeholder="Battery"
-                          className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
-                        />
-
-                        <input
-                          value={
-                            item.value
-                          }
-                          onChange={(
-                            e
-                          ) =>
-                            updateSpecification(
-                              index,
-                              "value",
-                              e.target.value
-                            )
-                          }
-                          placeholder="1000mAh"
-                          className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
-                        />
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeSpecification(
-                              index
-                            )
-                          }
-                          className="flex items-center justify-center bg-red-50 text-red-500"
-                        >
-                          <Trash2
-                            size={15}
-                          />
-                        </button>
-                      </div>
-                    )
-                  )}
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  ))}
                 </div>
 
                 <button
                   type="button"
-                  onClick={
-                    addSpecification
-                  }
+                  onClick={addSpecification}
                   className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
                 >
                   <Plus size={14} />
-
                   Add Specification
                 </button>
               </Section>
@@ -2245,17 +1701,24 @@ frequentlyBoughtImages:
                   )}
 
                   {product.reviews.map((review, index) => (
-                    <div key={review._id || index} className="border border-[#eee] p-4">
+                    <div
+                      key={review._id || index}
+                      className="border border-[#eee] p-4"
+                    >
                       <div className="grid gap-3 md:grid-cols-[1fr_1fr_90px_120px_40px]">
                         <input
                           value={review.name || ""}
-                          onChange={(event) => updateReview(index, "name", event.target.value)}
+                          onChange={(event) =>
+                            updateReview(index, "name", event.target.value)
+                          }
                           placeholder="Name"
                           className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
                         />
                         <input
                           value={review.text || ""}
-                          onChange={(event) => updateReview(index, "text", event.target.value)}
+                          onChange={(event) =>
+                            updateReview(index, "text", event.target.value)
+                          }
                           placeholder="Review"
                           className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
                         />
@@ -2264,12 +1727,20 @@ frequentlyBoughtImages:
                           min="1"
                           max="5"
                           value={review.rating || 5}
-                          onChange={(event) => updateReview(index, "rating", Number(event.target.value))}
+                          onChange={(event) =>
+                            updateReview(
+                              index,
+                              "rating",
+                              Number(event.target.value),
+                            )
+                          }
                           className="h-[40px] rounded border border-[#ddd] px-3 text-[12px] outline-none"
                         />
                         <select
                           value={review.status || "pending"}
-                          onChange={(event) => updateReview(index, "status", event.target.value)}
+                          onChange={(event) =>
+                            updateReview(index, "status", event.target.value)
+                          }
                           className="h-[40px] rounded border border-[#ddd] bg-white px-3 text-[12px] outline-none"
                         >
                           <option value="pending">Pending</option>
@@ -2285,7 +1756,11 @@ frequentlyBoughtImages:
                           <Trash2 size={15} />
                         </button>
                       </div>
-                      {review.email && <p className="mt-2 text-[11px] text-[#888]">{review.email}</p>}
+                      {review.email && (
+                        <p className="mt-2 text-[11px] text-[#888]">
+                          {review.email}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -2300,28 +1775,16 @@ frequentlyBoughtImages:
                 <div className="space-y-5">
                   <Input
                     label="Meta Title"
-                    value={
-                      product.metaTitle
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "metaTitle",
-                        value
-                      )
-                    }
+                    value={product.metaTitle}
+                    onChange={(value) => updateProduct("metaTitle", value)}
                     placeholder="EDYELL C9 Motorcycle Bluetooth Intercom"
                   />
 
                   <TextArea
                     label="Meta Description"
-                    value={
-                      product.metaDescription
-                    }
+                    value={product.metaDescription}
                     onChange={(value) =>
-                      updateProduct(
-                        "metaDescription",
-                        value
-                      )
+                      updateProduct("metaDescription", value)
                     }
                     placeholder="Buy EDYELL C9 motorcycle Bluetooth intercom..."
                     rows={4}
@@ -2339,9 +1802,7 @@ frequentlyBoughtImages:
 
               <Section title="Publish">
                 <button
-                  onClick={
-                    handleSubmit
-                  }
+                  onClick={handleSubmit}
                   disabled={saving}
                   className="flex h-[46px] w-full items-center justify-center gap-2 bg-[#DA291C] text-[13px] font-medium text-white hover:bg-[#b91f15] disabled:opacity-50"
                 >
@@ -2356,9 +1817,7 @@ frequentlyBoughtImages:
 
                 <button
                   type="button"
-                  onClick={
-                    resetForm
-                  }
+                  onClick={resetForm}
                   className="mt-3 h-[44px] w-full border border-[#ddd] bg-white text-[12px]"
                 >
                   Cancel
@@ -2372,51 +1831,34 @@ frequentlyBoughtImages:
                   <div className="relative aspect-square bg-[#f7f7f7]">
                     {product.mainImage ? (
                       <img
-                        src={
-                          product.mainImage
-                        }
+                        src={product.mainImage}
                         alt=""
                         className="h-full w-full object-contain p-8"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[#aaa]">
-                        <ImageIcon
-                          size={40}
-                        />
+                        <ImageIcon size={40} />
                       </div>
                     )}
                   </div>
 
                   <div className="p-4">
                     <p className="text-[9px] text-[#DA291C]">
-                      {product.hot
-                        ? "HOT"
-                        : ""}
+                      {product.hot ? "HOT" : ""}
                     </p>
 
                     <h3 className="mt-1 text-[13px] font-medium">
-                      {product.name ||
-                        "Product Name"}
+                      {product.name || "Product Name"}
                     </h3>
 
                     <div className="mt-3 flex items-center gap-2">
                       <span className="text-[15px] font-semibold">
-                        ₹
-                        {Number(
-                          product.price ||
-                            0
-                        ).toFixed(2)}
+                        ₹{Number(product.price || 0).toFixed(2)}
                       </span>
 
-                      {Number(
-                        product.oldPrice ||
-                          0
-                      ) > 0 && (
+                      {Number(product.oldPrice || 0) > 0 && (
                         <span className="text-[11px] text-[#999] line-through">
-                          ₹
-                          {Number(
-                            product.oldPrice
-                          ).toFixed(2)}
+                          ₹{Number(product.oldPrice).toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -2430,15 +1872,8 @@ frequentlyBoughtImages:
                 <Input
                   label="Order"
                   type="number"
-                  value={
-                    product.displayOrder
-                  }
-                  onChange={(value) =>
-                    updateProduct(
-                      "displayOrder",
-                      value
-                    )
-                  }
+                  value={product.displayOrder}
+                  onChange={(value) => updateProduct("displayOrder", value)}
                   placeholder="0"
                 />
 
@@ -2460,9 +1895,7 @@ frequentlyBoughtImages:
 
         <div className="flex flex-col justify-between gap-4 border-b border-[#eee] px-5 py-5 md:flex-row md:items-center">
           <div>
-            <h2 className="text-[17px] font-semibold">
-              All Products
-            </h2>
+            <h2 className="text-[17px] font-semibold">All Products</h2>
 
             <p className="mt-1 text-[11px] text-[#999]">
               {products.length} products
@@ -2477,11 +1910,7 @@ frequentlyBoughtImages:
 
             <input
               value={search}
-              onChange={(e) =>
-                setSearch(
-                  e.target.value
-                )
-              }
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products..."
               className="h-[38px] w-full border border-[#ddd] pl-9 pr-3 text-[12px] outline-none focus:border-[#DA291C]"
             />
@@ -2494,24 +1923,15 @@ frequentlyBoughtImages:
           <div className="p-10 text-center text-[13px] text-[#999]">
             Loading products...
           </div>
-        ) : filteredProducts.length ===
-          0 ? (
+        ) : filteredProducts.length === 0 ? (
           <div className="p-12 text-center">
-            <Package
-              size={40}
-              className="mx-auto text-[#ccc]"
-            />
+            <Package size={40} className="mx-auto text-[#ccc]" />
 
-            <p className="mt-3 text-[14px] font-medium">
-              No products found
-            </p>
+            <p className="mt-3 text-[14px] font-medium">No products found</p>
 
             <p className="mt-1 text-[11px] text-[#999]">
               Add your first product.
             </p>
-
-
-            
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -2549,114 +1969,95 @@ frequentlyBoughtImages:
               </thead>
 
               <tbody>
-                {filteredProducts.map(
-                  (item) => (
-                    <tr
-                      key={item._id}
-                      className="border-b border-[#f2f2f2] last:border-0"
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]">
-                            {item.mainImage ||
-                            item.images?.[0] ? (
-                              <img
-                                src={
-                                  item.mainImage ||
-                                  item
-                                    .images?.[0]
-                                }
-                                alt=""
-                                className="h-full w-full object-contain p-1"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center">
-                                <ImageIcon
-                                  size={18}
-                                  className="text-[#ccc]"
-                                />
-                              </div>
-                            )}
-                          </div>
-
-                          <div>
-                            <p className="max-w-[260px] truncate text-[12px] font-medium">
-                              {item.name}
-                            </p>
-
-                            {item.hot && (
-                              <span className="text-[9px] text-[#DA291C]">
-                                HOT
-                              </span>
-                            )}
-                          </div>
+                {filteredProducts.map((item) => (
+                  <tr
+                    key={item._id}
+                    className="border-b border-[#f2f2f2] last:border-0"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]">
+                          {item.mainImage || item.images?.[0] ? (
+                            <img
+                              src={item.mainImage || item.images?.[0]}
+                              alt=""
+                              className="h-full w-full object-contain p-1"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <ImageIcon size={18} className="text-[#ccc]" />
+                            </div>
+                          )}
                         </div>
-                      </td>
 
-                      <td className="px-5 py-4 text-[11px] text-[#555]">
-                        {item.sku ||
-                          "-"}
-                      </td>
+                        <div>
+                          <p className="max-w-[260px] truncate text-[12px] font-medium">
+                            {item.name}
+                          </p>
 
-                      <td className="px-5 py-4 text-[11px] text-[#555]">
-                        {item.category
-                          ?.name ||
-                          "-"}
-                      </td>
+                          {item.hot && (
+                            <span className="text-[9px] text-[#DA291C]">
+                              HOT
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
 
-                      <td className="px-5 py-4 text-[12px] font-medium">
-                        ₹
-                        {Number(
-                          item.price ||
-                            0
-                        ).toFixed(2)}
-                      </td>
+                    <td className="px-5 py-4 text-[11px] text-[#555]">
+                      {item.sku || "-"}
+                    </td>
 
-                      <td className="px-5 py-4 text-[11px]">
-                        {item.outOfStock
-                          ? "Out of stock"
-                          : item.trackInventory
-                            ? item.stock
-                            : "Unlimited"}
-                      </td>
+                    <td className="px-5 py-4 text-[11px] text-[#555]">
+                      {item.category?.name || "-"}
+                    </td>
 
-                      <td className="px-5 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-[9px] font-medium ${
-                            item.active
-                              ? "bg-green-50 text-green-600"
-                              : "bg-gray-100 text-gray-500"
-                          }`}
+                    <td className="px-5 py-4 text-[12px] font-medium">
+                      ₹{Number(item.price || 0).toFixed(2)}
+                    </td>
+
+                    <td className="px-5 py-4 text-[11px]">
+                      {item.outOfStock
+                        ? "Out of stock"
+                        : item.trackInventory
+                          ? item.stock
+                          : "Unlimited"}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-[9px] font-medium ${
+                          item.active
+                            ? "bg-green-50 text-green-600"
+                            : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        {item.active ? "Active" : "Hidden"}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(item)}
+                          className="flex h-[32px] w-[65px] items-center justify-center gap-1.5 border border-[#ddd] text-sm transition-colors hover:border-black"
                         >
-                          {item.active
-                            ? "Active"
-                            : "Hidden"}
-                        </span>
-                      </td>
+                          <span>Edit</span>
+                          <Pencil size={13} />
+                        </button>
 
-                      <td className="px-5 py-4">
-                     <div className="flex items-center gap-2">
-  <button
-    type="button"
-    onClick={() => handleEdit(item)}
-    className="flex h-[32px] w-[65px] items-center justify-center gap-1.5 border border-[#ddd] text-sm transition-colors hover:border-black"
-  >
-    <span>Edit</span>
-    <Pencil size={13} />
-  </button>
-
-  <button
-    type="button"
-    onClick={() => handleDelete(item._id)}
-    className="flex h-[32px] w-[32px] items-center justify-center border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-500 hover:text-white"
-  >
-    <Trash2 size={13} />
-  </button>
-</div>
-                      </td>
-                    </tr>
-                  )
-                )}
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item._id)}
+                          className="flex h-[32px] w-[32px] items-center justify-center border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -2666,20 +2067,12 @@ frequentlyBoughtImages:
   );
 }
 
-
 // TOGGLE
 
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-}) {
+function Toggle({ label, checked, onChange }) {
   return (
     <div className="flex items-center justify-between rounded border border-[#eee] p-3">
-      <span className="text-[11px] text-[#555]">
-        {label}
-      </span>
+      <span className="text-[11px] text-[#555]">{label}</span>
 
       <button
         type="button"
@@ -2688,9 +2081,7 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`flex items-center gap-2 rounded-full transition ${
-          checked
-            ? "text-[#DA291C]"
-            : "text-[#777]"
+          checked ? "text-[#DA291C]" : "text-[#777]"
         }`}
       >
         <span className="text-[10px] font-semibold">
@@ -2699,9 +2090,7 @@ function Toggle({
         <span
           aria-hidden="true"
           className={`relative h-5 w-9 rounded-full transition ${
-            checked
-              ? "bg-[#DA291C]"
-              : "bg-[#ccc]"
+            checked ? "bg-[#DA291C]" : "bg-[#ccc]"
           }`}
         >
           <span
@@ -2715,54 +2104,32 @@ function Toggle({
   );
 }
 
-// 
+//
 // DYNAMIC ARRAY
-// 
+//
 
-function DynamicArray({
-  items,
-  onAdd,
-  onUpdate,
-  onRemove,
-  placeholder,
-}) {
+function DynamicArray({ items, onAdd, onUpdate, onRemove, placeholder }) {
   return (
     <div>
       <div className="space-y-3">
-        {items.map(
-          (item, index) => (
-            <div
-              key={index}
-              className="flex gap-2"
-            >
-              <input
-                value={item}
-                onChange={(e) =>
-                  onUpdate(
-                    index,
-                    e.target.value
-                  )
-                }
-                placeholder={
-                  placeholder
-                }
-                className="h-[42px] flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
-              />
+        {items.map((item, index) => (
+          <div key={index} className="flex gap-2">
+            <input
+              value={item}
+              onChange={(e) => onUpdate(index, e.target.value)}
+              placeholder={placeholder}
+              className="h-[42px] flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+            />
 
-              <button
-                type="button"
-                onClick={() =>
-                  onRemove(index)
-                }
-                className="flex h-[42px] w-[42px] items-center justify-center bg-red-50 text-red-500"
-              >
-                <Trash2
-                  size={14}
-                />
-              </button>
-            </div>
-          )
-        )}
+            <button
+              type="button"
+              onClick={() => onRemove(index)}
+              className="flex h-[42px] w-[42px] items-center justify-center bg-red-50 text-red-500"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        ))}
       </div>
 
       <button
@@ -2771,7 +2138,6 @@ function DynamicArray({
         className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
       >
         <Plus size={14} />
-
         Add Item
       </button>
     </div>

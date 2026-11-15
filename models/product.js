@@ -48,6 +48,48 @@ const ProductSchema = new mongoose.Schema(
       default: null,
     },
 
+    packOptions: [
+      {
+        name: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        price: {
+          type: Number,
+          min: 0,
+          default: null,
+        },
+
+        colors: [
+          {
+            name: {
+              type: String,
+              default: "",
+              trim: true,
+            },
+
+            value: {
+              type: String,
+              default: "#000000",
+            },
+
+            image: {
+              type: String,
+              default: "",
+            },
+
+            price: {
+              type: Number,
+              min: 0,
+              default: undefined,
+            },
+          },
+        ],
+      },
+    ],
+
     oldPrice: {
       type: Number,
       default: 0,

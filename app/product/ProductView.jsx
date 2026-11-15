@@ -25,6 +25,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
 import {
+  getAvailableColors,
   getAvailablePacks,
   getColorPrice,
   getPackPrice,
@@ -113,10 +114,9 @@ export default function ProductView({ slug }) {
 
         setProduct(item || null);
         setSelectedImage(0);
-        setSelectedPackName(getAvailablePacks(item)[0] || "");
-        const colors = Array.isArray(item?.colors)
-          ? item.colors.filter((color) => color.name?.trim())
-          : [];
+        const packName = getAvailablePacks(item)[0] || "";
+        setSelectedPackName(packName);
+        const colors = getAvailableColors(item, packName);
         setSelectedColorId(colors.length ? getColorKey(colors[0]) : "");
 
         if (item) {
@@ -271,6 +271,13 @@ export default function ProductView({ slug }) {
       ...(Array.isArray(product.images) ? product.images : []),
       ...(Array.isArray(product.colors)
         ? product.colors.map((color) => color.image)
+        : []),
+      ...(Array.isArray(product.packOptions)
+        ? product.packOptions.flatMap((pack) =>
+            Array.isArray(pack.colors)
+              ? pack.colors.map((color) => color.image)
+              : [],
+          )
         : []),
     ].filter(Boolean);
 
@@ -516,6 +523,7 @@ export default function ProductView({ slug }) {
   }
 
   if (!product) {
+    10
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-white">
         <h1 className="text-[24px] font-bold text-black">Product not found</h1>
@@ -523,9 +531,7 @@ export default function ProductView({ slug }) {
     );
   }
 
-  const availableColors = Array.isArray(product.colors)
-    ? product.colors.filter((color) => color.name?.trim())
-    : [];
+  const availableColors = getAvailableColors(product, selectedPackName);
   const selectedColor =
     availableColors.find((color) => getColorKey(color) === selectedColorId) ||
     availableColors[0] ||
@@ -821,7 +827,13 @@ export default function ProductView({ slug }) {
                         key={packName}
                         type="button"
                         aria-pressed={isSelected}
-                        onClick={() => setSelectedPackName(packName)}
+                        onClick={() => {
+                          setSelectedPackName(packName);
+                          const colors = getAvailableColors(product, packName);
+                          setSelectedColorId(
+                            colors.length ? getColorKey(colors[0]) : "",
+                          );
+                        }}
                         className={`flex min-w-[130px] flex-col border px-4 py-2 text-left transition ${
                           isSelected
                             ? "border-black"
@@ -836,6 +848,7 @@ export default function ProductView({ slug }) {
                   })}
                 </div>
               </fieldset>
+              
             )}
 
             <p className="text-[#878787] text-[16px] leading-[28px] mt-[20px]">
