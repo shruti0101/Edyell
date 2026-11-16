@@ -244,6 +244,7 @@ export default function ProductsPage() {
   const [showForm, setShowForm] = useState(false);
 
   const [draggedImage, setDraggedImage] = useState(null);
+
   const [dragOverImage, setDragOverImage] = useState(null);
 
   // FETCH
@@ -1513,7 +1514,7 @@ export default function ProductsPage() {
                     <ImageIcon size={28} className="mx-auto text-[#ccc]" />
 
                     <p className="mt-2 text-[11px] text-[#999]">
-                      No product detail images uploaded yet.
+                      No detail images uploaded yet , click above to upload product detail images.
                     </p>
                   </div>
                 )}
