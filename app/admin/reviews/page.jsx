@@ -29,9 +29,17 @@ export default function ReviewsPage() {
     }
   };
 
+
+
+
+  
+
+
   useEffect(() => {
     loadReviews();
   }, []);
+
+  
 
   const updateReview = async (review, changes) => {
     const reviewId = String(review._id);
@@ -53,6 +61,8 @@ export default function ReviewsPage() {
     }
   };
 
+
+  
   const deleteReview = async (review) => {
     if (!window.confirm("Delete this review permanently?")) return;
     setSavingId(String(review._id));
