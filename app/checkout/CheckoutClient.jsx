@@ -148,7 +148,6 @@ export default function CheckoutClient({ initialCoupon }) {
     }
   }
 
-  
   async function verifyPayment(orderId, paymentDetails) {
     setIsSubmitting(true);
     setError("");
@@ -191,7 +190,7 @@ export default function CheckoutClient({ initialCoupon }) {
     setIsSubmitting(true);
     setError("");
     setMessage("Preparing your secure checkout…");
-    
+
     setServerSummary(null);
     setServerItems(null);
 
@@ -236,11 +235,9 @@ export default function CheckoutClient({ initialCoupon }) {
           contact: customer.phone,
         },
 
-  method: {
-    upi: true,
-  },
-
-
+        method: {
+          upi: true,
+        },
 
         handler: (paymentDetails) =>
           verifyPayment(data.orderId, paymentDetails),
@@ -275,7 +272,9 @@ export default function CheckoutClient({ initialCoupon }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-green-700">
             Payment confirmed
           </p>
-          <h1 className="mt-3 text-3xl font-semibold">Thank you for your order</h1>
+          <h1 className="mt-3 text-3xl font-semibold">
+            Thank you for your order
+          </h1>
           <p className="mt-4 text-sm text-[#666]">
             Your payment was verified and your order has been saved.
           </p>
@@ -287,7 +286,9 @@ export default function CheckoutClient({ initialCoupon }) {
           <div className="mt-8 border-y border-[#e5e5e5] py-5 text-sm">
             <div className="flex justify-between gap-4">
               <span className="text-[#666]">Order reference</span>
-              <span className="break-all font-medium">{formatOrderNumber(receipt.orderNumber ?? receipt.id)}</span>
+              <span className="break-all font-medium">
+                {formatOrderNumber(receipt.orderNumber ?? receipt.id)}
+              </span>
             </div>
             <div className="mt-3 flex justify-between">
               <span className="text-[#666]">Paid</span>
@@ -337,7 +338,9 @@ export default function CheckoutClient({ initialCoupon }) {
           >
             <div className="space-y-8">
               <section>
-                <h2 className="mb-4 text-lg font-semibold">Contact information</h2>
+                <h2 className="mb-4 text-lg font-semibold">
+                  Contact information
+                </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="text-sm">
                     Full name
@@ -480,7 +483,8 @@ export default function CheckoutClient({ initialCoupon }) {
             <aside className="border border-[#e5e5e5] p-6">
               <h2 className="text-lg font-semibold">Order summary</h2>
               <ul className="mt-5 divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
-                {(serverItems ||
+                {(
+                  serverItems ||
                   cart.map((item) => ({
                     productId: item.productId || item.id,
                     name: item.name,
@@ -488,8 +492,7 @@ export default function CheckoutClient({ initialCoupon }) {
                     packName: item.packName,
                     quantity: item.quantity,
                     lineTotalPaise:
-                      Math.round(Number(item.price || 0) * 100) *
-                      item.quantity,
+                      Math.round(Number(item.price || 0) * 100) * item.quantity,
                   }))
                 ).map((item) => (
                   <li
@@ -502,7 +505,10 @@ export default function CheckoutClient({ initialCoupon }) {
                         <span className="text-[#888]"> · {item.colorName}</span>
                       )}{" "}
                       {item.packName && (
-                        <span className="text-[#888]"> · {item.packName} Pack</span>
+                        <span className="text-[#888]">
+                          {" "}
+                          · {item.packName} Pack
+                        </span>
                       )}{" "}
                       <span className="text-[#888]">× {item.quantity}</span>
                     </span>
@@ -514,7 +520,10 @@ export default function CheckoutClient({ initialCoupon }) {
               </ul>
 
               <div className="mt-5 border-b border-[#e5e5e5] pb-5">
-                <label htmlFor="checkout-coupon" className="text-xs font-semibold text-[#555]">
+                <label
+                  htmlFor="checkout-coupon"
+                  className="text-xs font-semibold text-[#555]"
+                >
                   Discount code
                 </label>
                 <div className="mt-2 flex gap-2">
@@ -559,7 +568,8 @@ export default function CheckoutClient({ initialCoupon }) {
                 {(serverSummary?.couponCode || appliedCoupon) && (
                   <div className="flex justify-between text-green-700">
                     <span>
-                      Discount ({serverSummary?.couponCode || appliedCoupon.code})
+                      Discount (
+                      {serverSummary?.couponCode || appliedCoupon.code})
                     </span>
                     <span>−{formatPrice(displayDiscountPaise)}</span>
                   </div>

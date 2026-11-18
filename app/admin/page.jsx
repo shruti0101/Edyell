@@ -600,7 +600,7 @@ export default function AdminDashboard() {
             </div>
 
             <form
-              onSubmit={applySalesFilter}
+              onSubmit={applySalesFilter}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
               className="flex flex-wrap items-end gap-2 rounded-md bg-[#fafafa] p-2"
             >
               {salesFilterMode === "month" ? (
@@ -931,6 +931,7 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
+
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div className="rounded-[6px] border border-[#e7e7e7] bg-white p-6">

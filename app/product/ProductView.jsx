@@ -813,7 +813,7 @@ export default function ProductView({ slug }) {
                 <legend className="mb-[10px] text-[16px] font-medium">
                   Choose Pack
                 </legend>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                   {availablePacks.map((packName) => {
                     const isSelected = selectedPackName === packName;
                     const packPrice = getColorPrice(
@@ -834,13 +834,13 @@ export default function ProductView({ slug }) {
                             colors.length ? getColorKey(colors[0]) : "",
                           );
                         }}
-                        className={`flex min-w-[130px] flex-col border px-4 py-2 text-left transition ${
+                        className={`flex min-w-[60px] flex-col border px-4 py-[16px] text-left transition ${
                           isSelected
-                            ? "border-black"
+                            ? "border-black bg-black text-white"
                             : "border-[#ddd] hover:border-[#777]"
                         }`}
                       >
-                        <span className="text-[14px] font-medium">
+                        <span className="text-[16px]  font-medium">
                           {packName} Pack
                         </span>
                       </button>
@@ -855,55 +855,44 @@ export default function ProductView({ slug }) {
               Accessory Available | {product.accessoryAvailable ? "Yes" : "No"}
             </p>
 
-            {availableColors.length > 0 && (
-              <fieldset className="mt-[20px] capitalize">
-                <legend className="mb-[10px] text-[16px] font-medium capitalize">
-                  Color : {selectedColor?.name}
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {availableColors.map((color) => {
-                    const isSelected = getColorKey(color) === selectedColorId;
-                    const colorPrice = getColorPrice(
-                      product,
-                      color,
-                      selectedPackName,
-                    );
+         {availableColors.length > 0 && (
+  <fieldset className="mt-[20px] capitalize">
+    <legend className="mb-[10px] text-[16px] font-medium capitalize">
+      Color : {selectedColor?.name}
+    </legend>
 
-                    return (
-                      <button
-                        key={getColorKey(color)}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => {
-                          setSelectedColorId(getColorKey(color));
-                          const imageIndex = productImages.indexOf(color.image);
-                          if (imageIndex >= 0) {
-                            productSwiper?.slideToLoop(imageIndex);
-                          }
-                        }}
-                        className={`flex min-w-[110px] capitalize   items-center gap-2 border px-3 py-2 text-left transition ${
-                          isSelected
-                            ? "border-black"
-                            : "border-[#ddd] hover:border-[#777]"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-8 w-8 shrink-0 rounded-full border border-[#ddd]"
-                          style={{ backgroundColor: color.value || "#000000" }}
-                        />
-                        <span className="flex flex-col">
-                          <span className="text-[14px] font-medium">
-                            {color.name}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
+    <div className="flex flex-wrap gap-3">
+      {availableColors.map((color) => {
+        const isSelected = getColorKey(color) === selectedColorId;
 
+        return (
+          <button
+            key={getColorKey(color)}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => {
+              setSelectedColorId(getColorKey(color));
+              const imageIndex = productImages.indexOf(color.image);
+              if (imageIndex >= 0) {
+                productSwiper?.slideToLoop(imageIndex);
+              }
+            }}
+         className={`flex min-w-[60px] capitalize items-center justify-center border px-3 py-3 text-center transition ${
+  isSelected
+    ? "border-black bg-black text-white"
+    : "border-[#ddd] hover:border-[#777]"
+}`}
+          >
+            <span className="text-[16px] text-center font-medium">
+              {color.name}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </fieldset>
+)}
+ 
             {/* QUANTITY */}
 
             {product.outOfStock && (
@@ -1252,6 +1241,7 @@ export default function ProductView({ slug }) {
                       </p>
                     </div>
                   </div>
+                  
 
                   {index < frequentlyBoughtProducts.length - 1 && (
                     <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
@@ -1260,6 +1250,8 @@ export default function ProductView({ slug }) {
                       </span>
                     </div>
                   )}
+
+
                 </div>
               );
             })}
