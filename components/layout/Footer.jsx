@@ -11,16 +11,10 @@ export default function Footer() {
   };
 
   return (
-
-    
     <footer className="w-full bg-black text-white">
       {/* Main Footer */}
       <div className="mx-auto flex min-h-[560px] max-w-[1500px] flex-col justify-between px-6 py-[45px] lg:px-10">
-
-        
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
-
-         
           <div>
             <Image
               src="/edyell-logoo.png"
@@ -30,32 +24,18 @@ export default function Footer() {
               className="mb-[18px] object-contain"
             />
 
-
-            
-
-
-
-
-            <h3 className="mb-[12px] text-[16px] font-normal">
-              INFORMATION
-            </h3>
+            <h3 className="mb-[12px] text-[16px] font-normal">INFORMATION</h3>
 
             <div className="flex flex-col gap-[9px] text-[13px] text-white">
               <Link href="#">Privacy policy</Link>
               <Link href="#">About Us</Link>
               <Link href="#">Faq</Link>
-               <Link href="#">Contact Us</Link>
+              <Link href="#">Contact Us</Link>
             </div>
 
-            {/* Social Icons */}
             <div className="mt-[16px] flex items-center gap-[15px]">
               <Link href="#" aria-label="Facebook">
-                <Image
-                  src="/fb.png"
-                  alt="Facebook"
-                  width={26}
-                  height={26}
-                />
+                <Image src="/fb.png" alt="Facebook" width={26} height={26} />
               </Link>
 
               <Link href="#" aria-label="Instagram">
@@ -66,16 +46,9 @@ export default function Footer() {
                   height={26}
                 />
               </Link>
-              
-
 
               <Link href="#" aria-label="YouTube">
-                <Image
-                  src="/yt.png"
-                  alt="YouTube"
-                  width={32}
-                  height={32}
-                />
+                <Image src="/yt.png" alt="YouTube" width={32} height={32} />
               </Link>
 
               <Link href="#" aria-label="LinkedIn">
@@ -117,11 +90,22 @@ export default function Footer() {
             </h3>
 
             <div className="flex flex-col gap-[10px] text-[13px] capitalize">
-              <Link className="transition-colors hover:text-[#DA291C]" href="/after-sales-service">after sales service Policy</Link>
-           
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">Terms and Conditions</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">E-Waste</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">Our Dealers</Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/after-sales-service"
+              >
+                after sales service Policy
+              </Link>
+
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+                Terms and Conditions
+              </Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+                E-Waste
+              </Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+                Our Dealers
+              </Link>
             </div>
           </div>
 
@@ -132,34 +116,82 @@ export default function Footer() {
             </h3>
 
             <div className="flex flex-col gap-[10px] text-[13px]">
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">My Account</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/cart">Cart</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/shop">Shop</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/warranty-terms">Warranty Terms</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">Become A Edyell Dealer</Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+                My Account
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/cart"
+              >
+                Cart
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/shop"
+              >
+                Shop
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/warranty-terms"
+              >
+                Warranty Terms
+              </Link>
+              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+                Become A Edyell Dealer
+              </Link>
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-[18px] text-[16px] font-normal ">
-              QUICK LINKS
-            </h3>
+            <h3 className="mb-[18px] text-[16px] font-normal ">QUICK LINKS</h3>
 
             <div className="flex flex-col gap-[10px] text-[13px] capitalize">
-              <Link className="transition-colors hover:text-[#DA291C]" href="/about-us">about us</Link>
-            
-              <Link className="transition-colors hover:text-[#DA291C]" href="/support">support</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/user-manual">user manual</Link>
-               <Link className="transition-colors hover:text-[#DA291C]" href="/blog">Articles</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/tutorial-videos">tutorial videos</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/edyell-app">Edyell apps</Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="/blog">Stories &amp; Guides</Link>
-              
-         
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/about-us"
+              >
+                about us
+              </Link>
+
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/support"
+              >
+                support
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/user-manual"
+              >
+                user manual
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/blog"
+              >
+                Articles
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/tutorial-videos"
+              >
+                tutorial videos
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/edyell-app"
+              >
+                Edyell apps
+              </Link>
+              <Link
+                className="transition-colors hover:text-[#DA291C]"
+                href="/blog"
+              >
+                Stories &amp; Guides
+              </Link>
             </div>
-
-
           </div>
 
           {/* Company Details */}
@@ -170,14 +202,14 @@ export default function Footer() {
               PRIVATE LIMITED
             </h3>
 
-            <Link className="transition-colors hover:text-[#DA291C]"
+            <Link
+              className="transition-colors hover:text-[#DA291C]"
               href="mailto:support@fenman.in"
-             
             >
               support@fenman.in
             </Link>
 
-            <Link 
+            <Link
               href="tel:+918882786235"
               className="mt-[8px] block underline transition-colors hover:text-[#DA291C]"
             >
@@ -185,11 +217,9 @@ export default function Footer() {
             </Link>
 
             <p className="mt-[8px] max-w-[180px]">
-             184 - Ground Floor, G Block, Sector 63 Noida,
+              184 - Ground Floor, G Block, Sector 63 Noida,
               <br />
-        
-
-           Uttar Pradesh 201309
+              Uttar Pradesh 201309
             </p>
           </div>
         </div>
@@ -197,11 +227,11 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="mt-auto pt-[80px]">
           <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-
             {/* Copyright */}
             <div className="flex items-center gap-[18px] text-[10px] text-white">
               <span>
-                © {new Date().getFullYear()} EDYELL BY FENMAN TECHNOLOGIES PVT. LTD.
+                © {new Date().getFullYear()} EDYELL BY FENMAN TECHNOLOGIES PVT.
+                LTD.
               </span>
 
               <Link href="#" className="underline">
@@ -223,15 +253,11 @@ export default function Footer() {
                 width={400}
                 height={106}
                 className="h-auto w-full"
-
               />
             </div>
-
           </div>
         </div>
       </div>
     </footer>
-
-
   );
 }

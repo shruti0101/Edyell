@@ -3,11 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Banknote,
+  Box,
   CalendarDays,
+  CircleDollarSign,
+  Layers3,
   PackageCheck,
   Search,
   ShoppingCart,
+  Star,
+  Users,
 } from "lucide-react";
 import { formatOrderNumber } from "@/lib/orderNumber";
 
@@ -123,6 +129,9 @@ export default function AdminDashboard() {
           fetch("/api/products", { cache: "no-store" }),
           fetch("/api/admin/customers?page=1&limit=1", { cache: "no-store" }),
           fetch("/api/admin/orders?page=1&limit=5", { cache: "no-store" }),
+
+
+        
           fetch("/api/reviews", { cache: "no-store" }),
         ]);
 
@@ -367,14 +376,16 @@ export default function AdminDashboard() {
       title: "Total Products",
       value: loading ? "..." : totalProducts.toLocaleString("en-IN"),
       description: "Products in store",
-      icon: "📦",
+      icon: Box,
+      tone: "bg-[#fff1ef] text-[#d92d20]",
       href: "/admin/products",
     },
     {
       title: "Total Orders",
       value: loading ? "..." : totalOrders.toLocaleString("en-IN"),
-      description: "Orders received",
-      icon: "🛒",
+      description: "Orders Received",
+      icon: ShoppingCart,
+      tone: "bg-[#eef3ff] text-[#4c67a5]",
       href: "/admin/orders",
     },
     {
@@ -385,28 +396,32 @@ export default function AdminDashboard() {
           ? "Unavailable"
           : formatPrice(totalRevenue),
       description: "Paid sales in selected period",
-      icon: "₹",
+      icon: CircleDollarSign,
+      tone: "bg-[#edf8f1] text-[#2f7d4c]",
       href: "/admin/orders",
     },
     {
       title: "Customers",
       value: loading ? "..." : totalCustomers.toLocaleString("en-IN"),
       description: "Registered customers",
-      icon: "👤",
+      icon: Users,
+      tone: "bg-[#f3efff] text-[#7156a6]",
       href: "/admin/customers",
     },
     {
       title: "Categories",
       value: loading ? "..." : categories.length.toLocaleString("en-IN"),
       description: "Active categories",
-      icon: "▦",
+      icon: Layers3,
+      tone: "bg-[#fff5df] text-[#9a6a12]",
       href: "/admin/categories",
     },
     {
       title: "Review Approval",
       value: loading ? "..." : pendingReviews.toString(),
       description: pendingReviews > 0 ? "Pending approvals" : "All reviews approved",
-      icon: "★",
+      icon: Star,
+      tone: "bg-[#edf7f8] text-[#3c7d82]",
       href: "/admin/reviews",
     },
   ];
@@ -417,18 +432,22 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen p-5 md:p-8">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="min-h-screen bg-[#f8f9fb] p-5 md:p-8">
+      <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[28px] font-semibold text-black">Dashboard</h1>
-          <p className="mt-1 text-[14px] text-[#777]">Manage your EDYELL store from here.</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#da291c]">
+            Store overview
+          </p>
+          <h1 className="text-[30px] font-semibold tracking-tight text-[#171717]">Dashboard</h1>
+          <p className="mt-1 text-[14px] text-[#777]">A live snapshot of your EDYELL store.</p>
         </div>
 
         <Link
           href="/"
-          className="flex h-[42px] items-center justify-center bg-[#DA291C] px-6 text-[13px] font-medium text-white transition hover:bg-[#b91f15]"
+          className="group flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#171717] px-5 text-[13px] font-medium text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:bg-[#da291c]"
         >
           View Store
+          <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
 
@@ -438,38 +457,42 @@ export default function AdminDashboard() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <Link
-            href={stat.href}
-            key={stat.title}
-            className="group rounded-[6px] border border-[#e7e7e7] bg-white p-6 transition hover:-translate-y-[2px] hover:shadow-md"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-[13px] text-[#777]">{stat.title}</p>
-                <p className="mt-3 text-[30px] font-semibold text-black">{stat.value}</p>
-                <p className="mt-1 text-[11px] text-[#999]">{stat.description}</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              href={stat.href}
+              key={stat.title}
+              className="group relative overflow-hidden rounded-[14px] border border-[#eceef2] bg-white p-5 shadow-[0_6px_22px_rgba(20,20,20,0.035)] transition duration-300 hover:-translate-y-1 hover:border-[#dfdfdf] hover:shadow-[0_14px_30px_rgba(20,20,20,0.09)]"
+            >
+              <div className="absolute right-0 top-0 h-16 w-16 translate-x-8 -translate-y-8 rounded-full bg-[#fafafa] transition-transform duration-300 group-hover:scale-[1.8]" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-[12px] font-medium text-[#777]">{stat.title}</p>
+                  <p className="mt-3 text-[27px] font-semibold tracking-tight text-[#171717]">{stat.value}</p>
+                  <p className="mt-1 text-[10px] text-[#9a9a9a]">{stat.description}</p>
+                </div>
+                <div className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[12px] ${stat.tone}`}>
+                  <Icon size={19} strokeWidth={1.8} />
+                </div>
               </div>
-
-              <div className="flex h-[45px] w-[45px] items-center justify-center rounded-[5px] bg-[#f8e9e7] text-[20px]">
-                {stat.icon}
-              </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="rounded-[6px] border border-[#e7e7e7] bg-white xl:col-span-2">
+        <div className="overflow-hidden rounded-[14px] border border-[#eceef2] bg-white shadow-[0_6px_22px_rgba(20,20,20,0.035)] xl:col-span-2">
           <div className="flex items-center justify-between border-b border-[#eee] px-6 py-5">
             <div>
               <h2 className="text-[17px] font-semibold">Recent Orders</h2>
               <p className="mt-1 text-[12px] text-[#999]">Latest orders from your store</p>
             </div>
 
-            <Link href="/admin/orders" className="text-[12px] font-medium text-[#DA291C]">
+            <Link href="/admin/orders" className="group flex items-center gap-1 text-[12px] font-semibold text-[#DA291C]">
               View All
+              <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
 
@@ -499,7 +522,7 @@ export default function AdminDashboard() {
                   </tr>
                 ) : (
                   recentOrders.map((order) => (
-                    <tr key={order._id} className="border-b border-[#f2f2f2] last:border-0">
+                    <tr key={order._id} className="border-b border-[#f2f2f2] transition-colors last:border-0 hover:bg-[#fafafa]">
                       <td className="px-6 py-5 text-[13px] font-medium">
                         {formatOrderNumber(order.orderNumber ?? order._id)}
                       </td>
@@ -527,7 +550,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="rounded-[6px] border border-[#e7e7e7] bg-white">
+        <div className="overflow-hidden rounded-[14px] border border-[#eceef2] bg-white shadow-[0_6px_22px_rgba(20,20,20,0.035)]">
           <div className="flex items-center justify-between border-b border-[#eee] px-6 py-5">
             <div>
               <h2 className="text-[17px] font-semibold">Categories</h2>
@@ -568,7 +591,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="rounded-[8px] border border-[#e7e7e7] bg-white p-5 shadow-[0_8px_24px_rgba(20,20,20,0.03)] xl:col-span-2 md:p-6">
+        <div className="rounded-[14px] border border-[#eceef2] bg-white p-5 shadow-[0_8px_24px_rgba(20,20,20,0.035)] xl:col-span-2 md:p-6">
           <div className="mb-5 flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
               <h2 className="text-[18px] font-semibold">Sales Overview</h2>
@@ -754,10 +777,10 @@ export default function AdminDashboard() {
                       >
                         <div className="flex h-full w-full items-end justify-center">
                           <span
-                            className={`block w-full rounded-t transition-colors group-hover:bg-[#b91f15] ${
+                            className={`block w-full rounded-t-[6px] transition-all duration-300 group-hover:scale-x-[1.08] group-hover:bg-[#b91f15] ${
                               selectedSalesDate === entry.date
-                                ? "bg-[#8f1b13] ring-2 ring-[#f1b4ae] ring-offset-1"
-                                : "bg-[#DA291C]"
+                                ? "bg-gradient-to-t from-[#7e1710] to-[#d93427] ring-2 ring-[#f1b4ae] ring-offset-1"
+                                : "bg-gradient-to-t from-[#d82c20] to-[#ed6a5f]"
                             }`}
                             style={{
                               height: quantity
@@ -806,6 +829,7 @@ export default function AdminDashboard() {
                 >
                   Show full period
                 </button>
+                
               ) : null}
             </div>
 
@@ -906,7 +930,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="rounded-[6px] border border-[#e7e7e7] bg-white p-6">
+        <div className="rounded-[14px] border border-[#eceef2] bg-white p-6 shadow-[0_6px_22px_rgba(20,20,20,0.035)]">
           <h2 className="text-[17px] font-semibold">Low Stock</h2>
           <p className="mt-1 text-[12px] text-[#999]">Products needing attention</p>
 
@@ -917,12 +941,12 @@ export default function AdminDashboard() {
               <p className="text-[13px] text-[#999]">All products are stocked well.</p>
             ) : (
               lowStockProducts.map((product) => (
-                <div key={product._id} className="flex items-center justify-between rounded-[4px] bg-[#f7f7f7] px-3 py-3">
+                <div key={product._id} className="group flex items-center justify-between rounded-[10px] border border-transparent bg-[#f7f7f7] px-3 py-3 transition hover:border-[#eee] hover:bg-white hover:shadow-sm">
                   <div>
                     <p className="text-[13px] font-medium">{product.name}</p>
                     <p className="mt-1 text-[11px] text-[#999]">{product.category?.name || "Uncategorized"}</p>
                   </div>
-                  <span className="rounded-full bg-[#fff3d6] px-2 py-1 text-[10px] font-medium text-[#a66b00]">
+                  <span className="rounded-full bg-[#fff3d6] px-2.5 py-1 text-[10px] font-semibold text-[#a66b00] transition group-hover:bg-[#ffe8ad]">
                     {Number(product.stock ?? 0)} left
                   </span>
                 </div>
@@ -934,7 +958,7 @@ export default function AdminDashboard() {
 
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="rounded-[6px] border border-[#e7e7e7] bg-white p-6">
+        <div className="rounded-[14px] border border-[#eceef2] bg-white p-6 shadow-[0_6px_22px_rgba(20,20,20,0.035)]">
           <h2 className="text-[17px] font-semibold">Top Categories</h2>
           <p className="mt-1 text-[12px] text-[#999]">Best represented product groups</p>
 
@@ -960,7 +984,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="rounded-[6px] border border-[#e7e7e7] bg-white p-6">
+        <div className="rounded-[14px] border border-[#eceef2] bg-white p-6 shadow-[0_6px_22px_rgba(20,20,20,0.035)]">
           <h2 className="text-[17px] font-semibold">Inventory Snapshot</h2>
           <p className="mt-1 text-[12px] text-[#999]">Current stock health</p>
 
@@ -982,28 +1006,29 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-[6px] border border-[#e7e7e7] bg-white p-6">
+      <div className="mt-6 rounded-[14px] border border-[#eceef2] bg-white p-6 shadow-[0_6px_22px_rgba(20,20,20,0.035)]">
         <h2 className="text-[17px] font-semibold">Quick Actions</h2>
+        <p className="mt-1 text-[12px] text-[#999]">Jump directly to common tasks</p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Link href="/admin/categories" className="flex h-[70px] flex-col items-center justify-center border border-[#eee] text-center transition hover:border-[#DA291C]">
-            <span className="text-[20px]">＋</span>
-            <span className="mt-1 text-[12px]">Add Category</span>
+          <Link href="/admin/categories" className="group flex h-[82px] flex-col items-center justify-center rounded-[10px] border border-[#eee] text-center transition duration-300 hover:-translate-y-0.5 hover:border-[#da291c] hover:bg-[#fffafa] hover:shadow-md">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fff1ef] text-[20px] text-[#da291c] transition group-hover:rotate-90">＋</span>
+            <span className="mt-2 text-[12px] font-medium">Add Category</span>
           </Link>
 
-          <Link href="/admin/products" className="flex h-[70px] flex-col items-center justify-center border border-[#eee] text-center transition hover:border-[#DA291C]">
-            <span className="text-[20px]">📦</span>
-            <span className="mt-1 text-[12px]">Add Product</span>
+          <Link href="/admin/products" className="group flex h-[82px] flex-col items-center justify-center rounded-[10px] border border-[#eee] text-center transition duration-300 hover:-translate-y-0.5 hover:border-[#da291c] hover:bg-[#fffafa] hover:shadow-md">
+            <Box size={19} className="text-[#da291c] transition-transform group-hover:-translate-y-1" />
+            <span className="mt-2 text-[12px] font-medium">Add Product</span>
           </Link>
 
-          <Link href="/admin/banners" className="flex h-[70px] flex-col items-center justify-center border border-[#eee] text-center transition hover:border-[#DA291C]">
-            <span className="text-[20px]">🖼</span>
-            <span className="mt-1 text-[12px]">Manage Banners</span>
+          <Link href="/admin/banners" className="group flex h-[82px] flex-col items-center justify-center rounded-[10px] border border-[#eee] text-center transition duration-300 hover:-translate-y-0.5 hover:border-[#da291c] hover:bg-[#fffafa] hover:shadow-md">
+            <Layers3 size={19} className="text-[#da291c] transition-transform group-hover:scale-110" />
+            <span className="mt-2 text-[12px] font-medium">Manage Banners</span>
           </Link>
 
-          <Link href="/admin/orders" className="flex h-[70px] flex-col items-center justify-center border border-[#eee] text-center transition hover:border-[#DA291C]">
-            <span className="text-[20px]">🛒</span>
-            <span className="mt-1 text-[12px]">View Orders</span>
+          <Link href="/admin/orders" className="group flex h-[82px] flex-col items-center justify-center rounded-[10px] border border-[#eee] text-center transition duration-300 hover:-translate-y-0.5 hover:border-[#da291c] hover:bg-[#fffafa] hover:shadow-md">
+            <ShoppingCart size={19} className="text-[#da291c] transition-transform group-hover:-translate-x-1" />
+            <span className="mt-2 text-[12px] font-medium">View Orders</span>
           </Link>
         </div>
       </div>
