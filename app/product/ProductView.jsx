@@ -1192,6 +1192,7 @@ export default function ProductView({ slug }) {
 
       {/* frequently bought together */}
 
+      {frequentlyBoughtProducts.length > 0 && (
       <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
         <div className="mb-[38px] text-center">
           <p className="mb-10 text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
@@ -1295,6 +1296,7 @@ export default function ProductView({ slug }) {
           </div>
         </div>
       </section>
+      )}
 
       <section className="mx-auto w-full max-w-[1460px]">
         <div className="my-10 text-center">
@@ -1318,6 +1320,7 @@ export default function ProductView({ slug }) {
         </div>
       </section>
 
+      {relatedProducts.length > 0 && (
       <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
         {/* Heading */}
         <div className="mb-[65px] text-center">
@@ -1449,6 +1452,7 @@ export default function ProductView({ slug }) {
           </button>
         </div>
       </section>
+      )}
 
       <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
         <div className="text-center">
