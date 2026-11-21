@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { v4 as uuid } from "uuid";
 
 import {
   Plus,
@@ -51,6 +52,61 @@ const OTHER_FUNCTIONS = [
   "LED Light",
 ];
 
+const SPECIFICATION_OPTION_DEFAULTS = {
+  communicationMode: COMMUNICATION_MODES,
+  numberOfUsers: NUMBER_OF_USERS,
+  bluetoothVersion: BLUETOOTH_VERSIONS,
+  processorChip: PROCESSOR_CHIPS,
+  batteryCapacity: BATTERY_CAPACITIES,
+  waterproofRating: WATERPROOF_RATINGS,
+  otherFunctions: OTHER_FUNCTIONS,
+};
+
+const SPECIFICATION_GROUP_TITLES = {
+  communicationMode: "Communication Mode",
+  numberOfUsers: "Number of Users",
+  bluetoothVersion: "Bluetooth Version",
+  processorChip: "Processor Chip",
+  batteryCapacity: "Battery Capacity",
+  waterproofRating: "Waterproof Rating",
+  otherFunctions: "Other Functions",
+};
+
+const createSpecificationOptions = (savedOptions = {}) =>
+  Object.fromEntries(
+    Object.entries(SPECIFICATION_OPTION_DEFAULTS).map(([field, defaults]) => [
+      field,
+      Array.isArray(savedOptions[field])
+        ? [...savedOptions[field]]
+        : [...defaults],
+    ]),
+  );
+
+const createSpecificationGroups = (
+  savedGroups,
+  product = {},
+  savedOptions = {},
+) =>
+  Array.isArray(savedGroups)
+    ? savedGroups.map((group, index) => ({
+        id: group.id || group._id || `specification-${index}`,
+        field: group.field || "",
+        title: group.title || "",
+        options: Array.isArray(group.options) ? [...group.options] : [],
+        values: Array.isArray(group.values) ? [...group.values] : [],
+      }))
+    : Object.entries(SPECIFICATION_OPTION_DEFAULTS).map(
+        ([field, defaults]) => ({
+          id: field,
+          field,
+          title: SPECIFICATION_GROUP_TITLES[field],
+          options: Array.isArray(savedOptions[field])
+            ? [...savedOptions[field]]
+            : [...defaults],
+          values: Array.isArray(product[field]) ? [...product[field]] : [],
+        }),
+      );
+
 // EMPTY PRODUCT
 
 const emptyProduct = {
@@ -91,6 +147,8 @@ const emptyProduct = {
   batteryCapacity: [],
   waterproofRating: [],
   otherFunctions: [],
+  specificationOptions: createSpecificationOptions(),
+  specificationGroups: createSpecificationGroups(),
 
   shortDescription: "",
   description: "",
@@ -115,10 +173,16 @@ function CheckboxGroup({
   options,
   values,
   onChange,
-  allowCustomOptions = false,
+  onOptionsChange,
+  onTitleChange,
+  onDeleteGroup,
 }) {
   const [open, setOpen] = useState(true);
   const [customOption, setCustomOption] = useState("");
+  const [editingOption, setEditingOption] = useState(null);
+  const [editingOptionValue, setEditingOptionValue] = useState("");
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleValue, setTitleValue] = useState(title);
 
   const displayedOptions = [
     ...options,
@@ -145,62 +209,216 @@ function CheckboxGroup({
         onChange([...values, existingOption]);
       }
     } else {
+      onOptionsChange([...displayedOptions, value]);
       onChange([...values, value]);
     }
 
     setCustomOption("");
   };
 
+  const startEditingOption = (option) => {
+    setEditingOption(option);
+    setEditingOptionValue(option);
+  };
+
+  const saveEditedOption = (option) => {
+    const value = editingOptionValue.trim();
+    if (!value) return;
+
+    const duplicate = displayedOptions.some(
+      (item) =>
+        item !== option && item.toLowerCase() === value.toLowerCase(),
+    );
+    if (duplicate) {
+      toast.error("An option with this name already exists.");
+      return;
+    }
+
+    onOptionsChange(
+      displayedOptions.map((item) => (item === option ? value : item)),
+    );
+    if (values.includes(option)) {
+      onChange(values.map((item) => (item === option ? value : item)));
+    }
+
+    setEditingOption(null);
+    setEditingOptionValue("");
+  };
+
+  const cancelEditingOption = () => {
+    setEditingOption(null);
+    setEditingOptionValue("");
+  };
+
+  const deleteOption = (option) => {
+    onOptionsChange(displayedOptions.filter((item) => item !== option));
+    if (values.includes(option)) {
+      onChange(values.filter((item) => item !== option));
+    }
+    if (editingOption === option) {
+      cancelEditingOption();
+    }
+  };
+
+  const saveTitle = () => {
+    if (onTitleChange(titleValue) !== false) {
+      setEditingTitle(false);
+    }
+  };
+
   return (
     <div className="border border-[#e5e5e5] bg-white">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-4 py-4"
-      >
-        <span className="text-[13px] font-semibold text-[#222]">{title}</span>
-
-        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-      </button>
+      <div className="flex items-center gap-2 px-4 py-3">
+        {editingTitle ? (
+          <>
+            <input
+              type="text"
+              value={titleValue}
+              onChange={(event) => setTitleValue(event.target.value)}
+              aria-label={`Edit ${title} heading`}
+              className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+            />
+            <button
+              type="button"
+              onClick={saveTitle}
+              disabled={!titleValue.trim()}
+              aria-label={`Save ${title} heading`}
+              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center bg-black text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Save size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTitleValue(title);
+                setEditingTitle(false);
+              }}
+              aria-label={`Cancel editing ${title} heading`}
+              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center border border-[#ddd] text-[#555]"
+            >
+              <X size={14} />
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="flex min-w-0 flex-1 items-center justify-between py-1 text-left"
+            >
+              <span className="truncate text-[13px] font-semibold text-[#222]">
+                {title}
+              </span>
+              {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTitleValue(title);
+                setEditingTitle(true);
+              }}
+              aria-label={`Edit ${title} heading`}
+              className="flex h-8 w-8 shrink-0 items-center justify-center text-[#555] hover:bg-[#f5f5f5]"
+            >
+              <Pencil size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={onDeleteGroup}
+              aria-label={`Delete ${title} heading`}
+              className="flex h-8 w-8 shrink-0 items-center justify-center text-[#DA291C] hover:bg-[#fff3f2]"
+            >
+              <Trash2 size={14} />
+            </button>
+          </>
+        )}
+      </div>
 
       {open && (
         <div className="grid grid-cols-1 gap-2 border-t border-[#eee] p-4 sm:grid-cols-2">
-          {displayedOptions.map((option) => (
-            <label
-              key={option}
-              className="flex cursor-pointer items-center gap-2 text-[12px] text-[#555]"
-            >
-              <input
-                type="checkbox"
-                checked={values.includes(option)}
-                onChange={() => toggle(option)}
-                className="h-4 w-4 accent-[#DA291C]"
-              />
-
-              {option}
-            </label>
-          ))}
-
-          {allowCustomOptions && (
-            <div className="col-span-full flex gap-2">
-              <input
-                type="text"
-                value={customOption}
-                onChange={(event) => setCustomOption(event.target.value)}
-                placeholder="Add custom option"
-                aria-label={`Add custom ${title.toLowerCase()}`}
-                className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
-              />
-              <button
-                type="button"
-                onClick={addCustomOption}
-                className="flex h-[38px] items-center gap-1 bg-black px-3 text-[12px] font-semibold text-white"
+          {displayedOptions.map((option) =>
+            editingOption === option ? (
+              <div key={option} className="flex min-w-0 items-center gap-2">
+                <input
+                  type="text"
+                  value={editingOptionValue}
+                  onChange={(event) =>
+                    setEditingOptionValue(event.target.value)
+                  }
+                  aria-label={`Edit ${title} option`}
+                  className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+                />
+                <button
+                  type="button"
+                  onClick={() => saveEditedOption(option)}
+                  disabled={!editingOptionValue.trim()}
+                  aria-label={`Save ${title} option`}
+                  className="flex h-[38px] w-[38px] shrink-0 items-center justify-center bg-black text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Save size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEditingOption}
+                  aria-label={`Cancel editing ${title} option`}
+                  className="flex h-[38px] w-[38px] shrink-0 items-center justify-center border border-[#ddd] text-[#555]"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ) : (
+              <div
+                key={option}
+                className="flex min-w-0 items-center justify-between gap-2 text-[12px] text-[#555]"
               >
-                <Plus size={14} />
-                Add
-              </button>
-            </div>
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={values.includes(option)}
+                    onChange={() => toggle(option)}
+                    className="h-4 w-4 shrink-0 accent-[#DA291C]"
+                  />
+                  <span className="truncate">{option}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => startEditingOption(option)}
+                  aria-label={`Edit ${title} option ${option}`}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center text-[#555] hover:bg-[#f5f5f5]"
+                >
+                  <Pencil size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteOption(option)}
+                  aria-label={`Delete ${title} option ${option}`}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center text-[#DA291C] hover:bg-[#fff3f2]"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ),
           )}
+
+          <div className="col-span-full flex gap-2">
+            <input
+              type="text"
+              value={customOption}
+              onChange={(event) => setCustomOption(event.target.value)}
+              placeholder="Add custom option"
+              aria-label={`Add custom ${title.toLowerCase()}`}
+              className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+            />
+            <button
+              type="button"
+              onClick={addCustomOption}
+              disabled={!customOption.trim()}
+              className="flex h-[38px] items-center gap-1 bg-black px-3 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus size={14} />
+              Add
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -295,6 +513,9 @@ export default function ProductsPage() {
 
   const [frequentlyBoughtSearch, setFrequentlyBoughtSearch] = useState("");
 
+  const [newSpecificationGroupTitle, setNewSpecificationGroupTitle] =
+    useState("");
+
   const [showForm, setShowForm] = useState(false);
 
   const [draggedImage, setDraggedImage] = useState(null);
@@ -344,6 +565,110 @@ export default function ProductsPage() {
       ...prev,
       [field]: value,
     }));
+  };
+
+  const updateSpecificationGroup = (groupId, updates) => {
+    setProduct((prev) => {
+      const group = prev.specificationGroups.find(
+        (item) => item.id === groupId,
+      );
+      if (!group) return prev;
+
+      const updatedProduct = {
+        ...prev,
+        specificationGroups: prev.specificationGroups.map((item) =>
+          item.id === groupId ? { ...item, ...updates } : item,
+        ),
+      };
+
+      if (group.field && updates.values) {
+        updatedProduct[group.field] = updates.values;
+      }
+
+      if (group.field && updates.options) {
+        updatedProduct.specificationOptions = {
+          ...prev.specificationOptions,
+          [group.field]: updates.options,
+        };
+      }
+
+      return updatedProduct;
+    });
+  };
+
+  const updateSpecificationGroupTitle = (groupId, title) => {
+    const normalizedTitle = title.trim();
+    if (!normalizedTitle) {
+      toast.error("Specification heading cannot be empty.");
+      return false;
+    }
+
+    const duplicate = product.specificationGroups.some(
+      (group) =>
+        group.id !== groupId &&
+        group.title.trim().toLowerCase() === normalizedTitle.toLowerCase(),
+    );
+    if (duplicate) {
+      toast.error("A specification heading with this name already exists.");
+      return false;
+    }
+
+    updateSpecificationGroup(groupId, { title: normalizedTitle });
+    return true;
+  };
+
+  const addSpecificationGroup = () => {
+    const title = newSpecificationGroupTitle.trim();
+    if (!title) return;
+
+    const duplicate = product.specificationGroups.some(
+      (group) => group.title.trim().toLowerCase() === title.toLowerCase(),
+    );
+    if (duplicate) {
+      toast.error("A specification heading with this name already exists.");
+      return;
+    }
+
+    setProduct((prev) => ({
+      ...prev,
+      specificationGroups: [
+        ...prev.specificationGroups,
+        {
+          id: uuid(),
+          field: "",
+          title,
+          options: [],
+          values: [],
+        },
+      ],
+    }));
+    setNewSpecificationGroupTitle("");
+  };
+
+  const deleteSpecificationGroup = (groupId) => {
+    setProduct((prev) => {
+      const group = prev.specificationGroups.find(
+        (item) => item.id === groupId,
+      );
+      if (!group) return prev;
+
+      const updatedProduct = {
+        ...prev,
+        specificationGroups: prev.specificationGroups.filter(
+          (item) => item.id !== groupId,
+        ),
+      };
+
+      if (group.field) {
+        updatedProduct[group.field] = [];
+        updatedProduct.specificationOptions = {
+          ...prev.specificationOptions,
+          [group.field]: [],
+        };
+      }
+
+      return updatedProduct;
+    });
   };
 
   const uploadImages = async (files) => {
@@ -716,6 +1041,7 @@ export default function ProductsPage() {
 
   const handleEdit = (item) => {
     setEditingId(item._id);
+    setNewSpecificationGroupTitle("");
 
     const savedPackOptions = Array.isArray(item.packOptions)
       ? item.packOptions
@@ -724,7 +1050,9 @@ export default function ProductsPage() {
     const packOptionsToEdit =
       savedPackOptions.length > 0
         ? savedPackOptions
+
         : (legacyPackNames.length
+          
             ? legacyPackNames
             : item.colors?.length
               ? ["Single"]
@@ -765,6 +1093,14 @@ export default function ProductsPage() {
       frequentlyBoughtProducts: (item.frequentlyBoughtProducts || []).map(
         (id) => String(id?._id || id),
       ),
+      specificationOptions: createSpecificationOptions(
+        item.specificationOptions || {},
+      ),
+      specificationGroups: createSpecificationGroups(
+        item.specificationGroups,
+        item,
+        item.specificationOptions || {},
+      ),
 
       colors: [],
 
@@ -804,6 +1140,7 @@ export default function ProductsPage() {
 
     setEditingId(null);
     setFrequentlyBoughtSearch("");
+    setNewSpecificationGroupTitle("");
 
     setShowForm(false);
   };
@@ -1690,66 +2027,52 @@ export default function ProductsPage() {
                     </p>
                   </div>
                 )}
+
               </Section>
 
               {/* FILTERS */}
 
               <div className="space-y-3">
-                <CheckboxGroup
-                  title="Communication Mode"
-                  options={COMMUNICATION_MODES}
-                  values={product.communicationMode}
-                  onChange={(value) =>
-                    updateProduct("communicationMode", value)
-                  }
-                  allowCustomOptions
-                />
+                {product.specificationGroups.map((group) => (
+                  <CheckboxGroup
+                    key={group.id}
+                    title={group.title}
+                    options={group.options}
+                    values={group.values}
+                    onChange={(values) =>
+                      updateSpecificationGroup(group.id, { values })
+                    }
+                    onOptionsChange={(options) =>
+                      updateSpecificationGroup(group.id, { options })
+                    }
+                    onTitleChange={(title) =>
+                      updateSpecificationGroupTitle(group.id, title)
+                    }
+                    onDeleteGroup={() => deleteSpecificationGroup(group.id)}
+                  />
+                ))}
 
-                <CheckboxGroup
-                  title="Number of Users"
-                  options={NUMBER_OF_USERS}
-                  values={product.numberOfUsers}
-                  onChange={(value) => updateProduct("numberOfUsers", value)}
-                  allowCustomOptions
-                />
-
-                <CheckboxGroup
-                  title="Bluetooth Version"
-                  options={BLUETOOTH_VERSIONS}
-                  values={product.bluetoothVersion}
-                  onChange={(value) => updateProduct("bluetoothVersion", value)}
-                  allowCustomOptions
-                />
-
-                <CheckboxGroup
-                  title="Processor Chip"
-                  options={PROCESSOR_CHIPS}
-                  values={product.processorChip}
-                  onChange={(value) => updateProduct("processorChip", value)}
-                  allowCustomOptions
-                />
-
-                <CheckboxGroup
-                  title="Battery Capacity"
-                  options={BATTERY_CAPACITIES}
-                  values={product.batteryCapacity}
-                  onChange={(value) => updateProduct("batteryCapacity", value)}
-                  allowCustomOptions
-                />
-
-                <CheckboxGroup
-                  title="Waterproof Rating"
-                  options={WATERPROOF_RATINGS}
-                  values={product.waterproofRating}
-                  onChange={(value) => updateProduct("waterproofRating", value)}
-                />
-
-                <CheckboxGroup
-                  title="Other Functions"
-                  options={OTHER_FUNCTIONS}
-                  values={product.otherFunctions}
-                  onChange={(value) => updateProduct("otherFunctions", value)}
-                />
+                <div className="flex gap-2 border border-dashed border-[#ddd] p-3">
+                  <input
+                    type="text"
+                    value={newSpecificationGroupTitle}
+                    onChange={(event) =>
+                      setNewSpecificationGroupTitle(event.target.value)
+                    }
+                    placeholder="Add specification heading"
+                    aria-label="Add specification heading"
+                    className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+                  />
+                  <button
+                    type="button"
+                    onClick={addSpecificationGroup}
+                    disabled={!newSpecificationGroupTitle.trim()}
+                    className="flex h-[38px] shrink-0 items-center gap-1 bg-black px-3 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus size={14} />
+                    Add heading
+                  </button>
+                </div>
               </div>
 
               {/* DESCRIPTION */}

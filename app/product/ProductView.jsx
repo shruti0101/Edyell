@@ -552,6 +552,23 @@ export default function ProductView({ slug }) {
   const availablePacks = getAvailablePacks(product);
 
   const productDetailImages = product.detailImages || [];
+  const visibleSpecifications = [
+    ...(product.specificationGroups || [])
+      .filter(
+        (group) =>
+          group.title && Array.isArray(group.values) && group.values.length,
+      )
+      .map((group) => ({
+        key: group.id || group.title,
+        label: group.title,
+        value: group.values.join(", "),
+      })),
+    ...(product.specifications || []).map((spec, index) => ({
+      key: `specification-${index}`,
+      label: spec.label,
+      value: spec.value,
+    })),
+  ].filter((spec) => spec.label || spec.value);
 
   const configuredBundleIds = Array.isArray(product.frequentlyBoughtProducts)
     ? product.frequentlyBoughtProducts.map((id) => String(id?._id || id))
@@ -1135,11 +1152,11 @@ export default function ProductView({ slug }) {
 
                 {openAccordion === "information" && (
                   <div className="pb-[20px]">
-                    {product.specifications?.length > 0 ? (
+                    {visibleSpecifications.length > 0 ? (
                       <div className="divide-y divide-[#eee]">
-                        {product.specifications.map((spec, index) => (
+                        {visibleSpecifications.map((spec) => (
                           <div
-                            key={index}
+                            key={spec.key}
                             className="grid grid-cols-[40%_60%] py-[9px]"
                           >
                             <span className="text-[18px] text-[#4E4E4E]">

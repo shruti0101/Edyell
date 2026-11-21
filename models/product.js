@@ -1,5 +1,29 @@
 import mongoose from "mongoose";
 
+const SpecificationOptionsSchema = new mongoose.Schema(
+  {
+    communicationMode: { type: [String], default: undefined },
+    numberOfUsers: { type: [String], default: undefined },
+    bluetoothVersion: { type: [String], default: undefined },
+    processorChip: { type: [String], default: undefined },
+    batteryCapacity: { type: [String], default: undefined },
+    waterproofRating: { type: [String], default: undefined },
+    otherFunctions: { type: [String], default: undefined },
+  },
+  { _id: false },
+);
+
+const SpecificationGroupSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    field: { type: String, default: "", trim: true },
+    title: { type: String, required: true, trim: true },
+    options: { type: [String], default: [] },
+    values: { type: [String], default: [] },
+  },
+  { _id: false },
+);
+
 const ProductSchema = new mongoose.Schema(
   {
     name: {
@@ -247,6 +271,16 @@ detailImages: {
     otherFunctions: {
       type: [String],
       default: [],
+    },
+
+    specificationOptions: {
+      type: SpecificationOptionsSchema,
+      default: undefined,
+    },
+
+    specificationGroups: {
+      type: [SpecificationGroupSchema],
+      default: undefined,
     },
 
     
