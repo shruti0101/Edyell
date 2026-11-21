@@ -110,8 +110,20 @@ const emptyProduct = {
 
 // CHECKBOX GROUP
 
-function CheckboxGroup({ title, options, values, onChange }) {
+function CheckboxGroup({
+  title,
+  options,
+  values,
+  onChange,
+  allowCustomOptions = false,
+}) {
   const [open, setOpen] = useState(true);
+  const [customOption, setCustomOption] = useState("");
+
+  const displayedOptions = [
+    ...options,
+    ...values.filter((value) => !options.includes(value)),
+  ];
 
   const toggle = (value) => {
     if (values.includes(value)) {
@@ -119,6 +131,24 @@ function CheckboxGroup({ title, options, values, onChange }) {
     } else {
       onChange([...values, value]);
     }
+  };
+
+  const addCustomOption = () => {
+    const value = customOption.trim();
+    if (!value) return;
+
+    const existingOption = displayedOptions.find(
+      (option) => option.toLowerCase() === value.toLowerCase(),
+    );
+    if (existingOption) {
+      if (!values.includes(existingOption)) {
+        onChange([...values, existingOption]);
+      }
+    } else {
+      onChange([...values, value]);
+    }
+
+    setCustomOption("");
   };
 
   return (
@@ -135,7 +165,7 @@ function CheckboxGroup({ title, options, values, onChange }) {
 
       {open && (
         <div className="grid grid-cols-1 gap-2 border-t border-[#eee] p-4 sm:grid-cols-2">
-          {options.map((option) => (
+          {displayedOptions.map((option) => (
             <label
               key={option}
               className="flex cursor-pointer items-center gap-2 text-[12px] text-[#555]"
@@ -150,6 +180,27 @@ function CheckboxGroup({ title, options, values, onChange }) {
               {option}
             </label>
           ))}
+
+          {allowCustomOptions && (
+            <div className="col-span-full flex gap-2">
+              <input
+                type="text"
+                value={customOption}
+                onChange={(event) => setCustomOption(event.target.value)}
+                placeholder="Add custom option"
+                aria-label={`Add custom ${title.toLowerCase()}`}
+                className="h-[38px] min-w-0 flex-1 border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C]"
+              />
+              <button
+                type="button"
+                onClick={addCustomOption}
+                className="flex h-[38px] items-center gap-1 bg-black px-3 text-[12px] font-semibold text-white"
+              >
+                <Plus size={14} />
+                Add
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -1651,7 +1702,7 @@ export default function ProductsPage() {
                   onChange={(value) =>
                     updateProduct("communicationMode", value)
                   }
-                  
+                  allowCustomOptions
                 />
 
                 <CheckboxGroup
@@ -1659,6 +1710,7 @@ export default function ProductsPage() {
                   options={NUMBER_OF_USERS}
                   values={product.numberOfUsers}
                   onChange={(value) => updateProduct("numberOfUsers", value)}
+                  allowCustomOptions
                 />
 
                 <CheckboxGroup
@@ -1666,6 +1718,7 @@ export default function ProductsPage() {
                   options={BLUETOOTH_VERSIONS}
                   values={product.bluetoothVersion}
                   onChange={(value) => updateProduct("bluetoothVersion", value)}
+                  allowCustomOptions
                 />
 
                 <CheckboxGroup
@@ -1673,6 +1726,7 @@ export default function ProductsPage() {
                   options={PROCESSOR_CHIPS}
                   values={product.processorChip}
                   onChange={(value) => updateProduct("processorChip", value)}
+                  allowCustomOptions
                 />
 
                 <CheckboxGroup
@@ -1680,6 +1734,7 @@ export default function ProductsPage() {
                   options={BATTERY_CAPACITIES}
                   values={product.batteryCapacity}
                   onChange={(value) => updateProduct("batteryCapacity", value)}
+                  allowCustomOptions
                 />
 
                 <CheckboxGroup
