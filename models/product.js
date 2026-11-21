@@ -174,6 +174,13 @@ detailImages: {
       },
     ],
 
+    frequentlyBoughtProducts: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+      },
+    ],
+
     // COLORS
     
 

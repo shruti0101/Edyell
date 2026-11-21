@@ -170,7 +170,9 @@ export default function ShopPage() {
         <div className="mx-auto max-w-[1440px]">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#da291c]">
             The EDYELL collection
+            
           </p>
+
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <h1 className="text-4xl font-bold tracking-tight text-black sm:text-6xl">
@@ -182,6 +184,7 @@ export default function ShopPage() {
               </p>
             </div>
             <div className="relative w-full md:w-[330px]">
+
               <Search
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-black/45"
                 size={18}
@@ -315,7 +318,7 @@ export default function ShopPage() {
 
 function FilterPanel({
   categories,
-  filters,
+  filters, 
   setFilters,
   availableFilters,
   selected,

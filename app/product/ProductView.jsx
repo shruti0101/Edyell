@@ -86,6 +86,7 @@ export default function ProductView({ slug }) {
   const [openAccordion, setOpenAccordion] = useState("description");
   const [selectedBundleItems, setSelectedBundleItems] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -99,6 +100,7 @@ export default function ProductView({ slug }) {
         const data = await res.json();
 
         const list = Array.isArray(data) ? data : [];
+        setAllProducts(list);
 
         const item =
           list.find(
@@ -126,8 +128,18 @@ export default function ProductView({ slug }) {
           const reviewsData = await reviewsRes.json();
           setReviews(Array.isArray(reviewsData) ? reviewsData : []);
 
+          const getCategoryId = (category) =>
+            typeof category === "object" && category !== null
+              ? String(category._id || "")
+              : String(category || "");
+          const itemCategoryId = getCategoryId(item.category);
           const related = list
-            .filter((p) => String(p._id) !== String(item._id))
+            .filter(
+              (p) =>
+                itemCategoryId &&
+                String(p._id) !== String(item._id) &&
+                getCategoryId(p.category) === itemCategoryId,
+            )
             .slice(0, 4);
 
           setRelatedProducts(related);
@@ -541,10 +553,20 @@ export default function ProductView({ slug }) {
 
   const productDetailImages = product.detailImages || [];
 
-  const frequentlyBoughtProducts = [
-    product,
-    ...relatedProducts.slice(0, 2),
-  ].filter(Boolean);
+  const configuredBundleIds = Array.isArray(product.frequentlyBoughtProducts)
+    ? product.frequentlyBoughtProducts.map((id) => String(id?._id || id))
+    : [];
+  const configuredBundleProducts = configuredBundleIds
+    .map((id) => allProducts.find((item) => String(item._id) === id))
+    .filter(
+      (item) =>
+        item &&
+        String(item._id) !== String(product._id) &&
+        item.active !== false,
+    );
+  const frequentlyBoughtProducts = configuredBundleIds.length
+    ? configuredBundleProducts
+    : relatedProducts.slice(0, 2);
 
   const toggleBundleItem = (productId) => {
     setSelectedBundleItems((prev) =>
@@ -1324,7 +1346,11 @@ export default function ProductView({ slug }) {
               nextEl: ".related-next",
             }}
             spaceBetween={12}
-            slidesPerView={1}
+
+
+
+
+
             watchOverflow={true}
             breakpoints={{
               480: {
@@ -1460,6 +1486,8 @@ export default function ProductView({ slug }) {
           onSubmit={submitReview}
           className="mx-auto mt-[25px] max-w-[600px]"
         >
+
+
           <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2">
             <input
               required
@@ -1481,8 +1509,12 @@ export default function ProductView({ slug }) {
               className="h-[35px] border border-[#7E7E7E] px-[10px] text-[12px] outline-none"
             />
           </div>
+
+
           <div className="mt-[10px] flex items-center gap-2 text-[15px]">
             <span>Rating</span>
+
+
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -1496,6 +1528,9 @@ export default function ProductView({ slug }) {
                 />
               </button>
             ))}
+
+
+
           </div>
           <textarea
             required
@@ -1539,12 +1574,20 @@ export default function ProductView({ slug }) {
         </form>
       </section>
 
+
+
+
+
       <section className="mx-auto w-full max-w-[1000px] pb-[80px] space-y-6">
         <div className="mb-[15px] text-right text-[8px] text-[#777]">
+
           {reviews.length} reviews
+
+
         </div>
         {visibleReviews.map((review) => (
           <div key={review._id} className="border-t border-[#e5e5e5] py-[20px]">
+
             <div className="grid grid-cols-[100px_1fr_90px] gap-[20px]">
               <div>
                 <p className="text-[16px] capitalize font-bold">
@@ -1587,6 +1630,8 @@ export default function ProductView({ slug }) {
                 </div>
               )}
             </div>
+
+            
           </div>
         ))}
         <nav

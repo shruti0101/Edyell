@@ -80,6 +80,7 @@ const emptyProduct = {
   mainImage: "",
   detailImages: [],
   frequentlyBoughtImages: [],
+  frequentlyBoughtProducts: [],
 
   colors: [],
 
@@ -240,6 +241,8 @@ export default function ProductsPage() {
   const [uploading, setUploading] = useState(false);
 
   const [search, setSearch] = useState("");
+
+  const [frequentlyBoughtSearch, setFrequentlyBoughtSearch] = useState("");
 
   const [showForm, setShowForm] = useState(false);
 
@@ -708,6 +711,9 @@ export default function ProductsPage() {
       images: item.images || [],
       detailImages: item.detailImages || [],
       frequentlyBoughtImages: item.frequentlyBoughtImages || [],
+      frequentlyBoughtProducts: (item.frequentlyBoughtProducts || []).map(
+        (id) => String(id?._id || id),
+      ),
 
       colors: [],
 
@@ -746,6 +752,7 @@ export default function ProductsPage() {
     setProduct(emptyProduct);
 
     setEditingId(null);
+    setFrequentlyBoughtSearch("");
 
     setShowForm(false);
   };
@@ -946,6 +953,39 @@ export default function ProductsPage() {
         item.category?.name?.toLowerCase().includes(value),
     );
   }, [products, search]);
+
+  const selectedFrequentlyBoughtIds = Array.isArray(
+    product.frequentlyBoughtProducts,
+  )
+    ? product.frequentlyBoughtProducts.map((id) => String(id?._id || id))
+    : [];
+  const availableFrequentlyBoughtProducts = products.filter((item) => {
+    const value = frequentlyBoughtSearch.trim().toLowerCase();
+    const searchableText =
+      `${item.name || ""} ${item.sku || ""} ${item.category?.name || ""}`.toLowerCase();
+
+    return (
+      String(item._id) !== String(editingId) &&
+      searchableText.includes(value)
+    );
+  });
+
+  const toggleFrequentlyBoughtProduct = (productId) => {
+    const id = String(productId);
+
+    setProduct((prev) => {
+      const selected = (prev.frequentlyBoughtProducts || []).map((item) =>
+        String(item?._id || item),
+      );
+
+      return {
+        ...prev,
+        frequentlyBoughtProducts: selected.includes(id)
+          ? selected.filter((item) => item !== id)
+          : [...selected, id],
+      };
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] p-5 md:p-8">
@@ -1348,64 +1388,145 @@ export default function ProductsPage() {
                 )}
               </Section>
 
-              {/* FREQUENTLY BOUGHT IMAGES */}
+              {/* FREQUENTLY BOUGHT TOGETHER */}
 
               <Section
-                title="Frequently Bought Together Images"
-                description="Upload bundle images that show below the frequently bought section on the product page."
+                title="Frequently Bought Together"
+                description="Choose products from your catalog and optionally upload custom bundle images."
               >
-                <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
-                  <Upload size={24} className="text-[#888]" />
-                  <p className="mt-3 text-[13px] font-medium">
-                    {uploading
-                      ? "Uploading..."
-                      : "Click to upload bundle images"}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#999]">PNG, JPG, WEBP</p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    disabled={uploading}
-                    onChange={(e) =>
-                      uploadFrequentlyBoughtImages(e.target.files)
-                    }
-                  />
-                </label>
-
-                {product.frequentlyBoughtImages?.length > 0 && (
-                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {product.frequentlyBoughtImages.map((image, index) => (
-                      <div
-                        key={`${image}-${index}`}
-                        className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
-                      >
-                        <img
-                          src={image}
-                          alt=""
-                          className="h-[140px] w-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setProduct((prev) => ({
-                              ...prev,
-                              frequentlyBoughtImages:
-                                prev.frequentlyBoughtImages.filter(
-                                  (_, i) => i !== index,
-                                ),
-                            }))
-                          }
-                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black text-white"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    ))}
+                <div className="mb-6">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-[#333]">
+                        Products to show
+                      </h3>
+                      <p className="mt-1 text-[11px] text-[#999]">
+                        {selectedFrequentlyBoughtIds.length} selected
+                      </p>
+                    </div>
+                    <input
+                      type="search"
+                      value={frequentlyBoughtSearch}
+                      onChange={(event) =>
+                        setFrequentlyBoughtSearch(event.target.value)
+                      }
+                      placeholder="Search products"
+                      aria-label="Search frequently bought products"
+                      className="h-[38px] w-full rounded-[4px] border border-[#ddd] px-3 text-[12px] outline-none focus:border-[#DA291C] sm:w-[240px]"
+                    />
                   </div>
-                )}
-              </Section>
+
+                  <div className="max-h-[280px] overflow-y-auto rounded-[4px] border border-[#e5e5e5]">
+                    {availableFrequentlyBoughtProducts.length ? (
+                      availableFrequentlyBoughtProducts.map((item) => {
+                        const id = String(item._id);
+                        const checked =
+                          selectedFrequentlyBoughtIds.includes(id);
+
+                        return (
+                          <label
+                            key={id}
+                            className="flex cursor-pointer items-center gap-3 border-b border-[#eee] px-3 py-3 last:border-b-0 hover:bg-[#fafafa]"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                toggleFrequentlyBoughtProduct(id)
+                              }
+                              disabled={item.active === false && !checked}
+                              className="h-4 w-4 accent-[#DA291C]"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[12px] font-medium text-[#222]">
+                                {item.name}
+                              </span>
+                              <span className="mt-1 block truncate text-[10px] text-[#888]">
+                                {item.active === false
+                                  ? "Inactive"
+                                  : item.sku ||
+                                    item.category?.name ||
+                                    "Product"}
+                              </span>
+                            </span>
+                            <span className="text-[11px] text-[#555]">
+                              ₹{Number(item.price || 0).toFixed(2)}
+                            </span>
+                            {item.active === false && !checked && (
+                              <span className="text-[10px] text-[#999]">
+                                Not selectable
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })
+                    ) : (
+                      <p className="px-3 py-5 text-center text-[12px] text-[#888]">
+                        No products found.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="border-t border-[#eee] pt-5">
+                  <h3 className="mb-3 text-[13px] font-semibold text-[#333]">
+                    Custom bundle images
+                  </h3>
+                  <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
+                    <Upload size={24} className="text-[#888]" />
+                    <p className="mt-3 text-[13px] font-medium">
+                      {uploading
+                        ? "Uploading..."
+                        : "Click to upload bundle images"}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#999]">
+                      PNG, JPG, WEBP
+                    </p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) =>
+                        uploadFrequentlyBoughtImages(e.target.files)
+                      }
+                    />
+                  </label>
+
+                  {product.frequentlyBoughtImages?.length > 0 && (
+                    <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                      {product.frequentlyBoughtImages.map((image, index) => (
+                        <div
+                          key={`${image}-${index}`}
+                          className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
+                        >
+                          <img
+                            src={image}
+                            alt=""
+                            className="h-[140px] w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProduct((prev) => ({
+                                ...prev,
+                                frequentlyBoughtImages:
+                                  prev.frequentlyBoughtImages.filter(
+                                    (_, i) => i !== index,
+                                  ),
+                              }))
+                            }
+                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black text-white"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Section>-
 
               {/* =====================================================
     PRODUCT DETAIL IMAGES
@@ -1530,6 +1651,7 @@ export default function ProductsPage() {
                   onChange={(value) =>
                     updateProduct("communicationMode", value)
                   }
+                  
                 />
 
                 <CheckboxGroup
@@ -1678,6 +1800,8 @@ export default function ProductsPage() {
                       >
                         <Trash2 size={15} />
                       </button>
+
+
                     </div>
                   ))}
                 </div>
@@ -1773,6 +1897,8 @@ export default function ProductsPage() {
                 title="SEO"
                 description="Search engine optimization information."
               >
+
+
                 <div className="space-y-5">
                   <Input
                     label="Meta Title"
@@ -1791,6 +1917,8 @@ export default function ProductsPage() {
                     rows={4}
                   />
                 </div>
+
+
               </Section>
             </div>
 
@@ -2144,3 +2272,4 @@ function DynamicArray({ items, onAdd, onUpdate, onRemove, placeholder }) {
     </div>
   );
 }
+

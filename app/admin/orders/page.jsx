@@ -568,7 +568,8 @@ export default function OrdersPage() {
                     <th className="px-4 py-3 font-semibold">
                       {view === "bin" ? "Deleted" : "Date"}
                     </th>
-                    <th className="px-4 py-3 font-semibold">Items</th>
+                    <th className="px-4 py-3 font-semibold">Items</th>  
+                    
                     <th className="px-4 py-3 font-semibold">Total</th>
                     <th className="px-4 py-3 font-semibold">Payment status</th>
                     <th className="px-4 py-3 font-semibold">Order status</th>

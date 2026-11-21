@@ -5,27 +5,27 @@ import React from "react";
 const categories = [
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155882/1.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/1.png",
     title: "Motorcycle",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/2.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/2.png",
     title: "Cycling",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/3.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/3.png",
     title: "Outdoor",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155884/4.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/4.png",
     title: "Off-Road Vehicles",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155883/5.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/5.png",
     title: "Snowmobiles",
   },
 ];
@@ -33,22 +33,22 @@ const categories = [
 const riderTypes = [
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156693/34.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/6.png",
     title: "Solo Riders",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156692/22.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/7.png",
     title: "Group Riders",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156696/67.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/8.png",
     title: "Daily Commuters",
   },
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156698/344.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/9.png",
     title: "Cycling Users",
   },
 ];

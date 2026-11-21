@@ -10,9 +10,11 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 const slides = [
+
+  
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero1.webp",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(2)%201%20(4).png",
     mobileImage:
       "/mob1.png",
     title: "Pleasant Sound",
@@ -26,9 +28,11 @@ const slides = [
       </>
     ),
   },
+
+
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero3.webp",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(9)%201%201%20(1).png",
     mobileImage:
       "/mob3.png",
     title: "Powerful Performance",
@@ -41,9 +45,11 @@ const slides = [
       </>
     ),
   },
+
+
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero2.webp",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/asasasa%201.png",
     mobileImage:
       "/mob4.png",
     title: "Premium Experience",
@@ -56,12 +62,16 @@ const slides = [
       </>
     ),
   },
+
+
   {
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790155533/hero4.webp",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/sdadada%201.png",
     mobileImage:
        "/mob2.png",
   },
+
+
 ];
 
 const ArrowLeft = () => (
@@ -286,6 +296,7 @@ export default function Hero() {
                     </button>
                   )}
               </div>
+              
             </div>
           </SwiperSlide>
         ))}

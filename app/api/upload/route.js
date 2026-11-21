@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
-import cloudinary from "@/lib/cloudinary";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { getR2Config } from "@/lib/r2";
 import sharp from "sharp";
 import { v4 as uuid } from "uuid";
 
@@ -9,65 +10,80 @@ export async function POST(req) {
     const formData = await req.formData();
     const files = formData.getAll("files");
 
-    if (!files || files.length === 0) {
+    if (files.length === 0) {
       return NextResponse.json(
         { success: false, message: "No files uploaded" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const hasCloudinaryConfig =
-      cloudinary.config().cloud_name &&
-      cloudinary.config().api_key &&
-      cloudinary.config().api_secret;
-
-    if (!hasCloudinaryConfig) {
+    if (files.length > 10) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Cloudinary is not configured. Check env values.",
-        },
-        { status: 500 }
+        { success: false, message: "You can upload at most 10 files at a time." },
+        { status: 400 },
       );
     }
 
+    const r2 = getR2Config();
     const uploadedUrls = [];
 
     for (const file of files) {
-      if (!file || typeof file.arrayBuffer !== "function") {
+      if (!file || typeof file.arrayBuffer !== "function" || !file.size) {
+        return NextResponse.json(
+          { success: false, message: "An uploaded file is empty or invalid." },
+          { status: 400 },
+        );
+      }
+
+      if (file.type.startsWith("image/")) {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const optimizedImage = await sharp(buffer)
+          .webp({ quality: 80 })
+          .toBuffer();
+        const key = `uploads/${uuid()}.webp`;
+
+        await r2.client.send(
+          new PutObjectCommand({
+            Bucket: r2.bucketName,
+            Key: key,
+            Body: optimizedImage,
+            ContentType: "image/webp",
+            CacheControl: "public, max-age=31536000, immutable",
+          }),
+        );
+
+        uploadedUrls.push(`${r2.publicUrl}/${key}`);
         continue;
       }
 
-      const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
+      if (file.type.startsWith("video/")) {
+        const extension = file.name.split(".").pop()?.toLowerCase();
+        if (!extension || !/^[a-z0-9]{1,10}$/.test(extension)) {
+          return NextResponse.json(
+            { success: false, message: "The video file extension is invalid." },
+            { status: 400 },
+          );
+        }
 
-      const optimizedImage = await sharp(buffer)
-        .webp({ quality: 80 })
-        .toBuffer();
+        const key = `uploads/${uuid()}.${extension}`;
+        await r2.client.send(
+          new PutObjectCommand({
+            Bucket: r2.bucketName,
+            Key: key,
+            Body: Buffer.from(await file.arrayBuffer()),
+            ContentType: file.type,
+            CacheControl: "public, max-age=31536000, immutable",
+          }),
+        );
 
-      const fileName = `${uuid()}.webp`;
+        uploadedUrls.push(`${r2.publicUrl}/${key}`);
+        continue;
+      }
 
-      const uploadResult = await new Promise((resolve, reject) => {
-        cloudinary.uploader
-          .upload_stream(
-            {
-              folder: "uploads",
-              public_id: fileName.replace(".webp", ""),
-              resource_type: "image",
-              format: "webp",
-            },
-            (error, result) => {
-              if (error) {
-                reject(error);
-              } else {
-                resolve(result);
-              }
-            }
-          )
-          .end(optimizedImage);
-      });
-
-      uploadedUrls.push(uploadResult.secure_url);
+      return NextResponse.json(
+        { success: false, message: "Only image and video files are supported." },
+        { status: 415 },
+      );
     }
 
     return NextResponse.json({
@@ -75,14 +91,24 @@ export async function POST(req) {
       urls: uploadedUrls,
     });
   } catch (error) {
-    console.error("Cloudinary upload error:", error);
+    console.error("R2 upload error:", error);
+
+    if (
+      error instanceof Error &&
+      error.message.startsWith("Missing R2 configuration:")
+    ) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 500 },
+      );
+    }
 
     return NextResponse.json(
       {
         success: false,
-        message: error?.message || "Upload failed",
+        message: "Upload failed. Check the server logs for details.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

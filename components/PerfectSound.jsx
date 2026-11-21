@@ -22,7 +22,7 @@ const soundImages = [
   {
     type: "video",
     image:
-      "https://res.cloudinary.com/t0tptukr/video/upload/v1790157077/44322.mp4",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/4.mp4",
   },
 ];
 

@@ -172,7 +172,7 @@ export default function LoginPage() {
                   </p>
 
                   <p className="mt-0.5 text-[11px] text-white/40">
-                    Your information is protected.
+                    Your information is protected with us.
                   </p>
                 </div>
               </div>
