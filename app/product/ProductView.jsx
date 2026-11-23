@@ -707,76 +707,101 @@ export default function ProductView({ slug }) {
             </div>
 
             {/* Thumbnails */}
-            {productImages.length > 0 && (
-              <div className="relative mt-[18px] px-[28px]">
-                {/* Left Arrow */}
-                {productImages.length > 5 && (
-                  <button
-                    type="button"
-                    className="thumb-prev absolute left-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
-                    aria-label="Previous thumbnails"
-                  >
-                    <span className="text-[36px] cursor-pointer font-light leading-none">
-                      ‹
-                    </span>
-                  </button>
-                )}
+          
+{productImages.length > 0 && (
+  <div className="relative mt-[18px] px-[28px]">
+    {/* Left Arrow */}
+    {productImages.length > 5 && (
+      <button
+        type="button"
+        className="thumb-prev absolute left-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
+        aria-label="Previous thumbnails"
+      >
+        <span className="cursor-pointer text-[36px] font-light leading-none">
+          ‹
+        </span>
+      </button>
+    )}
 
-                <Swiper
-                  modules={[Thumbs, Navigation]}
-                  onSwiper={setThumbsSwiper}
-                  watchSlidesProgress={true}
-                  navigation={{
-                    prevEl: ".thumb-prev",
-                    nextEl: ".thumb-next",
-                  }}
-                  slidesPerView={Math.min(productImages.length, 5)}
-                  spaceBetween={12}
-                  className="gallery-thumbs"
-                  loop={productImages.length > 5}
-                  loopAdditionalSlides={5}
-                  rewind={false}
-                >
-                  {productImages.map((image, index) => (
-                    <SwiperSlide
-                      key={`thumb-${image}-${index}`}
-                      className="!h-auto !w-auto"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedImage(index)}
-                        className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
-                          selectedImage === index
-                            ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
-                            : "border-[#e5e5e5] hover:border-[#777]"
-                        }`}
-                      >
-                        <Image
-                          src={image}
-                          alt={`${product.name} thumbnail ${index + 1}`}
-                          width={90}
-                          height={90}
-                          className="h-full w-full object-contain"
-                        />
-                      </button>
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
+    <Swiper
+      modules={[Thumbs, Navigation]}
+      onSwiper={setThumbsSwiper}
+      watchSlidesProgress
+      navigation={
+        productImages.length > 5
+          ? {
+              prevEl: ".thumb-prev",
+              nextEl: ".thumb-next",
+            }
 
-                {/* Right Arrow */}
-                {productImages.length > 5 && (
-                  <button
-                    type="button"
-                    className="thumb-next absolute right-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
-                    aria-label="Next thumbnails"
-                  >
-                    <span className="text-[36px] cursor-pointer font-light leading-none">
-                      ›
-                    </span>
-                  </button>
-                )}
-              </div>
-            )}
+          : false
+
+      }
+      slidesPerView="auto"
+      spaceBetween={12}
+      className="gallery-thumbs"
+      loop={false}
+      
+      breakpoints={{
+
+        320: {
+          slidesPerView: 3,
+          spaceBetween: 8,
+        },
+        480: {
+          slidesPerView: 4,
+          spaceBetween: 10,
+        },
+        768: {
+          slidesPerView: 5,
+          spaceBetween: 12,
+        },
+      }}
+    >
+      {productImages.map((image, index) => (
+        <SwiperSlide
+          key={`thumb-${image}-${index}`}
+          className="!w-[78px] !h-auto"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedImage(index);
+              thumbsSwiper?.slideTo(index);
+            }}
+            className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
+              selectedImage === index
+                ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
+                : "border-[#e5e5e5] hover:border-[#777]"
+            }`}
+          >
+            <Image
+              src={image}
+              alt={`${product.name} thumbnail ${index + 1}`}
+              width={90}
+              height={90}
+              className="h-full w-full object-contain"
+            />
+          </button>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+
+    {/* Right Arrow */}
+    {productImages.length > 5 && (
+      <button
+        type="button"
+        className="thumb-next absolute right-0 top-1/2 z-10 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center bg-transparent text-black transition-opacity hover:opacity-50"
+        aria-label="Next thumbnails"
+      >
+        <span className="cursor-pointer text-[36px] font-light leading-none">
+          ›
+        </span>
+      </button>
+    )}
+  </div>
+)}
+
 
             {/* WISHLIST BUTTON - BELOW THUMBNAILS */}
             <div className="mt-[30px] flex justify-end ">

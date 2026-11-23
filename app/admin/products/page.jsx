@@ -1052,7 +1052,7 @@ export default function ProductsPage() {
         ? savedPackOptions
 
         : (legacyPackNames.length
-          
+
             ? legacyPackNames
             : item.colors?.length
               ? ["Single"]
