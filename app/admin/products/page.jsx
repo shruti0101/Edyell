@@ -716,6 +716,35 @@ export default function ProductsPage() {
     }
   };
 
+  const uploadVariantImage = async (file, onUploaded) => {
+    if (!file) return;
+
+    try {
+      setUploading(true);
+
+      const formData = new FormData();
+      formData.append("files", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+
+      if (!data.success || !data.urls?.[0]) {
+        throw new Error(data.message || "Upload failed");
+      }
+
+      onUploaded(data.urls[0]);
+      toast.success("Variant image uploaded");
+    } catch (error) {
+      console.error(error);
+      toast.error(error.message || "Variant image upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   // UPLOAD PRODUCT DETAIL IMAGES
 
   const uploadDetailImages = async (files) => {
@@ -884,6 +913,8 @@ export default function ProductsPage() {
                 ),
             ) || `Pack ${prev.packOptions.length + 1}`,
           price: "",
+          oldPrice: "",
+          image: "",
           colors: [],
         },
       ],
@@ -917,7 +948,13 @@ export default function ProductsPage() {
               ...option,
               colors: [
                 ...option.colors,
-                { name: "", value: "#000000", image: "", price: "" },
+                {
+                  name: "",
+                  value: "#000000",
+                  image: "",
+                  price: "",
+                  oldPrice: "",
+                },
               ],
             }
           : option,
@@ -1080,9 +1117,11 @@ export default function ProductsPage() {
         ...option,
         name: option.name || "",
         price: option.price == null ? "" : String(option.price),
+        oldPrice: option.oldPrice == null ? "" : String(option.oldPrice),
         colors: (option.colors || []).map((color) => ({
           ...color,
           price: color.price == null ? "" : String(color.price),
+          oldPrice: color.oldPrice == null ? "" : String(color.oldPrice),
         })),
       })),
       accessoryAvailable: item.accessoryAvailable === true,
@@ -1183,6 +1222,15 @@ export default function ProductsPage() {
         return toast.error(`Enter a valid price for ${option.name}.`);
       }
 
+      if (
+        option.oldPrice !== "" &&
+        option.oldPrice != null &&
+        (!Number.isFinite(Number(option.oldPrice)) ||
+          Number(option.oldPrice) < 0)
+      ) {
+        return toast.error(`Enter a valid old price for ${option.name}.`);
+      }
+
       for (const color of option.colors) {
         if (!color.name.trim()) {
           return toast.error(`Enter a color name for ${option.name}.`);
@@ -1195,6 +1243,16 @@ export default function ProductsPage() {
         ) {
           return toast.error(
             `Enter a valid selling price for ${color.name} in ${option.name}.`,
+          );
+        }
+        if (
+          color.oldPrice !== "" &&
+          color.oldPrice != null &&
+          (!Number.isFinite(Number(color.oldPrice)) ||
+            Number(color.oldPrice) < 0)
+        ) {
+          return toast.error(
+            `Enter a valid old price for ${color.name} in ${option.name}.`,
           );
         }
       }
@@ -1214,10 +1272,18 @@ export default function ProductsPage() {
             option.price === "" || option.price == null
               ? null
               : Number(option.price),
+          oldPrice:
+            option.oldPrice === "" || option.oldPrice == null
+              ? null
+              : Number(option.oldPrice),
           colors: option.colors.map((color) => ({
             ...color,
             name: color.name.trim(),
             price: Number(color.price),
+            oldPrice:
+              color.oldPrice === "" || color.oldPrice == null
+                ? null
+                : Number(color.oldPrice),
           })),
         })),
         accessoryAvailable: product.accessoryAvailable === true,
@@ -1568,7 +1634,7 @@ export default function ProductsPage() {
                       key={option._id || packIndex}
                       className="rounded border border-[#e5e5e5] p-4"
                     >
-                      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]">
+                      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
                         <Input
                           label="Pack Name"
                           value={option.name}
@@ -1588,6 +1654,17 @@ export default function ProductsPage() {
                           }
                           placeholder="Uses product price"
                         />
+                        <Input
+                          label="Pack Old Price (₹)"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={option.oldPrice}
+                          onChange={(value) =>
+                            updatePackOption(packIndex, "oldPrice", value)
+                          }
+                          placeholder="Optional"
+                        />
                         <button
                           type="button"
                           aria-label={`Remove ${option.name || "pack"} option`}
@@ -1598,11 +1675,45 @@ export default function ProductsPage() {
                         </button>
                       </div>
 
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        {option.image && (
+                          <img
+                            src={option.image}
+                            alt={`${option.name || "Pack"} pack`}
+                            className="h-16 w-16 rounded border border-[#e5e5e5] bg-white object-contain"
+                          />
+                        )}
+                        <label className="cursor-pointer border border-[#ddd] px-4 py-2 text-[12px] hover:border-black">
+                          {option.image ? "Change pack image" : "Upload pack image"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={uploading}
+                            onChange={(event) => {
+                              uploadVariantImage(event.target.files?.[0], (url) =>
+                                updatePackOption(packIndex, "image", url),
+                              );
+                              event.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {option.image && (
+                          <button
+                            type="button"
+                            onClick={() => updatePackOption(packIndex, "image", "")}
+                            className="text-[12px] text-red-500 hover:underline"
+                          >
+                            Remove pack image
+                          </button>
+                        )}
+                      </div>
+
                       <div className="mt-4 space-y-3">
                         {option.colors.map((color, colorIndex) => (
                           <div
                             key={color._id || colorIndex}
-                            className="grid grid-cols-1 items-end gap-3 rounded bg-[#fafafa] p-3 md:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_44px]"
+                            className="grid grid-cols-1 items-end gap-3 rounded bg-[#fafafa] p-3 md:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
                           >
                             <Input
                               label="Color Name"
@@ -1651,6 +1762,56 @@ export default function ProductsPage() {
                               }
                               placeholder="250"
                             />
+                            <Input
+                              label="Old Price (₹)"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={color.oldPrice}
+                              onChange={(value) =>
+                                updatePackColor(
+                                  packIndex,
+                                  colorIndex,
+                                  "oldPrice",
+                                  value,
+                                )
+                              }
+                              placeholder="Optional"
+                            />
+                            <div>
+                              <span className="mb-2 block text-[12px] font-semibold">
+                                Color Image
+                              </span>
+                              {color.image && (
+                                <img
+                                  src={color.image}
+                                  alt={`${color.name || "Color"} ${option.name || "pack"}`}
+                                  className="mb-2 h-12 w-12 rounded border border-[#e5e5e5] bg-white object-contain"
+                                />
+                              )}
+                              <label className="block cursor-pointer text-[12px] underline hover:text-[#DA291C]">
+                                {color.image ? "Change image" : "Upload image"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  disabled={uploading}
+                                  onChange={(event) => {
+                                    uploadVariantImage(
+                                      event.target.files?.[0],
+                                      (url) =>
+                                        updatePackColor(
+                                          packIndex,
+                                          colorIndex,
+                                          "image",
+                                          url,
+                                        ),
+                                    );
+                                    event.target.value = "";
+                                  }}
+                                />
+                              </label>
+                            </div>
                             <button
                               type="button"
                               aria-label={`Remove ${color.name || "color"} from ${option.name || "pack"}`}
@@ -1856,69 +2017,12 @@ export default function ProductsPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-[#eee] pt-5">
-                  <h3 className="mb-3 text-[13px] font-semibold text-[#333]">
-                    Custom bundle images
-                  </h3>
-                  <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-[#ccc] bg-[#fafafa] hover:border-[#DA291C]">
-                    <Upload size={24} className="text-[#888]" />
-                    <p className="mt-3 text-[13px] font-medium">
-                      {uploading
-                        ? "Uploading..."
-                        : "Click to upload bundle images"}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#999]">
-                      PNG, JPG, WEBP
-                    </p>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                      disabled={uploading}
-                      onChange={(e) =>
-                        uploadFrequentlyBoughtImages(e.target.files)
-                      }
-                    />
-                  </label>
+              
+              </Section>
 
-                  {product.frequentlyBoughtImages?.length > 0 && (
-                    <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                      {product.frequentlyBoughtImages.map((image, index) => (
-                        <div
-                          key={`${image}-${index}`}
-                          className="group relative overflow-hidden border border-[#ddd] bg-[#f7f7f7]"
-                        >
-                          <img
-                            src={image}
-                            alt=""
-                            className="h-[140px] w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setProduct((prev) => ({
-                                ...prev,
-                                frequentlyBoughtImages:
-                                  prev.frequentlyBoughtImages.filter(
-                                    (_, i) => i !== index,
-                                  ),
-                              }))
-                            }
-                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black text-white"
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Section>-
-
-              {/* =====================================================
+              {/* 
     PRODUCT DETAIL IMAGES
-===================================================== */}
+ */}
 
               <Section
                 title="Product Detail Images"
@@ -2028,9 +2132,14 @@ export default function ProductsPage() {
                   </div>
                 )}
 
+
+
               </Section>
 
               {/* FILTERS */}
+
+
+           <h2 className="text-[18px] font-semibold text-[#333]"> Add Specifications</h2>
 
               <div className="space-y-3">
                 {product.specificationGroups.map((group) => (
@@ -2082,8 +2191,9 @@ export default function ProductsPage() {
                 description="Add product description and marketing content."
               >
                 <div className="space-y-5 ">
-                  {/* <TextArea
-                    label="Short Description"
+                  <TextArea
+               
+                    label=" Description"
                     value={
                       product.shortDescription
                     }
@@ -2093,23 +2203,18 @@ export default function ProductsPage() {
                         value
                       )
                     }
-                    placeholder="Short product description..."
-                    rows={3}
-                  /> */}
-
-                  <TextArea
-                    label="Full Description"
-                    value={product.shortDescription}
-                    onChange={(value) => updateProduct("description", value)}
-                    placeholder="Complete product description..."
+                    placeholder=" product description..."
                     rows={15}
                   />
+
+                 
                 </div>
+                 
               </Section>
 
               {/* FEATURES */}
 
-              <Section
+              {/* <Section
                 title="Product Features"
                 description="Add feature bullet points."
               >
@@ -2122,7 +2227,7 @@ export default function ProductsPage() {
                   onRemove={(index) => removeArrayItem("features", index)}
                   placeholder="50mm Graphene Vibrating Unit"
                 />
-              </Section>
+              </Section> */}
 
               {/* INCLUDED */}
 
@@ -2143,56 +2248,7 @@ export default function ProductsPage() {
 
               {/* SPECIFICATIONS */}
 
-              <Section
-                title="Specifications"
-                description="Add technical specifications."
-              >
-                <div className="space-y-3">
-                  {product.specifications.map((item, index) => (
-                    <div
-                      key={index}
-                      className="grid grid-cols-[1fr_1fr_40px] gap-3"
-                    >
-                      <input
-                        value={item.label}
-                        onChange={(e) =>
-                          updateSpecification(index, "label", e.target.value)
-                        }
-                        placeholder="Battery"
-                        className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
-                      />
-
-                      <input
-                        value={item.value}
-                        onChange={(e) =>
-                          updateSpecification(index, "value", e.target.value)
-                        }
-                        placeholder="1000mAh"
-                        className="h-[44px] rounded border border-[#ddd] px-3 text-[13px] outline-none"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => removeSpecification(index)}
-                        className="flex items-center justify-center bg-red-50 text-red-500"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-
-
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={addSpecification}
-                  className="mt-4 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px]"
-                >
-                  <Plus size={14} />
-                  Add Specification
-                </button>
-              </Section>
+          
 
               <Section
                 title="Customer Reviews"

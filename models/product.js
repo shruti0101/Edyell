@@ -86,6 +86,17 @@ const ProductSchema = new mongoose.Schema(
           default: null,
         },
 
+        oldPrice: {
+          type: Number,
+          min: 0,
+          default: null,
+        },
+
+        image: {
+          type: String,
+          default: "",
+        },
+
         colors: [
           {
             name: {
@@ -108,6 +119,12 @@ const ProductSchema = new mongoose.Schema(
               type: Number,
               min: 0,
               default: undefined,
+            },
+
+            oldPrice: {
+              type: Number,
+              min: 0,
+              default: null,
             },
           },
         ],
@@ -229,6 +246,12 @@ detailImages: {
           type: Number,
           min: 0,
           default: undefined,
+        },
+
+        oldPrice: {
+          type: Number,
+          min: 0,
+          default: null,
         },
       },
     ],

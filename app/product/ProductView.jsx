@@ -27,6 +27,7 @@ import { addItem, openCart, toggleItem } from "@/lib/store";
 import {
   getAvailableColors,
   getAvailablePacks,
+  getColorOldPrice,
   getColorPrice,
   getPackPrice,
 } from "@/lib/product-pricing";
@@ -81,7 +82,6 @@ export default function ProductView({ slug }) {
   const [selectedColorId, setSelectedColorId] = useState("");
   const [selectedPackName, setSelectedPackName] = useState("");
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
-  const [productSwiper, setProductSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState("description");
   const [selectedBundleItems, setSelectedBundleItems] = useState([]);
@@ -277,24 +277,24 @@ export default function ProductView({ slug }) {
   const productImages = useMemo(() => {
     if (!product) return [];
 
+    const selectedPack = product.packOptions?.find(
+      (pack) => pack.name?.trim() === selectedPackName,
+    );
+    const packColors = getAvailableColors(product, selectedPackName);
+    const selectedColor =
+      packColors.find((color) => getColorKey(color) === selectedColorId) ||
+      packColors[0];
     const images = [
+      selectedColor?.image,
+      selectedPack?.image,
+      ...packColors.map((color) => color.image),
       product.mainImage,
       product.image,
       ...(Array.isArray(product.images) ? product.images : []),
-      ...(Array.isArray(product.colors)
-        ? product.colors.map((color) => color.image)
-        : []),
-      ...(Array.isArray(product.packOptions)
-        ? product.packOptions.flatMap((pack) =>
-            Array.isArray(pack.colors)
-              ? pack.colors.map((color) => color.image)
-              : [],
-          )
-        : []),
     ].filter(Boolean);
 
     return [...new Set(images)];
-  }, [product]);
+  }, [product, selectedColorId, selectedPackName]);
 
   const reviewsPerPage = 5;
   const reviewPageCount = Math.max(
@@ -544,13 +544,20 @@ export default function ProductView({ slug }) {
   }
 
   const availableColors = getAvailableColors(product, selectedPackName);
+  const selectedPack = product.packOptions?.find(
+    (pack) => pack.name?.trim() === selectedPackName,
+  );
   const selectedColor =
     availableColors.find((color) => getColorKey(color) === selectedColorId) ||
     availableColors[0] ||
     null;
   const selectedPrice = getColorPrice(product, selectedColor, selectedPackName);
+  const selectedOldPrice = getColorOldPrice(
+    product,
+    selectedColor,
+    selectedPackName,
+  );
   const availablePacks = getAvailablePacks(product);
-
   const productDetailImages = product.detailImages || [];
   const visibleSpecifications = [
     ...(product.specificationGroups || [])
@@ -622,13 +629,20 @@ export default function ProductView({ slug }) {
       const packName = isCurrentProduct
         ? selectedPackName
         : getAvailablePacks(item)[0] || "";
-      const image =
-        isCurrentProduct && selectedColor?.image
-          ? selectedColor.image
-          : item.mainImage ||
-            item.image ||
-            item.images?.[0] ||
-            "/singleprod/1.png";
+      const currentPack = isCurrentProduct
+        ? item.packOptions?.find(
+            (pack) => pack.name?.trim() === selectedPackName,
+          )
+        : null;
+      const image = isCurrentProduct
+        ? selectedColor?.image ||
+          currentPack?.image ||
+          productImages[0] ||
+          "/singleprod/1.png"
+        : item.mainImage ||
+          item.image ||
+          item.images?.[0] ||
+          "/singleprod/1.png";
       const color = isCurrentProduct ? selectedColor : null;
 
       dispatch(
@@ -664,8 +678,8 @@ export default function ProductView({ slug }) {
           <div className="min-w-0">
             <div className="group relative overflow-hidden ">
               <Swiper
+                key={`${selectedPackName}-${selectedColorId}`}
                 modules={[Navigation, Thumbs, Autoplay]}
-                onSwiper={setProductSwiper}
                 thumbs={{
                   swiper:
                     thumbsSwiper && !thumbsSwiper.destroyed
@@ -861,13 +875,11 @@ export default function ProductView({ slug }) {
                 ₹{selectedPrice.toFixed(2)}
               </span>
 
-              {product.oldPrice !== "" &&
-                product.oldPrice != null &&
-                Number(product.oldPrice) > 0 && (
-                  <span className="text-[20px] text-[#464646] line-through">
-                    ₹{Number(product.oldPrice).toFixed(2)}
-                  </span>
-                )}
+              {selectedOldPrice > 0 && (
+                <span className="text-[20px] text-[#464646] line-through">
+                  ₹{selectedOldPrice.toFixed(2)}
+                </span>
+              )}
             </div>
 
             {/* pack */}
@@ -893,6 +905,7 @@ export default function ProductView({ slug }) {
                         aria-pressed={isSelected}
                         onClick={() => {
                           setSelectedPackName(packName);
+                          setSelectedImage(0);
                           const colors = getAvailableColors(product, packName);
                           setSelectedColorId(
                             colors.length ? getColorKey(colors[0]) : "",
@@ -936,10 +949,7 @@ export default function ProductView({ slug }) {
             aria-pressed={isSelected}
             onClick={() => {
               setSelectedColorId(getColorKey(color));
-              const imageIndex = productImages.indexOf(color.image);
-              if (imageIndex >= 0) {
-                productSwiper?.slideToLoop(imageIndex);
-              }
+              setSelectedImage(0);
             }}
          className={`flex min-w-[60px] capitalize items-center justify-center border px-3 py-3 text-center transition ${
   isSelected
@@ -1014,6 +1024,7 @@ export default function ProductView({ slug }) {
                       ),
                       image:
                         selectedColor?.image ||
+                        selectedPack?.image ||
                         productImages[0] ||
                         "/singleprod/1.png",
                       ...(selectedColor
@@ -1095,6 +1106,7 @@ export default function ProductView({ slug }) {
 
               {/* WHAT'S INCLUDED */}
 
+
               <div className="border-b border-[#ddd]">
                 <button
                   type="button"
@@ -1145,6 +1157,9 @@ export default function ProductView({ slug }) {
                   </div>
                 )}
               </div>
+
+
+            
 
               <div className="border-b border-[#ddd]">
                 <button
