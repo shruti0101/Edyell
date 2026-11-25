@@ -36,7 +36,7 @@ const benefits = [
   {
     image: "/icons/Ellipse 1.png",
     title: "FREE SHIPPING",
-    text: "Orders Over $99",
+    text: "Free Shipping on All Orders",
   },
   {
     image: "/icons/Ellipse 2.png",
@@ -61,6 +61,33 @@ const getColorKey = (color) =>
 const getCartVariantId = (packName, color) =>
   JSON.stringify([packName, color ? getColorKey(color) : ""]);
 
+const getProductGalleryImages = (product) => {
+  if (!product) return [];
+
+  const variantImages =
+    Array.isArray(product.packOptions) && product.packOptions.length > 0
+      ? product.packOptions.flatMap((pack) => [
+          pack.image,
+          ...(Array.isArray(pack.colors)
+            ? pack.colors.map((color) => color.image)
+            : []),
+        ])
+      : (Array.isArray(product.colors) ? product.colors : []).map(
+          (color) => color.image,
+        );
+
+  return [
+    ...new Set(
+      [
+        product.mainImage,
+        product.image,
+        ...(Array.isArray(product.images) ? product.images : []),
+        ...variantImages,
+      ].filter(Boolean),
+    ),
+  ];
+};
+
 export default function ProductView({ slug }) {
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -77,13 +104,13 @@ export default function ProductView({ slug }) {
   const [reviewPage, setReviewPage] = useState(1);
   const dispatch = useDispatch();
   const wishlist = useSelector((state) => state.wishlist);
-
+  const [mainSwiper, setMainSwiper] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColorId, setSelectedColorId] = useState("");
   const [selectedPackName, setSelectedPackName] = useState("");
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [openAccordion, setOpenAccordion] = useState("description");
+const [openAccordion, setOpenAccordion] = useState("information");
   const [selectedBundleItems, setSelectedBundleItems] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
@@ -120,6 +147,14 @@ export default function ProductView({ slug }) {
         setSelectedPackName(packName);
         const colors = getAvailableColors(item, packName);
         setSelectedColorId(colors.length ? getColorKey(colors[0]) : "");
+        const selectedPack = item?.packOptions?.find(
+          (pack) => pack.name?.trim() === packName,
+        );
+        const initialImage = colors[0]?.image || selectedPack?.image;
+        const initialImageIndex = getProductGalleryImages(item).indexOf(
+          initialImage,
+        );
+        setSelectedImage(Math.max(initialImageIndex, 0));
 
         if (item) {
           const reviewsRes = await fetch(`/api/products/${item._id}/reviews`, {
@@ -221,15 +256,20 @@ export default function ProductView({ slug }) {
         const uploadData = new FormData();
         uploadData.append("files", reviewPhoto);
 
+
         const uploadResponse = await fetch("/api/upload", {
           method: "POST",
           body: uploadData,
         });
+
         const uploadResult = await uploadResponse.json();
+
 
         if (!uploadResponse.ok || !uploadResult.urls?.[0]) {
           throw new Error(uploadResult.message || "Photo upload failed");
         }
+
+        
 
         photo = uploadResult.urls[0];
       }
@@ -274,27 +314,18 @@ export default function ProductView({ slug }) {
     setReviewPhotoPreview(URL.createObjectURL(file));
   };
 
-  const productImages = useMemo(() => {
-    if (!product) return [];
+  const productImages = useMemo(
+    () => getProductGalleryImages(product),
+    [product],
+  );
 
-    const selectedPack = product.packOptions?.find(
-      (pack) => pack.name?.trim() === selectedPackName,
-    );
-    const packColors = getAvailableColors(product, selectedPackName);
-    const selectedColor =
-      packColors.find((color) => getColorKey(color) === selectedColorId) ||
-      packColors[0];
-    const images = [
-      selectedColor?.image,
-      selectedPack?.image,
-      ...packColors.map((color) => color.image),
-      product.mainImage,
-      product.image,
-      ...(Array.isArray(product.images) ? product.images : []),
-    ].filter(Boolean);
+  const showVariantImage = (image) => {
+    const imageIndex = image ? productImages.indexOf(image) : -1;
+    const nextIndex = imageIndex >= 0 ? imageIndex : 0;
 
-    return [...new Set(images)];
-  }, [product, selectedColorId, selectedPackName]);
+    setSelectedImage(nextIndex);
+    mainSwiper?.slideToLoop(nextIndex);
+  };
 
   const reviewsPerPage = 5;
   const reviewPageCount = Math.max(
@@ -677,33 +708,35 @@ export default function ProductView({ slug }) {
         <div className="grid grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
           <div className="min-w-0">
             <div className="group relative overflow-hidden ">
-              <Swiper
-                key={`${selectedPackName}-${selectedColorId}`}
-                modules={[Navigation, Thumbs, Autoplay]}
-                thumbs={{
-                  swiper:
-                    thumbsSwiper && !thumbsSwiper.destroyed
-                      ? thumbsSwiper
-                      : null,
-                }}
-                navigation={{
-                  prevEl: ".gallery-prev",
-                  nextEl: ".gallery-next",
-                }}
-                autoplay={
-                  productImages.length > 1
-                    ? {
-                        delay: 3500,
-                        disableOnInteraction: false,
-                      }
-                    : false
-                }
-                loop={productImages.length > 1}
-                slidesPerView={1}
-                spaceBetween={0}
-                onSlideChange={(swiper) => setSelectedImage(swiper.realIndex)}
-                className="w-full"
-              >
+            <Swiper
+  key={product._id || product.slug}
+  modules={[Navigation, Thumbs, Autoplay]}
+  onSwiper={setMainSwiper}
+  initialSlide={selectedImage}
+  thumbs={{
+    swiper:
+      thumbsSwiper && !thumbsSwiper.destroyed
+        ? thumbsSwiper
+        : null,
+  }}
+  navigation={{
+    prevEl: ".gallery-prev",
+    nextEl: ".gallery-next",
+  }}
+  autoplay={
+    productImages.length > 1
+      ? {
+          delay: 3500,
+          disableOnInteraction: false,
+        }
+      : false
+  }
+  loop={productImages.length > 1}
+  slidesPerView={1}
+  spaceBetween={0}
+  onSlideChange={(swiper) => setSelectedImage(swiper.realIndex)}
+  className="w-full"
+>
                 {productImages.map((image, index) => (
                   <SwiperSlide key={`${image}-${index}`}>
                     <div className="flex aspect-square w-full  items-center justify-center overflow-hidden ">
@@ -737,41 +770,29 @@ export default function ProductView({ slug }) {
       </button>
     )}
 
-    <Swiper
-      modules={[Thumbs, Navigation]}
-      onSwiper={setThumbsSwiper}
-      watchSlidesProgress
-      navigation={
-        productImages.length > 5
-          ? {
-              prevEl: ".thumb-prev",
-              nextEl: ".thumb-next",
-            }
-
-          : false
-
-      }
-      slidesPerView="auto"
-      spaceBetween={12}
-      className="gallery-thumbs"
-      loop={false}
-      
-      breakpoints={{
-
-        320: {
-          slidesPerView: 3,
-          spaceBetween: 8,
-        },
-        480: {
-          slidesPerView: 4,
-          spaceBetween: 10,
-        },
-        768: {
-          slidesPerView: 5,
-          spaceBetween: 12,
-        },
-      }}
-    >
+   <Swiper
+  modules={[Navigation, Thumbs]}
+  onSwiper={setThumbsSwiper}
+  watchSlidesProgress
+  navigation={
+    productImages.length > 5
+      ? {
+          prevEl: ".thumb-prev",
+          nextEl: ".thumb-next",
+        }
+      : false
+  }
+  slidesPerView="auto"
+  spaceBetween={12}
+  className="gallery-thumbs"
+  loop={productImages.length > 5}
+  loopAddBlankSlides={false}
+  breakpoints={{
+    320: { slidesPerView: 3, spaceBetween: 8 },
+    480: { slidesPerView: 4, spaceBetween: 10 },
+    768: { slidesPerView: 5, spaceBetween: 12 },
+  }}
+>
       {productImages.map((image, index) => (
         <SwiperSlide
           key={`thumb-${image}-${index}`}
@@ -779,10 +800,6 @@ export default function ProductView({ slug }) {
         >
           <button
             type="button"
-            onClick={() => {
-              setSelectedImage(index);
-              thumbsSwiper?.slideTo(index);
-            }}
             className={`relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-200 ${
               selectedImage === index
                 ? "border-black shadow-[0_8px_18px_rgba(17,17,17,0.08)]"
@@ -904,11 +921,17 @@ export default function ProductView({ slug }) {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => {
-                          setSelectedPackName(packName);
-                          setSelectedImage(0);
+                          const nextPack = product.packOptions?.find(
+                            (option) => option.name?.trim() === packName,
+                          );
                           const colors = getAvailableColors(product, packName);
+                          const nextColor = colors[0];
+                          setSelectedPackName(packName);
                           setSelectedColorId(
-                            colors.length ? getColorKey(colors[0]) : "",
+                            nextColor ? getColorKey(nextColor) : "",
+                          );
+                          showVariantImage(
+                            nextColor?.image || nextPack?.image,
                           );
                         }}
                         className={`flex min-w-[60px] flex-col border px-4 py-[16px] text-left transition ${
@@ -949,7 +972,7 @@ export default function ProductView({ slug }) {
             aria-pressed={isSelected}
             onClick={() => {
               setSelectedColorId(getColorKey(color));
-              setSelectedImage(0);
+              showVariantImage(color.image || selectedPack?.image);
             }}
          className={`flex min-w-[60px] capitalize items-center justify-center border px-3 py-3 text-center transition ${
   isSelected
@@ -1048,7 +1071,7 @@ export default function ProductView({ slug }) {
               {!product.outOfStock && (
                 <>
                   <span className="text-[18px] leading-none">•</span>
-                  <span>₹{selectedPrice.toFixed(2)}</span>
+                  <span>Subtotal ₹{(selectedPrice * quantity).toFixed(2)}</span>
                 </>
               )}
             </button>
@@ -1074,6 +1097,8 @@ export default function ProductView({ slug }) {
                   }
                   className="flex w-full items-center justify-between py-[17px] text-left"
                 >
+
+                  
                   <span className="text-[18px] font-semibold text-[#4E4E4E]">
                     Description
                   </span>
@@ -1095,11 +1120,15 @@ export default function ProductView({ slug }) {
 
                 {openAccordion === "description" && (
                   <div className="pb-[20px] pr-[10px]">
-                    <p className="text-[18px] font-normal leading-[26px] text-[#4E4E4E]">
-                      {product.shortDescription ||
-                        product.description ||
-                        "Premium motorcycle communication headset designed for clear sound, reliable connectivity and comfortable long rides."}
-                    </p>
+                    <div
+                      className="text-[18px] font-normal leading-[26px] text-[#4E4E4E] [&_h2]:text-[24px] [&_h2]:font-semibold [&_h3]:text-[21px] [&_h3]:font-semibold [&_h4]:text-[19px] [&_h4]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:underline [&_a]:text-[#DA291C]"
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          product.shortDescription ||
+                          product.description ||
+                          "<p>Premium motorcycle communication headset designed for clear sound, reliable connectivity and comfortable long rides.</p>",
+                      }}
+                    />
                   </div>
                 )}
               </div>
@@ -1239,7 +1268,7 @@ export default function ProductView({ slug }) {
 
               <p className="text-[18px] font-semibold text-[#353535]">
                 {item.title}
-              </p>
+              </p>  
 
               <p className="mt-[3px] text-[16px] text-[#7c5454]">{item.text}</p>
             </div>

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { v4 as uuid } from "uuid";
+import JoditEditor from "jodit-react";
+import Link from "next/link";
 
 import {
   Plus,
@@ -471,6 +473,55 @@ function TextArea({ label, value, onChange, placeholder, rows = 5 }) {
         placeholder={placeholder}
         className="w-full resize-none rounded-[4px] border border-[#ddd] bg-white p-3 text-[13px] outline-none transition focus:border-[#DA291C]"
       />
+    </div>
+  );
+}
+
+function RichTextEditor({ label, value, onChange, placeholder }) {
+  const config = useMemo(
+    () => ({
+      readonly: false,
+      placeholder: placeholder || "Enter product description...",
+      height: 360,
+      toolbarAdaptive: false,
+      buttons: [
+        "bold",
+        "italic",
+        "underline",
+        "strikethrough",
+        "|",
+        "ul",
+        "ol",
+        "|",
+        "paragraph",
+        "h2",
+        "h3",
+        "h4",
+        "|",
+        "align",
+        "link",
+        "undo",
+        "redo",
+      ],
+      showCharsCounter: false,
+      showWordsCounter: true,
+      showXPathInStatusbar: false,
+    }),
+    [placeholder],
+  );
+
+  return (
+    <div>
+      <label className="mb-2 block text-[12px] font-semibold text-[#333]">
+        {label}
+      </label>
+      <div className="overflow-hidden rounded-[4px] border border-[#ddd] bg-white [&_.jodit-wysiwyg]:min-h-[280px]">
+        <JoditEditor
+          value={value || ""}
+          config={config}
+          onChange={onChange}
+        />
+      </div>
     </div>
   );
 }
@@ -2191,20 +2242,13 @@ export default function ProductsPage() {
                 description="Add product description and marketing content."
               >
                 <div className="space-y-5 ">
-                  <TextArea
-               
-                    label=" Description"
-                    value={
-                      product.shortDescription
-                    }
+                  <RichTextEditor
+                    label="Description"
+                    value={product.shortDescription}
                     onChange={(value) =>
-                      updateProduct(
-                        "shortDescription",
-                        value
-                      )
+                      updateProduct("shortDescription", value)
                     }
-                    placeholder=" product description..."
-                    rows={15}
+                    placeholder="Enter a formatted product description..."
                   />
 
                  
@@ -2212,7 +2256,7 @@ export default function ProductsPage() {
                  
               </Section>
 
-              {/* FEATURES */}
+           
 
               {/* <Section
                 title="Product Features"
@@ -2248,9 +2292,11 @@ export default function ProductsPage() {
 
               {/* SPECIFICATIONS */}
 
+
           
 
               <Section
+              
                 title="Customer Reviews"
                 description="Approve, reject, edit, or delete customer ratings before they appear on the storefront."
               >
@@ -2326,6 +2372,10 @@ export default function ProductsPage() {
               </Section>
 
               {/* SEO */}
+              
+
+
+
 
               <Section
                 title="SEO"
@@ -2359,6 +2409,8 @@ export default function ProductsPage() {
             {/* 
                 RIGHT SIDEBAR
         */}
+
+
 
             <div className="space-y-6">
               {/* PUBLISH */}
@@ -2445,6 +2497,11 @@ export default function ProductsPage() {
                 </p>
               </Section>
             </div>
+
+
+
+
+
           </div>
         </div>
       )}
@@ -2533,38 +2590,54 @@ export default function ProductsPage() {
 
               <tbody>
                 {filteredProducts.map((item) => (
+
+
+
+
+
+
+
+
+
+
                   <tr
                     key={item._id}
                     className="border-b border-[#f2f2f2] last:border-0"
                   >
                     <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]">
-                          {item.mainImage || item.images?.[0] ? (
-                            <img
-                              src={item.mainImage || item.images?.[0]}
-                              alt=""
-                              className="h-full w-full object-contain p-1"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center">
-                              <ImageIcon size={18} className="text-[#ccc]" />
-                            </div>
-                          )}
-                        </div>
+                    <div className="flex items-center gap-3">
+  <Link
+    href={`/product/${item.slug || item._id}`}
+    className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]"
+  >
+    {item.mainImage || item.images?.[0] ? (
+      <img
+        src={item.mainImage || item.images?.[0]}
+        alt={item.name}
+        className="h-full w-full object-contain p-1"
+      />
+    ) : (
+      <div className="flex h-full items-center justify-center">
+        <ImageIcon size={18} className="text-[#ccc]" />
+      </div>
+    )}
+  </Link>
 
-                        <div>
-                          <p className="max-w-[260px] truncate text-[12px] font-medium">
-                            {item.name}
-                          </p>
+  <div>
+    <Link
+      href={`/product/${item.slug || item._id}`}
+      className="max-w-[260px] truncate text-[12px] font-medium hover:text-[#DA291C] transition-colors"
+    >
+      {item.name}
+    </Link>
 
-                          {item.hot && (
-                            <span className="text-[9px] text-[#DA291C]">
-                              HOT
-                            </span>
-                          )}
-                        </div>
-                      </div>
+    {item.hot && (
+      <span className="text-[9px] text-[#DA291C]">
+        HOT
+      </span>
+    )}
+  </div>
+</div>
                     </td>
 
                     <td className="px-5 py-4 text-[11px] text-[#555]">
@@ -2619,13 +2692,26 @@ export default function ProductsPage() {
                         </button>
                       </div>
                     </td>
+
                   </tr>
+
+
+
+
+
                 ))}
               </tbody>
+
+
             </table>
           </div>
         )}
       </div>
+
+
+
+
+
     </div>
   );
 }
@@ -2634,6 +2720,10 @@ export default function ProductsPage() {
 
 function Toggle({ label, checked, onChange }) {
   return (
+
+
+
+
     <div className="flex items-center justify-between rounded border border-[#eee] p-3">
       <span className="text-[11px] text-[#555]">{label}</span>
 
@@ -2663,7 +2753,14 @@ function Toggle({ label, checked, onChange }) {
           />
         </span>
       </button>
-    </div>
+
+
+
+    </div>  
+
+
+
+
   );
 }
 
