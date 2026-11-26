@@ -88,6 +88,104 @@ const getProductGalleryImages = (product) => {
   ];
 };
 
+const normalizeIncludedItems = (items) => {
+  if (!Array.isArray(items) || items.length === 0) return [];
+
+  const html =
+    items.length === 1
+      ? String(items[0] || "")
+      : `<ul>${items.map((item) => `<li>${item || ""}</li>`).join("")}</ul>`;
+  const parsed = new DOMParser().parseFromString(
+    `<div>${html}</div>`,
+    "text/html",
+  );
+  const container = parsed.body.firstElementChild;
+  if (!container) return items;
+
+  const splitLines = (content) =>
+    content
+      .split(/<br\s*\/?>/i)
+      .filter((line) => line.replace(/<[^>]*>/g, "").trim());
+
+  const appendLineItems = (list, node) => {
+    let lines = [];
+    if (node.nodeType === Node.TEXT_NODE) {
+      lines = node.textContent.split(/\r?\n/).filter((line) => line.trim());
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      lines =
+        node.tagName === "P" || node.tagName === "DIV"
+          ? splitLines(node.innerHTML)
+          : [node.outerHTML];
+    }
+
+    lines.forEach((line) => {
+      const listItem = parsed.createElement("li");
+      listItem.innerHTML = line;
+      list.append(listItem);
+    });
+  };
+
+  const rootLists = Array.from(container.children).filter(
+    (child) => child.tagName === "UL" || child.tagName === "OL",
+  );
+
+  if (rootLists.length === 0) {
+    const list = parsed.createElement("ul");
+    Array.from(container.childNodes).forEach((node) =>
+      appendLineItems(list, node),
+    );
+    container.replaceChildren(list);
+  } else {
+    Array.from(container.childNodes).forEach((node) => {
+      if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        (node.tagName === "UL" || node.tagName === "OL")
+      ) {
+        return;
+      }
+
+      appendLineItems(rootLists[0], node);
+    });
+  }
+
+  Array.from(container.querySelectorAll("ul, ol")).forEach((list) => {
+    Array.from(list.children)
+      .filter((child) => child.tagName === "LI")
+      .forEach((listItem) => {
+        const paragraphs = Array.from(listItem.children).filter(
+          (child) => child.tagName === "P",
+        );
+        const lines =
+          paragraphs.length > 0
+            ? paragraphs.flatMap((paragraph) =>
+                splitLines(paragraph.innerHTML),
+              )
+            : splitLines(listItem.innerHTML);
+        if (lines.length < 2) return;
+
+        const lineItems = lines.map((line) => {
+          const nextItem = parsed.createElement("li");
+          nextItem.innerHTML = line;
+          return nextItem;
+        });
+
+        if (paragraphs.length > 0) {
+          Array.from(listItem.children)
+            .filter((child) => child.tagName !== "P")
+            .forEach((child) =>
+              lineItems[lineItems.length - 1]?.append(child.cloneNode(true)),
+            );
+        }
+
+        if (lineItems.length > 0) {
+          listItem.replaceWith(...lineItems);
+        }
+      });
+  });
+
+  return [container.innerHTML];
+};
+
 export default function ProductView({ slug }) {
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -111,7 +209,6 @@ export default function ProductView({ slug }) {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [quantity, setQuantity] = useState(1);
 const [openAccordion, setOpenAccordion] = useState("information");
-  const [selectedBundleItems, setSelectedBundleItems] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
 
@@ -126,7 +223,9 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
         const data = await res.json();
 
-        const list = Array.isArray(data) ? data : [];
+        const list = Array.isArray(data)
+          ? data.filter((product) => product.active !== false)
+          : [];
         setAllProducts(list);
 
         const item =
@@ -141,7 +240,14 @@ const [openAccordion, setOpenAccordion] = useState("information");
               String(slug || "").toLowerCase(),
           );
 
-        setProduct(item || null);
+        setProduct(
+          item
+            ? {
+                ...item,
+                whatsIncluded: normalizeIncludedItems(item.whatsIncluded),
+              }
+            : null,
+        );
         setSelectedImage(0);
         const packName = getAvailablePacks(item)[0] || "";
         setSelectedPackName(packName);
@@ -207,20 +313,29 @@ const [openAccordion, setOpenAccordion] = useState("information");
           throw new Error("The product response was invalid.");
         }
 
+        const list = data.filter((product) => product.active !== false);
         const item =
-          data.find(
+          list.find(
             (product) =>
               String(product.slug || "").toLowerCase() ===
               String(slug || "").toLowerCase(),
           ) ||
-          data.find(
+          list.find(
             (product) =>
               String(product._id || "").toLowerCase() ===
               String(slug || "").toLowerCase(),
           );
 
-        if (!cancelled && item) {
-          setProduct(item);
+        if (!cancelled) {
+          setAllProducts(list);
+          setProduct(
+            item
+              ? {
+                  ...item,
+                  whatsIncluded: normalizeIncludedItems(item.whatsIncluded),
+                }
+              : null,
+          );
         }
       } catch (error) {
         if (!cancelled) {
@@ -324,7 +439,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
     const nextIndex = imageIndex >= 0 ? imageIndex : 0;
 
     setSelectedImage(nextIndex);
-    mainSwiper?.slideToLoop(nextIndex);
+
+
+
++
+   mainSwiper?.slideToLoop(nextIndex);
   };
 
   const reviewsPerPage = 5;
@@ -366,6 +485,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
               </div>
             </div>
 
+
             {/* RIGHT - PRODUCT DETAILS */}
             <div className="pt-[2px]">
               {/* PRODUCT NAME + WISHLIST */}
@@ -384,15 +504,40 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 <div className="h-[28px] w-[90px] rounded bg-white" />
               </div>
 
+
+
+
+
+
+
+
+
+<img src="./payment.png" alt="Payment Methods" className="h-auto w-full" />
+
+
+
+
+
+
+
               {/* PACK */}
               <div className="mt-[15px] h-[25px] w-[25%] rounded bg-white" />
-
+ 
+         
               {/* QUANTITY */}
               <div className="mt-[25px]">
                 <div className="mb-[8px] h-[15px] w-[60px] rounded bg-white" />
 
                 <div className="h-[38px] w-[115px] border border-[#eee] bg-white" />
               </div>
+
+
+
+   
+
+
+
+
 
               {/* ADD TO CART */}
               <div className="mt-[20px] h-[54px] w-full rounded bg-white" />
@@ -418,6 +563,35 @@ const [openAccordion, setOpenAccordion] = useState("information");
                   </div>
                 ))}
               </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              
             </div>
           </div>
         </section>
@@ -426,6 +600,9 @@ const [openAccordion, setOpenAccordion] = useState("information");
         <section className="mx-auto w-full max-w-[1450px] border-t border-[#eee] py-[32px]">
           <div className="grid animate-pulse grid-cols-2 gap-y-[30px] md:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
+
+
+
               <div
                 key={index}
                 className="flex flex-col items-center text-center"
@@ -471,6 +648,12 @@ const [openAccordion, setOpenAccordion] = useState("information");
           </div>
         </section>
 
+
+
+
+
+        
+
         {/* DETAIL IMAGES */}
         <section className="mx-auto w-full max-w-[1460px]">
           <div className="my-10 flex justify-center">
@@ -482,9 +665,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
               <div key={index} className="h-[500px] w-full bg-white" />
             ))}
           </div>
+
         </section>
 
         {/* RELATED PRODUCTS */}
+
         <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
           <div className="mb-[65px] flex flex-col items-center">
             <div className="h-[24px] w-[180px] animate-pulse rounded bg-white" />
@@ -519,6 +704,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
             {/* RATING */}
             <div className="mt-[15px] h-[70px] w-[180px] rounded bg-white" />
+    
 
             {/* REVIEW COUNT */}
             <div className="mt-[10px] h-[18px] w-[180px] rounded bg-white" />
@@ -623,82 +809,28 @@ const [openAccordion, setOpenAccordion] = useState("information");
     ? configuredBundleProducts
     : relatedProducts.slice(0, 2);
 
-  const toggleBundleItem = (productId) => {
-    setSelectedBundleItems((prev) =>
-      prev.includes(String(productId))
-        ? prev.filter((id) => id !== String(productId))
-        : [...prev, String(productId)],
+  const handleAddFrequentlyBoughtToCart = (item) => {
+    const packName = getAvailablePacks(item)[0] || "";
+
+    dispatch(
+
+      addItem({
+        item: {
+          id: item._id,
+          slug: item.slug,
+          name: item.name,
+          price: getColorPrice(item, null, packName),
+          image:
+            item.mainImage ||
+            item.image ||
+            item.images?.[0] ||
+            "/singleprod/1.png",
+          packName,
+          variantId: getCartVariantId(packName, null),
+        },
+        quantity: 1,
+      }),
     );
-  };
-
-  const bundleTotal = frequentlyBoughtProducts
-    .filter((item) => selectedBundleItems.includes(String(item._id)))
-    .reduce(
-      (total, item) =>
-        total +
-        (String(item._id) === String(product._id) && selectedColor
-          ? selectedPrice
-          : String(item._id) === String(product._id)
-            ? getPackPrice(item, selectedPackName)
-            : getPackPrice(item, getAvailablePacks(item)[0] || "")),
-      0,
-    );
-
-  const handleAddAllToCart = () => {
-    const selectedProducts = frequentlyBoughtProducts.filter(
-      (item) =>
-        selectedBundleItems.includes(String(item._id)) && !item.outOfStock,
-    );
-
-    if (!selectedProducts.length) {
-      window.alert("Please select at least one product.");
-      return;
-    }
-
-    selectedProducts.forEach((item) => {
-      const isCurrentProduct = String(item._id) === String(product._id);
-      const packName = isCurrentProduct
-        ? selectedPackName
-        : getAvailablePacks(item)[0] || "";
-      const currentPack = isCurrentProduct
-        ? item.packOptions?.find(
-            (pack) => pack.name?.trim() === selectedPackName,
-          )
-        : null;
-      const image = isCurrentProduct
-        ? selectedColor?.image ||
-          currentPack?.image ||
-          productImages[0] ||
-          "/singleprod/1.png"
-        : item.mainImage ||
-          item.image ||
-          item.images?.[0] ||
-          "/singleprod/1.png";
-      const color = isCurrentProduct ? selectedColor : null;
-
-      dispatch(
-        addItem({
-          item: {
-            id: item._id,
-            slug: item.slug,
-            name: item.name,
-            price: getColorPrice(item, color, packName),
-            image,
-            packName,
-            variantId: getCartVariantId(packName, color),
-            ...(color
-              ? {
-                  colorId: color._id ? String(color._id) : "",
-                  colorName: color.name,
-                  colorValue: color.value || "",
-                }
-              : {}),
-          },
-          quantity: 1,
-        }),
-      );
-    });
-
     dispatch(openCart());
   };
 
@@ -885,7 +1017,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
             </div> */}
 
-            {/* PRICE */}
+            
 
             <div className="mb-2 flex items-center gap-[12px]">
               <span className="text-[28px] font-semibold text-[#464646]">
@@ -990,6 +1122,19 @@ const [openAccordion, setOpenAccordion] = useState("information");
   </fieldset>
 )}
  
+
+
+
+
+  
+
+
+
+
+
+
+
+
             {/* QUANTITY */}
 
             {product.outOfStock && (
@@ -1000,6 +1145,20 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 Out of stock
               </p>
             )}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             <div className="mt-[20px]">
               <p className="mb-[8px] text-[12px] font-medium">Quantity</p>
@@ -1026,6 +1185,24 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 </button>
               </div>
             </div>
+
+
+
+
+
+ {/* Payment Methods */}
+            <div className="mt-[20px] flex items-start justify-start">
+              <Image
+                src="/payment.png"
+                alt="Payment Methods"
+                width={300}
+                height={106}
+                className="object-contain"
+              />
+            </div>
+
+
+
 
             {/* ADD TO CART */}
 
@@ -1091,6 +1268,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 <button
                   type="button"
                   onClick={() =>
+
                     setOpenAccordion(
                       openAccordion === "description" ? null : "description",
                     )
@@ -1106,6 +1284,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                   {openAccordion === "description" ? (
                     <ChevronDown
                       size={17}
+                      
                       strokeWidth={1.5}
                       className="text-[#444]"
                     />
@@ -1121,7 +1300,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 {openAccordion === "description" && (
                   <div className="pb-[20px] pr-[10px]">
                     <div
-                      className="text-[18px] font-normal leading-[26px] text-[#4E4E4E] [&_h2]:text-[24px] [&_h2]:font-semibold [&_h3]:text-[21px] [&_h3]:font-semibold [&_h4]:text-[19px] [&_h4]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:underline [&_a]:text-[#DA291C]"
+                      className="product-rich-content text-[18px] font-normal leading-[26px] text-[#4E4E4E] [&_h2]:text-[24px] [&_h2]:font-semibold [&_h3]:text-[21px] [&_h3]:font-semibold [&_h4]:text-[19px] [&_h4]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:underline [&_a]:text-[#DA291C]"
                       dangerouslySetInnerHTML={{
                         __html:
                           product.shortDescription ||
@@ -1168,16 +1347,24 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 {openAccordion === "included" && (
                   <div className="pb-[20px]">
                     {product.whatsIncluded?.length > 0 ? (
-                      <ul className="space-y-[8px] pl-[16px]">
-                        {product.whatsIncluded.map((item, index) => (
-                          <li
-                            key={index}
-                            className="list-disc text-[18px] font-normal leading-[26px] text-[#4E4E4E]"
-                          >
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="product-rich-content space-y-[8px] text-[18px] font-normal leading-[26px] text-[#4E4E4E] [&_a]:text-[#DA291C] [&_a]:underline [&_ol]:!list-decimal [&_ol]:pl-6 [&_ul]:!list-disc [&_ul]:pl-6">
+                        {product.whatsIncluded.map((item, index) =>
+                          /<(ul|ol)\b/i.test(item || "") ? (
+                            <div
+                              key={index}
+                              dangerouslySetInnerHTML={{ __html: item || "" }}
+                            />
+                          ) : (
+                            <ul key={index} className="list-disc pl-6">
+                              <li
+                                dangerouslySetInnerHTML={{
+                                  __html: item || "",
+                                }}
+                              />
+                            </ul>
+                          ),
+                        )}
+                      </div>
                     ) : (
                       <p className="text-[13px] leading-[1.7] text-[#555]">
                         Product contents will be updated soon.
@@ -1198,6 +1385,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                       openAccordion === "information" ? null : "information",
                     )
                   }
+
                   className="flex w-full items-center justify-between py-[17px] text-left"
                 >
                   <span className="text-[18px] font-semibold text-[#4E4E4E]">
@@ -1272,116 +1460,67 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
               <p className="mt-[3px] text-[16px] text-[#7c5454]">{item.text}</p>
             </div>
+
+
+
           ))}
         </div>
       </section>
 
-      {/* frequently bought together */}
-
       {frequentlyBoughtProducts.length > 0 && (
-      <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-[20px]">
-        <div className="mb-[38px] text-center">
-          <p className="mb-10 text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
-            Frequently bought together
-          </p>
+        <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-5">
+          <div className="mb-10 text-center">
+            <h2 className="text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
+              Frequently bought together
+            </h2>
+            <div className="mx-auto mt-5 h-px w-[34px] bg-[#ddd]" />
+          </div>
 
-          <div className="mx-auto mt-[38px] h-[1px] w-[34px] bg-[#ddd]" />
-        </div>
-
-        <div className="mt-20 flex w-full items-start gap-[25px]">
-          <div className="flex min-w-0 flex-1 items-start">
-            {frequentlyBoughtProducts.map((item, index) => {
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {frequentlyBoughtProducts.map((item) => {
               const image =
                 item.mainImage ||
                 item.image ||
                 item.images?.[0] ||
                 "/singleprod/1.png";
-
-              const itemId = String(item._id);
-
-              const isSelected = selectedBundleItems.includes(itemId);
+              const packName = getAvailablePacks(item)[0] || "";
+              const price = getColorPrice(item, null, packName);
 
               return (
-                <div
-                  key={item._id || index}
-                  className="flex min-w-0 flex-1 items-start"
+                <article
+                  key={item._id}
+                  className="flex min-w-0 flex-col border border-[#eee] bg-white p-3 sm:p-4"
                 >
-                  <div className="relative min-w-0 flex-1">
-                    <label
-                      className={`absolute left-0 top-0 z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center border bg-white ${
-                        isSelected ? "border-black" : "border-[#bbb]"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggleBundleItem(item._id)}
-                        disabled={item.outOfStock}
-                        className="h-[15px] w-[15px] cursor-pointer accent-black disabled:cursor-not-allowed"
-                      />
-                    </label>
-
-                    <div className="flex h-[250px] w-full items-center justify-center bg-[#f7f7f7]">
-                      <Image
-                        src={image}
-                        alt={item.name || "Product"}
-                        width={300}
-                        height={250}
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
-
-                    <div className="mt-[8px]">
-                      <p className="line-clamp-2 min-h-[30px] text-[12px] font-medium leading-[1.25]">
-                        {item.name}
-                      </p>
-
-                      {item.variant && (
-                        <select
-                          defaultValue={item.variant}
-                          className="mt-[7px] h-[32px] min-w-[70px] border border-[#ddd] bg-white px-[7px] text-[11px]"
-                        >
-                          <option value={item.variant}>{item.variant}</option>
-                        </select>
-                      )}
-
-                      <p className="mt-[7px] text-[12px]">
-                        ₹{Number(item.price || 0).toFixed(2)}
-                      </p>
-                    </div>
+                  <div className="flex aspect-square w-full items-center justify-center bg-[#f7f7f7]">
+                    <Image
+                      src={image}
+                      alt={item.name || "Product"}
+                      width={320}
+                      height={320}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
-                  
-
-                  {index < frequentlyBoughtProducts.length - 1 && (
-                    <div className="flex h-[250px] w-[40px] shrink-0 items-center justify-center">
-                      <span className="text-[27px] font-light text-black">
-                        +
-                      </span>
-                    </div>
-                  )}
-
-
-                </div>
+                  <div className="flex flex-1 flex-col pt-3">
+                    <p className="line-clamp-2 min-h-[40px] text-sm font-medium leading-5 text-[#333]">
+                      {item.name}
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-[#333]">
+                      ₹{Number(price || 0).toFixed(2)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleAddFrequentlyBoughtToCart(item)}
+                      disabled={item.outOfStock}
+                      className="mt-4 flex h-10 w-full items-center justify-center bg-black px-2 text-xs font-semibold uppercase text-white transition-colors hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-300"
+                    >
+                      {item.outOfStock ? "Out of stock" : "Add to cart"}
+                    </button>
+                  </div>
+                </article>
               );
             })}
           </div>
-
-          <div className="flex w-[260px] shrink-0 flex-col items-center pt-[140px]">
-            <p className="mb-[10px] border-b border-dotted border-[#777] text-[13px] text-[#333]">
-              TOTAL: ₹{bundleTotal.toFixed(0)}
-            </p>
-
-            <button
-              type="button"
-              onClick={handleAddAllToCart}
-              disabled={selectedBundleItems.length === 0}
-              className="h-[42px] w-full bg-black text-[12px] font-semibold uppercase text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Add all to cart
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
       )}
 
       <section className="mx-auto w-full max-w-[1460px]">
@@ -1543,6 +1682,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
       <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
         <div className="text-center">
           <h2 className="text-[36px] font-bold uppercase">Customer Reviews</h2>
+
           <div className="mt-[5px] flex items-center justify-center gap-[5px]">
             <span className="text-[64px] font-bold">
               {reviews.length
@@ -1552,6 +1692,8 @@ const [openAccordion, setOpenAccordion] = useState("information");
                   ).toFixed(1)
                 : "0.0"}
             </span>
+
+
             <div className="flex">
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
@@ -1562,10 +1704,14 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 />
               ))}
             </div>
+
+
           </div>
+
           <p className="mt-[4px] text-[16px] text-[#353535]">
             Based on {reviews.length} approved reviews
           </p>
+
         </div>
 
         <p className="bg-black p-2 mt-3 rounded-sm   text-[12px] w-fit mx-auto text-white">
@@ -1616,7 +1762,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
                   size={14}
                   fill={star <= reviewForm.rating ? "currentColor" : "none"}
                 />
+
+
               </button>
+
+              
             ))}
 
 

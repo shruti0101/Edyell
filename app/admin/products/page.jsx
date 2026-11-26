@@ -125,6 +125,7 @@ const emptyProduct = {
   oldPrice: "",
 
   sale: false,
+  saleLabel: "Sale",
 
   stock: 0,
   trackInventory: true,
@@ -133,6 +134,7 @@ const emptyProduct = {
   active: true,
   featured: false,
   hot: false,
+  hotLabel: "HOT",
 
   images: [],
   mainImage: "",
@@ -166,6 +168,16 @@ const emptyProduct = {
   metaDescription: "",
 
   displayOrder: 0,
+};
+
+const getWhatsIncludedEditorValue = (items) => {
+  const includedItems = Array.isArray(items) ? items : [];
+
+  if (includedItems.length < 2) {
+    return includedItems[0] || "";
+  }
+
+  return `<ul>${includedItems.map((item) => `<li>${item || ""}</li>`).join("")}</ul>`;
 };
 
 // CHECKBOX GROUP
@@ -340,6 +352,9 @@ function CheckboxGroup({
         <div className="grid grid-cols-1 gap-2 border-t border-[#eee] p-4 sm:grid-cols-2">
           {displayedOptions.map((option) =>
             editingOption === option ? (
+
+
+              
               <div key={option} className="flex min-w-0 items-center gap-2">
                 <input
                   type="text"
@@ -437,6 +452,7 @@ function Input({
   type = "text",
   min,
   step,
+  maxLength,
 }) {
   return (
     <div>
@@ -451,6 +467,7 @@ function Input({
         placeholder={placeholder}
         min={min}
         step={step}
+        maxLength={maxLength}
         className="h-[44px] w-full rounded-[4px] border border-[#ddd] bg-white px-3 text-[13px] outline-none transition focus:border-[#DA291C]"
       />
     </div>
@@ -557,6 +574,8 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
+
+  const [updatingStatusIds, setUpdatingStatusIds] = useState([]);
 
   const [uploading, setUploading] = useState(false);
 
@@ -1412,6 +1431,48 @@ export default function ProductsPage() {
     }
   };
 
+  const handleStatusChange = async (item, status) => {
+    const active = status === "active";
+    const productId = String(item._id);
+
+    setUpdatingStatusIds((current) => [...current, productId]);
+
+    try {
+      const res = await fetch(`/api/products/${productId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ active }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to update product status");
+      }
+
+      if (data.product?.active !== active) {
+        throw new Error("Product status was not saved. Please try again.");
+      }
+
+      setProducts((current) =>
+        current.map((product) =>
+          String(product._id) === productId ? { ...product, active } : product,
+        ),
+      );
+
+      toast.success(`Product marked ${active ? "Active" : "Hidden"}`);
+    } catch (error) {
+      console.error(error);
+      toast.error(error.message || "Failed to update product status");
+    } finally {
+      setUpdatingStatusIds((current) =>
+        current.filter((id) => id !== productId),
+      );
+    }
+  };
+
   // DELETE
 
   const handleDelete = async (id) => {
@@ -1546,13 +1607,19 @@ export default function ProductsPage() {
                 description="Product name, SKU, category and URL."
               >
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                  <Input
-                    label="Product Name *"
-                    value={product.name}
-                    onChange={(value) => updateProduct("name", value)}
-                    placeholder="EDYELL C9 Intercom"
-                  />
-
+  <div className="w-full">
+  <label className="mb-2 block text-sm font-medium">
+    Product Name *
+  </label>
+  <textarea
+    rows={2}
+    
+    className="min-h-[80px] w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+    value={product.name}
+    onChange={(e) => updateProduct("name", e.target.value)}
+    placeholder="EDYELL C9 Intercom"
+  />
+</div>
                   <Input
                     label="SKU"
                     value={product.sku}
@@ -1624,6 +1691,8 @@ export default function ProductsPage() {
                     placeholder="1299"
                   />
 
+                  
+
                   {/* <Input
                     label="Stock Quantity"
                     type="number"
@@ -1638,6 +1707,10 @@ export default function ProductsPage() {
                     }
                     placeholder="100"
                   /> */}
+
+
+
+
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2"></div>
@@ -1650,27 +1723,42 @@ export default function ProductsPage() {
                   />
 
                   <Toggle
-                    label="On Sale"
+                    label={product.saleLabel}
                     checked={product.sale}
                     onChange={(value) => updateProduct("sale", value)}
                   />
 
-                  <Toggle
-                    label="Active"
-                    checked={product.active}
-                    onChange={(value) => updateProduct("active", value)}
-                  />
+
+               
 
                   <Toggle
-                    label="Featured"
-                    checked={product.featured}
-                    onChange={(value) => updateProduct("featured", value)}
-                  />
-
-                  <Toggle
-                    label="HOT"
+                    label={product.hotLabel}
                     checked={product.hot}
                     onChange={(value) => updateProduct("hot", value)}
+                  />
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <Input
+                    label="On Sale Text (max 7 characters)"
+                    value={product.saleLabel}
+                    onChange={(value) => updateProduct("saleLabel", value)}
+                    placeholder="Sale"
+                    maxLength={7}
+
+                  />
+
+
+
+
+
+
+                  <Input
+                    label="Hot Text (max 7 characters)"
+                    value={product.hotLabel}
+                    onChange={(value) => updateProduct("hotLabel", value)}
+                    placeholder="HOT"
+                    maxLength={7}
                   />
                 </div>
               </Section>
@@ -2279,14 +2367,13 @@ export default function ProductsPage() {
                 title="What's Included"
                 description="Products/accessories included in the box."
               >
-                <DynamicArray
-                  items={product.whatsIncluded}
-                  onAdd={() => addArrayItem("whatsIncluded")}
-                  onUpdate={(index, value) =>
-                    updateArrayItem("whatsIncluded", index, value)
+                <RichTextEditor
+                  label="Included items"
+                  value={getWhatsIncludedEditorValue(product.whatsIncluded)}
+                  onChange={(value) =>
+                    updateProduct("whatsIncluded", value ? [value] : [])
                   }
-                  onRemove={(index) => removeArrayItem("whatsIncluded", index)}
-                  placeholder="C9 Bluetooth Intercom"
+                  placeholder="Add the products and accessories included in the box..."
                 />
               </Section>
 
@@ -2459,7 +2546,8 @@ export default function ProductsPage() {
 
                   <div className="p-4">
                     <p className="text-[9px] text-[#DA291C]">
-                      {product.hot ? "HOT" : ""}
+                      {product.sale && (product.saleLabel || "Sale")}{" "}
+                      {product.hot && (product.hotLabel || "HOT")}
                     </p>
 
                     <h3 className="mt-1 text-[13px] font-medium">
@@ -2633,7 +2721,7 @@ export default function ProductsPage() {
 
     {item.hot && (
       <span className="text-[9px] text-[#DA291C]">
-        HOT
+        {item.hotLabel || "HOT"}
       </span>
     )}
   </div>
@@ -2661,15 +2749,22 @@ export default function ProductsPage() {
                     </td>
 
                     <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-[9px] font-medium ${
+                      <select
+                        value={item.active ? "active" : "hidden"}
+                        onChange={(event) =>
+                          handleStatusChange(item, event.target.value)
+                        }
+                        disabled={updatingStatusIds.includes(String(item._id))}
+                        aria-label={`Change status for ${item.name}`}
+                        className={`rounded-full border px-3 py-1 text-[9px] font-medium outline-none disabled:cursor-wait disabled:opacity-60 ${
                           item.active
-                            ? "bg-green-50 text-green-600"
-                            : "bg-gray-100 text-gray-500"
+                            ? "border-green-200 bg-green-50 text-green-600"
+                            : "border-gray-200 bg-gray-100 text-gray-500"
                         }`}
                       >
-                        {item.active ? "Active" : "Hidden"}
-                      </span>
+                        <option value="active">Active</option>
+                        <option value="hidden">Hidden</option>
+                      </select>
                     </td>
 
                     <td className="px-5 py-4">
@@ -2694,6 +2789,8 @@ export default function ProductsPage() {
                     </td>
 
                   </tr>
+
+
 
 
 

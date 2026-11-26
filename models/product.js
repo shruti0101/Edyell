@@ -142,6 +142,13 @@ const ProductSchema = new mongoose.Schema(
       default: false,
     },
 
+    saleLabel: {
+      type: String,
+      default: "Sale",
+      trim: true,
+      maxlength: 7,
+    },
+
    
     // INVENTORY
  
@@ -179,6 +186,13 @@ const ProductSchema = new mongoose.Schema(
     hot: {
       type: Boolean,
       default: false,
+    },
+
+    hotLabel: {
+      type: String,
+      default: "HOT",
+      trim: true,
+      maxlength: 7,
     },
 
    

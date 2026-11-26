@@ -11,6 +11,30 @@ body {
   overflow-x: hidden !important;
 }
 
+/* .product-rich-content ul {
+  list-style-type: disc !important;
+  padding-inline-start: 1.5rem !important;
+  margin-block: 0.5rem;
+}
+
+.product-rich-content ol {
+  list-style-type: decimal !important;
+  padding-inline-start: 1.5rem !important;
+  margin-block: 0.5rem;
+}
+
+.product-rich-content ul > li {
+  list-style-type: disc !important;
+}
+
+.product-rich-content ol > li {
+  list-style-type: decimal !important;
+}
+
+.product-rich-content li {
+  display: list-item !important;
+} */
+
 /* Primary Color */
 .primary-color {
   color: var(--primary-color);
@@ -87,6 +111,15 @@ body {
 
 
 
+ul {
+  list-style-type: disc;
+  padding-left: 1.5rem; /* space for bullets */
+}
+
+ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
 
 
 
@@ -103,4 +136,6 @@ body {
   .hero-slide {
     background-image: var(--mobile-bg);
   }
+
+  
 }

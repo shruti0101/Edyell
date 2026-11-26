@@ -119,8 +119,8 @@ function ProductCard({ product }) {
                   className="h-full w-full object-contain"
                 />
 
-                <span className="absolute inset-0 flex items-start justify-center pt-[22%] text-[clamp(10px,4cqw,18px)] font-medium text-white">
-                  Sale
+                <span className="absolute capitalize inset-0 flex items-start justify-center pt-[22%] text-[clamp(10px,4cqw,18px)] font-medium text-white">
+                  {product.saleLabel || "Sale"}
                 </span>
               </div>
             )}
@@ -131,7 +131,7 @@ function ProductCard({ product }) {
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
             {product.outOfStock && (
-              <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              <span className="absolute capitalize bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                 Out of stock
               </span>
             )}
@@ -335,7 +335,7 @@ export default function CategoryClient({ slug }) {
 
     return list
       .filter((product) => {
-        if (!product || !product.name) return false;
+        if (!product || !product.name || product.active === false) return false;
 
         if (!slug || slug === "all-motorcycling") return true;
 
@@ -363,7 +363,11 @@ export default function CategoryClient({ slug }) {
         reviews: Number(product.reviews || 2),
         badge:
           product.badge ||
-          (product.featured ? "New Arrival" : product.hot ? "Hot" : ""),
+          (product.featured
+            ? "New Arrival"
+            : product.hot
+              ? product.hotLabel || "Hot"
+              : ""),
         image: product.mainImage || product.image || product.images?.[0],
       }));
   }, [products, slug]);

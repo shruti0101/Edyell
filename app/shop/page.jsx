@@ -440,7 +440,7 @@ function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
     <article className="group relative flex min-h-[430px] flex-col bg-white">
       {product.hot && (
         <span className="absolute left-0 top-0 z-10 bg-[#da291c] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
-          Hot pick
+          {product.hotLabel || "Hot pick"}
         </span>
       )}
       <button

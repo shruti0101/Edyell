@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { formatOrderNumber } from "@/lib/orderNumber";
 import { clearCart } from "@/lib/store";
-
+import { State, City } from "country-state-city";
 const formatPrice = (paise) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -54,6 +54,35 @@ export default function CheckoutClient({ initialCoupon }) {
   const [pendingVerification, setPendingVerification] = useState(null);
   const [serverSummary, setServerSummary] = useState(null);
   const [serverItems, setServerItems] = useState(null);
+
+
+
+
+
+
+
+
+
+const indianStates = useMemo(
+  () => State.getStatesOfCountry("IN"),
+  [],
+);
+
+const selectedState = useMemo(
+  () => indianStates.find((state) => state.name === address.state),
+  [indianStates, address.state],
+);
+
+const cities = useMemo(() => {
+  if (!selectedState) return [];
+
+  return City.getCitiesOfState("IN", selectedState.isoCode).sort(
+    (a, b) => a.name.localeCompare(b.name),
+  );
+}, [selectedState]);
+
+
+
 
   const subtotalPaise = useMemo(
     () =>
@@ -421,32 +450,63 @@ export default function CheckoutClient({ initialCoupon }) {
                       className="mt-2 h-11 w-full border border-[#ccc] px-3 outline-none focus:border-[#DA291C]"
                     />
                   </label>
-                  <label className="text-sm">
-                    City
-                    <input
-                      required
-                      maxLength={80}
-                      autoComplete="address-level2"
-                      value={address.city}
-                      onChange={(event) =>
-                        setAddress({ ...address, city: event.target.value })
-                      }
-                      className="mt-2 h-11 w-full border border-[#ccc] px-3 outline-none focus:border-[#DA291C]"
-                    />
-                  </label>
-                  <label className="text-sm">
-                    State
-                    <input
-                      required
-                      maxLength={80}
-                      autoComplete="address-level1"
-                      value={address.state}
-                      onChange={(event) =>
-                        setAddress({ ...address, state: event.target.value })
-                      }
-                      className="mt-2 h-11 w-full border border-[#ccc] px-3 outline-none focus:border-[#DA291C]"
-                    />
-                  </label>
+
+
+                
+<label className="text-sm">
+  State *
+  <select
+    required
+    autoComplete="address-level1"
+    value={address.state}
+    onChange={(event) =>
+      setAddress({
+        ...address,
+        state: event.target.value,
+        city: "",
+      })
+    }
+    className="mt-2 h-11 w-full border border-[#ccc] bg-white px-3 outline-none focus:border-[#DA291C]"
+  >
+    <option value="">Select State</option>
+    {indianStates.map((state) => (
+      <option key={state.isoCode} value={state.name}>
+        {state.name}
+      </option>
+    ))}
+  </select>
+</label>
+
+<label className="text-sm">
+  City *
+  <select
+    required
+    autoComplete="address-level2"
+    value={address.city}
+    disabled={!selectedState}
+    onChange={(event) =>
+      setAddress({
+        ...address,
+        city: event.target.value,
+      })
+    }
+    className="mt-2 h-11 w-full border border-[#ccc] bg-white px-3 outline-none focus:border-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+  >
+    <option value="">
+      {selectedState ? "Select City" : "Select State First"}
+    </option>
+
+    {cities.map((city) => (
+      <option key={city.name} value={city.name}>
+        {city.name}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+
+
                   <label className="text-sm">
                     Postal code
                     <input

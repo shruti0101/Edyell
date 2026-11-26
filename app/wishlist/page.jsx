@@ -29,8 +29,9 @@ export default function WishlistPage() {
     loadProducts();
   }, []);
 
-  const wishlistProducts = products.filter((product) =>
-    wishlist.includes(String(product._id)),
+  const wishlistProducts = products.filter(
+    (product) =>
+      product.active !== false && wishlist.includes(String(product._id)),
   );
 
   return (

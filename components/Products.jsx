@@ -137,27 +137,27 @@ function ProductCard({ product }) {
       "
     >
       {/* HOT Ribbon */}
-      {product.hot && (
-        <div className="absolute left-0 top-0 z-20 h-[64px] w-[62px] overflow-hidden">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="62"
-            height="64"
-            viewBox="0 0 62 64"
-            fill="none"
-            className="absolute left-0 top-0"
-          >
-            <path
-              d="M62.0001 6.26644e-05L38 2.45637e-05L6.93385e-05 38L3.5621e-05 64L62.0001 6.26644e-05Z"
-              fill="#DA291C"
-            />
-          </svg>
+    
 
-          <span className="absolute left-[16px] top-[16px] z-10 -rotate-45 text-[12px] font-normal text-white">
-            HOT
-          </span>
-        </div>
-      )}
+{product.hot && (
+  <div className="absolute left-0 top-0 z-20 h-[64px] w-[64px] overflow-hidden">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      className="absolute inset-0 h-full w-full"
+    >
+      <path
+        d="M64 0H38L0 38V64L64 0Z"
+        fill="#DA291C"
+      />
+    </svg>
+
+    <span className="absolute top-[15px] z-10 flex h-[14px] w-[58px] rotate-[-45deg] items-center  justify-center whitespace-nowrap text-center text-[10px] font-semibold  capitalize leading-none text-white">
+      {product.hotLabel || "HOT"}
+    </span>
+  </div>
+)}
+
 
       {/* Image */}
       <div className="relative h-[310px] w-[310px] max-md:w-full max-sm:h-[285px] max-[380px]:h-[265px] bg-[#E5E5E5]">

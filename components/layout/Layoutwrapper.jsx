@@ -15,6 +15,8 @@ const Layoutwrapper = ({children}) => {
     pathname === "/login" ||
     pathname === "/forgot-password" ||
     pathname === "/register" || 
+
+    
     pathname.startsWith("/admin");
    
 

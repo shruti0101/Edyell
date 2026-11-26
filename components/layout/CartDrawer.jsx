@@ -147,7 +147,7 @@ export default function CartDrawer() {
         const availability = Object.fromEntries(
           products.map((product) => [
             String(product._id),
-            Boolean(product.outOfStock),
+            Boolean(product.outOfStock || product.active === false),
           ]),
         );
         dispatch(syncAvailability(availability));
