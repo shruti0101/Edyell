@@ -31,6 +31,12 @@ import {
   getColorPrice,
   getPackPrice,
 } from "@/lib/product-pricing";
+import {
+  getCartVariantId,
+  getDefaultStockVariant,
+  getVariantStock,
+  isProductOutOfStock,
+} from "@/lib/product-inventory";
 
 const benefits = [
   {
@@ -57,9 +63,6 @@ const benefits = [
 
 const getColorKey = (color) =>
   String(color?._id || JSON.stringify([color?.name || "", color?.value || ""]));
-
-const getCartVariantId = (packName, color) =>
-  JSON.stringify([packName, color ? getColorKey(color) : ""]);
 
 const getProductGalleryImages = (product) => {
   if (!product) return [];
@@ -769,6 +772,15 @@ const [openAccordion, setOpenAccordion] = useState("information");
     availableColors[0] ||
     null;
   const selectedPrice = getColorPrice(product, selectedColor, selectedPackName);
+  const selectedStock = getVariantStock(product, {
+    packName: selectedPackName,
+    colorId: selectedColor?._id ? String(selectedColor._id) : "",
+    colorName: selectedColor?.name || "",
+    colorValue: selectedColor?.value || "",
+  });
+  const selectedVariantOutOfStock =
+    isProductOutOfStock(product) ||
+    (product.trackInventory !== false && selectedStock <= 0);
   const selectedOldPrice = getColorOldPrice(
     product,
     selectedColor,
@@ -810,23 +822,29 @@ const [openAccordion, setOpenAccordion] = useState("information");
     : relatedProducts.slice(0, 2);
 
   const handleAddFrequentlyBoughtToCart = (item) => {
-    const packName = getAvailablePacks(item)[0] || "";
+    const { packName, color, availableStock } =
+      getDefaultStockVariant(item);
 
     dispatch(
-
       addItem({
         item: {
           id: item._id,
           slug: item.slug,
           name: item.name,
-          price: getColorPrice(item, null, packName),
+          price: getColorPrice(item, color, packName),
           image:
+            color?.image ||
             item.mainImage ||
             item.image ||
             item.images?.[0] ||
             "/singleprod/1.png",
           packName,
-          variantId: getCartVariantId(packName, null),
+          variantId: getCartVariantId(packName, color),
+          colorId: color?._id ? String(color._id) : "",
+          colorName: color?.name || "",
+          colorValue: color?.value || "",
+          availableStock,
+          trackInventory: item.trackInventory !== false,
         },
         quantity: 1,
       }),
@@ -877,6 +895,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                         alt={`${product.name} ${index + 1}`}
                         fill
                         priority={index === 0}
+                        unoptimized
                         className="h-full w-full object-contain transition-all duration-700"
                       />
                     </div>
@@ -943,6 +962,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
               alt={`${product.name} thumbnail ${index + 1}`}
               width={90}
               height={90}
+              unoptimized
               className="h-full w-full object-contain"
             />
           </button>
@@ -1137,7 +1157,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
             {/* QUANTITY */}
 
-            {product.outOfStock && (
+            {selectedVariantOutOfStock && (
               <p
                 role="status"
                 className="mt-[20px] text-sm font-semibold text-[#DA291C]"
@@ -1145,6 +1165,13 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 Out of stock
               </p>
             )}
+            {product.trackInventory !== false &&
+              !selectedVariantOutOfStock &&
+              selectedStock > 0 && (
+                <p className="mt-2 text-xs text-[#666]">
+                  {selectedStock} in stock
+                </p>
+              )}
 
 
 
@@ -1165,7 +1192,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
               <div className="flex h-[38px] w-[115px] items-center border border-[#ccc]">
                 <button
-                  disabled={product.outOfStock}
+                  disabled={selectedVariantOutOfStock}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="flex h-full w-[35px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -1177,7 +1204,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 </span>
 
                 <button
-                  disabled={product.outOfStock}
+                  disabled={selectedVariantOutOfStock}
                   onClick={() => setQuantity((q) => q + 1)}
                   className="flex h-full w-[35px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -1208,7 +1235,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
             <button
               type="button"
-              disabled={product.outOfStock}
+              disabled={selectedVariantOutOfStock}
               onClick={() => {
                 dispatch(
                   addItem({
@@ -1244,8 +1271,8 @@ const [openAccordion, setOpenAccordion] = useState("information");
               }}
               className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500"
             >
-              <span>{product.outOfStock ? "Out of stock" : "Add to cart"}</span>
-              {!product.outOfStock && (
+              <span>{selectedVariantOutOfStock ? "Out of stock" : "Add to cart"}</span>
+              {!selectedVariantOutOfStock && (
                 <>
                   <span className="text-[18px] leading-none">•</span>
                   <span>Subtotal ₹{(selectedPrice * quantity).toFixed(2)}</span>
@@ -1478,13 +1505,20 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {frequentlyBoughtProducts.map((item) => {
+              const itemVariant = getDefaultStockVariant(item);
               const image =
+                itemVariant.color?.image ||
                 item.mainImage ||
                 item.image ||
                 item.images?.[0] ||
                 "/singleprod/1.png";
-              const packName = getAvailablePacks(item)[0] || "";
-              const price = getColorPrice(item, null, packName);
+              const itemPackName = itemVariant.packName;
+              const itemColor = itemVariant.color;
+              const itemStock = itemVariant.availableStock;
+              const itemOutOfStock =
+                isProductOutOfStock(item) ||
+                (item.trackInventory !== false && itemStock <= 0);
+              const price = getColorPrice(item, itemColor, itemPackName);
 
               return (
                 <article
@@ -1497,6 +1531,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                       alt={item.name || "Product"}
                       width={320}
                       height={320}
+                      unoptimized
                       className="h-full w-full object-contain"
                     />
                   </div>
@@ -1510,10 +1545,10 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     <button
                       type="button"
                       onClick={() => handleAddFrequentlyBoughtToCart(item)}
-                      disabled={item.outOfStock}
+                      disabled={itemOutOfStock}
                       className="mt-4 flex h-10 w-full items-center justify-center bg-black px-2 text-xs font-semibold uppercase text-white transition-colors hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
-                      {item.outOfStock ? "Out of stock" : "Add to cart"}
+                      {itemOutOfStock ? "Out of stock" : "Add to cart"}
                     </button>
                   </div>
                 </article>
@@ -1538,6 +1573,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 alt={`${product.name} detail ${index + 1}`}
                 width={1460}
                 height={650}
+                unoptimized
                 className="h-auto w-full"
               />
             </div>
@@ -1616,6 +1652,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                         alt={item.name || "Related product"}
                         width={300}
                         height={195}
+                        unoptimized
                         className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </div>

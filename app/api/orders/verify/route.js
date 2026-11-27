@@ -1,10 +1,12 @@
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { sendOrderConfirmation } from "@/lib/email";
 import { formatOrderNumber } from "@/lib/orderNumber";
 import { getRazorpayCredentials, verifyRazorpaySignature } from "@/lib/razorpay";
 import { pushOrderToShipway } from "@/lib/shipway";
 import Order from "@/models/Order";
+import Product from "@/models/product";
+import { decrementVariantStock } from "@/lib/product-inventory";
 
 export async function POST(request) {
   let credentials;
@@ -67,20 +69,56 @@ export async function POST(request) {
         );
       }
     } else {
-      const updatedOrder = await Order.findOneAndUpdate(
-        {
-          _id: order._id,
-          status: "payment_pending",
-          "payment.razorpayOrderId": razorpay_order_id,
-        },
-        {
-          $set: {
-            status: "paid",
-            "payment.razorpayPaymentId": razorpay_payment_id,
-          },
-        },
-        { returnDocument: "after" },
-      );
+      const session = await mongoose.startSession();
+      let updatedOrder;
+      let alreadyPaid = false;
+      try {
+        await session.withTransaction(async () => {
+          updatedOrder = await Order.findOneAndUpdate(
+            {
+              _id: order._id,
+              status: "payment_pending",
+              "payment.razorpayOrderId": razorpay_order_id,
+            },
+            {
+              $set: {
+                status: "paid",
+                "payment.razorpayPaymentId": razorpay_payment_id,
+              },
+            },
+            { returnDocument: "after", session },
+          );
+
+          if (!updatedOrder) {
+            const currentOrder = await Order.findById(order._id)
+              .select("status payment.razorpayPaymentId")
+              .session(session);
+            if (
+              currentOrder?.status === "paid" &&
+              currentOrder.payment.razorpayPaymentId === razorpay_payment_id
+            ) {
+              alreadyPaid = true;
+              return;
+            }
+            throw new Error("ORDER_ALREADY_PAID");
+          }
+
+          for (const item of updatedOrder.items) {
+            const product = await Product.findById(item.productId).session(
+              session,
+            );
+            if (!product || product.active === false || product.outOfStock) {
+              throw new Error(
+                `INSUFFICIENT_STOCK:${product?.name || item.name}:0`,
+              );
+            }
+            decrementVariantStock(product, item);
+            await product.save({ session });
+          }
+        });
+      } finally {
+        await session.endSession();
+      }
 
       if (updatedOrder) {
         try {
@@ -92,19 +130,11 @@ export async function POST(request) {
         }
       }
 
-      if (!updatedOrder) {
-        const currentOrder = await Order.findById(order._id).select(
-          "status payment.razorpayPaymentId",
+      if (!updatedOrder && !alreadyPaid) {
+        return Response.json(
+          { success: false, message: "This order cannot be marked as paid." },
+          { status: 409 },
         );
-        if (
-          currentOrder?.status !== "paid" ||
-          currentOrder.payment.razorpayPaymentId !== razorpay_payment_id
-        ) {
-          return Response.json(
-            { success: false, message: "This order cannot be marked as paid." },
-            { status: 409 },
-          );
-        }
       }
     }
 
@@ -138,6 +168,25 @@ export async function POST(request) {
       },
     });
   } catch (error) {
+    if (error.message?.startsWith("INSUFFICIENT_STOCK:")) {
+      console.error("PAID ORDER STOCK CONFLICT:", {
+        message: error.message,
+      });
+      return Response.json(
+        {
+          success: false,
+          message:
+            "Payment was received, but stock changed before confirmation. Please contact support.",
+        },
+        { status: 409 },
+      );
+    }
+    if (error.message === "ORDER_ALREADY_PAID") {
+      return Response.json(
+        { success: false, message: "This order has already been paid." },
+        { status: 409 },
+      );
+    }
     if (error instanceof SyntaxError) {
       return Response.json(
         { success: false, message: "Invalid payment verification request." },

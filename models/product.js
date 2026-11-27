@@ -92,6 +92,13 @@ const ProductSchema = new mongoose.Schema(
           default: null,
         },
 
+        stock: {
+          type: Number,
+          min: 0,
+          default: undefined,
+          validate: Number.isInteger,
+        },
+
         image: {
           type: String,
           default: "",
@@ -126,6 +133,13 @@ const ProductSchema = new mongoose.Schema(
               min: 0,
               default: null,
             },
+
+            stock: {
+              type: Number,
+              min: 0,
+              default: undefined,
+              validate: Number.isInteger,
+            },
           },
         ],
       },
@@ -157,6 +171,7 @@ const ProductSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
+      validate: Number.isInteger,
     },
 
     trackInventory: {
@@ -266,6 +281,13 @@ detailImages: {
           type: Number,
           min: 0,
           default: null,
+        },
+
+        stock: {
+          type: Number,
+          min: 0,
+          default: undefined,
+          validate: Number.isInteger,
         },
       },
     ],

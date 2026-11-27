@@ -6,6 +6,14 @@ import Image from "next/image";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
+import {
+  getColorPrice,
+} from "@/lib/product-pricing";
+import {
+  getCartVariantId,
+  getDefaultStockVariant,
+  isProductOutOfStock,
+} from "@/lib/product-inventory";
 
 const filterGroups = [
   {
@@ -96,6 +104,11 @@ function ProductCard({ product }) {
   const productImage =
     product.image || product.mainImage || product.images?.[0];
   const dispatch = useDispatch();
+  const { packName, color, availableStock } =
+    getDefaultStockVariant(product);
+  const outOfStock =
+    isProductOutOfStock(product) ||
+    (product.trackInventory !== false && availableStock <= 0);
 
   return (
     <div className="group relative">
@@ -130,7 +143,7 @@ function ProductCard({ product }) {
               alt={product.name}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
-            {product.outOfStock && (
+            {outOfStock && (
               <span className="absolute capitalize bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                 Out of stock
               </span>
@@ -200,9 +213,9 @@ function ProductCard({ product }) {
       disabled:cursor-not-allowed
       disabled:bg-gray-400
     "
-        disabled={product.outOfStock}
+        disabled={outOfStock}
         aria-label={
-          product.outOfStock
+          outOfStock
             ? `${product.name} is out of stock`
             : `Add ${product.name} to cart`
         }
@@ -216,8 +229,15 @@ function ProductCard({ product }) {
                 id: product.id || product._id || product.slug,
                 slug: product.slug,
                 name: product.name,
-                price: Number(product.price || 0),
-                image: productImage || "/singleprod/1.png",
+                price: getColorPrice(product, color, packName),
+                image: color?.image || productImage || "/singleprod/1.png",
+                packName,
+                variantId: getCartVariantId(packName, color),
+                colorId: color?._id ? String(color._id) : "",
+                colorName: color?.name || "",
+                colorValue: color?.value || "",
+                availableStock,
+                trackInventory: product.trackInventory !== false,
               },
               quantity: 1,
             }),
@@ -225,7 +245,7 @@ function ProductCard({ product }) {
           dispatch(openCart());
         }}
       >
-        {product.outOfStock ? (
+        {outOfStock ? (
           <span className="text-[12px] font-semibold uppercase">Out of stock</span>
         ) : <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -244,7 +264,7 @@ function ProductCard({ product }) {
           />
         </svg>}
 
-        {!product.outOfStock && (
+        {!outOfStock && (
           <span className="text-[17px] cursor-pointer">
             ${Number(product.price || 0).toFixed(2)}
           </span>

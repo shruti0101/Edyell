@@ -145,10 +145,7 @@ export default function CartDrawer() {
         if (cancelled) return;
 
         const availability = Object.fromEntries(
-          products.map((product) => [
-            String(product._id),
-            Boolean(product.outOfStock || product.active === false),
-          ]),
+          products.map((product) => [String(product._id), product]),
         );
         dispatch(syncAvailability(availability));
       } catch (error) {
@@ -250,6 +247,7 @@ export default function CartDrawer() {
                       alt={item.name}
                       width={78}
                       height={78}
+                      unoptimized
                       className="h-full w-full object-contain"
                     />
                   </div>
@@ -298,6 +296,12 @@ export default function CartDrawer() {
                     {item.outOfStock && (
                       <p className="mt-1 text-[11px] font-semibold text-[#DA291C]">
                         Out of stock — remove this item to continue
+                      </p>
+                    )}
+                    {!item.outOfStock && item.stockLimitExceeded && (
+                      <p className="mt-1 text-[11px] font-semibold text-[#DA291C]">
+                        Only {item.availableStock} available; reduce the
+                        quantity to continue
                       </p>
                     )}
 
@@ -368,11 +372,16 @@ export default function CartDrawer() {
           >
             <button
               type="button"
-              disabled={!cart.length || cart.some((item) => item.outOfStock)}
+              disabled={
+                !cart.length ||
+                cart.some(
+                  (item) => item.outOfStock || item.stockLimitExceeded,
+                )
+              }
               className="h-[48px] w-full bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white  transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-[#ddd]"
             >
-              {cart.some((item) => item.outOfStock)
-                ? "Remove out-of-stock items"
+              {cart.some((item) => item.outOfStock || item.stockLimitExceeded)
+                ? "Resolve stock limits"
                 : "Checkout"}
             </button>
           </Link>

@@ -15,7 +15,9 @@ export default function CartPage() {
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [couponNotice, setCouponNotice] = useState("");
-  const hasOutOfStockItems = cart.some((item) => item.outOfStock);
+  const hasUnavailableItems = cart.some(
+    (item) => item.outOfStock || item.stockLimitExceeded,
+  );
   const subtotal = cart.reduce(
     (total, item) => total + Number(item.price || 0) * item.quantity,
     0
@@ -99,7 +101,7 @@ export default function CartPage() {
               {cart.map((item) => (
                 <div key={`${item.id}-${item.variantId || "default"}`} className="flex gap-4 py-5 sm:gap-6">
                   <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center bg-[#f7f7f7] sm:h-[150px] sm:w-[150px]">
-                    <Image src={item.image} alt={item.name} width={150} height={150} className="h-full w-full object-contain" />
+                    <Image src={item.image} alt={item.name} width={150} height={150} unoptimized className="h-full w-full object-contain" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
                     <div className="flex justify-between gap-3">
@@ -119,6 +121,12 @@ export default function CartPage() {
                         {item.outOfStock && (
                           <p className="mt-1 text-[12px] font-semibold text-[#DA291C]">
                             Out of stock — remove this item to continue
+                          </p>
+                        )}
+                        {!item.outOfStock && item.stockLimitExceeded && (
+                          <p className="mt-1 text-[12px] font-semibold text-[#DA291C]">
+                            Only {item.availableStock} available; reduce the
+                            quantity to continue
                           </p>
                         )}
                       </div>
@@ -171,9 +179,9 @@ export default function CartPage() {
               </div>
               <div className="mt-5 flex justify-between text-[17px] font-semibold"><span>Total</span><span>₹{total.toFixed(2)}</span></div>
               <Link
-                aria-disabled={hasOutOfStockItems}
+                aria-disabled={hasUnavailableItems}
                 onClick={(event) => {
-                  if (hasOutOfStockItems) event.preventDefault();
+                  if (hasUnavailableItems) event.preventDefault();
                 }}
                 href={
                   appliedCoupon && couponEligible
@@ -181,13 +189,13 @@ export default function CartPage() {
                     : "/checkout"
                 }
                 className={`mt-6 flex h-[48px] w-full items-center justify-center text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition ${
-                  hasOutOfStockItems
+                  hasUnavailableItems
                     ? "cursor-not-allowed bg-gray-400"
                     : "bg-black hover:bg-[#DA291C]"
                 }`}
               >
-                {hasOutOfStockItems
-                  ? "Remove out-of-stock items to continue"
+                {hasUnavailableItems
+                  ? "Resolve stock limits to continue"
                   : "Proceed to checkout"}
               </Link>
               <Link href="/" className="mt-4 block text-center text-[12px] text-[#555] underline underline-offset-4">Continue shopping</Link>

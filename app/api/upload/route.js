@@ -2,7 +2,6 @@
 import { NextResponse } from "next/server";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getR2Config } from "@/lib/r2";
-import sharp from "sharp";
 import { v4 as uuid } from "uuid";
 
 export async function POST(req) {
@@ -37,17 +36,19 @@ export async function POST(req) {
 
       if (file.type.startsWith("image/")) {
         const buffer = Buffer.from(await file.arrayBuffer());
-        const optimizedImage = await sharp(buffer)
-          .webp({ quality: 80 })
-          .toBuffer();
-        const key = `uploads/${uuid()}.webp`;
+        const extension = file.name.split(".").pop()?.toLowerCase();
+        const suffix =
+          extension && /^[a-z0-9]{1,10}$/.test(extension)
+            ? `.${extension}`
+            : "";
+        const key = `uploads/${uuid()}${suffix}`;
 
         await r2.client.send(
           new PutObjectCommand({
             Bucket: r2.bucketName,
             Key: key,
-            Body: optimizedImage,
-            ContentType: "image/webp",
+            Body: buffer,
+            ContentType: file.type,
             CacheControl: "public, max-age=31536000, immutable",
           }),
         );

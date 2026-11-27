@@ -14,6 +14,14 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
+import {
+  getColorPrice,
+} from "@/lib/product-pricing";
+import {
+  getCartVariantId,
+  getDefaultStockVariant,
+  isProductOutOfStock,
+} from "@/lib/product-inventory";
 
 const filterFields = [
   { key: "communicationMode", label: "Communication" },
@@ -151,12 +159,26 @@ export default function ShopPage() {
   };
 
   const addToCart = (product) => {
+    const { packName, color, availableStock } =
+      getDefaultStockVariant(product);
     dispatch(
       addItem({
         item: {
           ...product,
           id: product._id,
-          image: product.mainImage || product.images?.[0] || product.image,
+          price: getColorPrice(product, color, packName),
+          packName,
+          variantId: getCartVariantId(packName, color),
+          colorId: color?._id ? String(color._id) : "",
+          colorName: color?.name || "",
+          colorValue: color?.value || "",
+          availableStock,
+          trackInventory: product.trackInventory !== false,
+          image:
+            color?.image ||
+            product.mainImage ||
+            product.images?.[0] ||
+            product.image,
         },
         quantity: 1,
       }),
@@ -426,6 +448,7 @@ function FilterGroup({ label, children }) {
 }
 
 function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
+  const outOfStock = isProductOutOfStock(product);
   const image =
     product.mainImage ||
     product.images?.[0] ||
@@ -462,9 +485,10 @@ function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            unoptimized
             className="object-contain p-8 transition duration-500 group-hover:scale-105"
           />
-          {product.outOfStock && (
+          {outOfStock && (
             <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
               Out of stock
 
@@ -517,15 +541,15 @@ function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
           <button
             type="button"
             onClick={onAdd}
-            disabled={product.outOfStock}
+            disabled={outOfStock}
             className="flex h-10 w-11 items-center justify-center bg-[#da291c] text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-gray-400"
             aria-label={
-              product.outOfStock
+              outOfStock
                 ? `${product.name} is out of stock`
                 : `Add ${product.name} to cart`
             }
           >
-            {product.outOfStock ? (
+            {outOfStock ? (
               <span className="text-[9px] font-semibold uppercase">Sold out</span>
             ) : <svg
               xmlns="http://www.w3.org/2000/svg"

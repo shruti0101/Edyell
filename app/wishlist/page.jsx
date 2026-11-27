@@ -6,6 +6,14 @@ import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
 import { useEffect, useState } from "react";
+import {
+  getColorPrice,
+} from "@/lib/product-pricing";
+import {
+  getCartVariantId,
+  getDefaultStockVariant,
+  isProductOutOfStock,
+} from "@/lib/product-inventory";
 
 export default function WishlistPage() {
   const dispatch = useDispatch();
@@ -95,7 +103,13 @@ export default function WishlistPage() {
 
           <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {wishlistProducts.map((product) => {
+              const { packName, color, availableStock } =
+                getDefaultStockVariant(product);
+              const outOfStock =
+                isProductOutOfStock(product) ||
+                (product.trackInventory !== false && availableStock <= 0);
               const image =
+                color?.image ||
                 product.mainImage ||
                 product.image ||
                 product.images?.[0] ||
@@ -108,6 +122,7 @@ export default function WishlistPage() {
                       alt={product.name || "Product"}
                       width={400}
                       height={400}
+                      unoptimized
                       className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                     <button
@@ -132,7 +147,7 @@ export default function WishlistPage() {
                     <div className="mt-4 flex gap-2">
                       <button
                         type="button"
-                        disabled={product.outOfStock}
+                        disabled={outOfStock}
                         onClick={() => {
                           dispatch(
                             addItem({
@@ -140,8 +155,15 @@ export default function WishlistPage() {
                                 id: product._id,
                                 slug: product.slug,
                                 name: product.name,
-                                price: Number(product.price || 0),
+                                price: getColorPrice(product, color, packName),
                                 image,
+                                packName,
+                                variantId: getCartVariantId(packName, color),
+                                colorId: color?._id ? String(color._id) : "",
+                                colorName: color?.name || "",
+                                colorValue: color?.value || "",
+                                availableStock,
+                                trackInventory: product.trackInventory !== false,
                               },
                             }),
                           );
@@ -149,7 +171,7 @@ export default function WishlistPage() {
                         }}
                         className="flex h-[40px] flex-1 items-center justify-center gap-2 bg-black text-[10px] font-semibold uppercase tracking-[0.06em] text-white transition hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-400"
                       >
-                        {product.outOfStock ? "Out of stock" : "Add to cart"}
+                        {outOfStock ? "Out of stock" : "Add to cart"}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="20"

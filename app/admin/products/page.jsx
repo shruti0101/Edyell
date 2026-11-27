@@ -25,6 +25,7 @@ import {
   getColorPrice,
   getPackPrice,
 } from "@/lib/product-pricing";
+import { getProductStocks, isProductOutOfStock } from "@/lib/product-inventory";
 
 // OPTIONS for the product in admin panel
 
@@ -984,6 +985,7 @@ export default function ProductsPage() {
             ) || `Pack ${prev.packOptions.length + 1}`,
           price: "",
           oldPrice: "",
+          stock: "",
           image: "",
           colors: [],
         },
@@ -1024,6 +1026,7 @@ export default function ProductsPage() {
                   image: "",
                   price: "",
                   oldPrice: "",
+                  stock: "",
                 },
               ],
             }
@@ -1188,10 +1191,12 @@ export default function ProductsPage() {
         name: option.name || "",
         price: option.price == null ? "" : String(option.price),
         oldPrice: option.oldPrice == null ? "" : String(option.oldPrice),
+        stock: option.stock == null ? "" : String(option.stock),
         colors: (option.colors || []).map((color) => ({
           ...color,
           price: color.price == null ? "" : String(color.price),
           oldPrice: color.oldPrice == null ? "" : String(color.oldPrice),
+          stock: color.stock == null ? "" : String(color.stock),
         })),
       })),
       accessoryAvailable: item.accessoryAvailable === true,
@@ -1273,6 +1278,13 @@ export default function ProductsPage() {
       return toast.error("Enter valid price");
     }
 
+    if (
+      !Number.isInteger(Number(product.stock || 0)) ||
+      Number(product.stock || 0) < 0
+    ) {
+      return toast.error("Enter a whole stock quantity.");
+    }
+
     const packNames = product.packOptions.map((option) =>
       option.name.trim().toLowerCase(),
     );
@@ -1284,6 +1296,15 @@ export default function ProductsPage() {
     }
 
     for (const option of product.packOptions) {
+      if (
+        option.colors.length === 0 &&
+        (option.stock === "" ||
+          !Number.isInteger(Number(option.stock)) ||
+          Number(option.stock) < 0)
+      ) {
+        return toast.error(`Enter a whole stock quantity for ${option.name}.`);
+      }
+
       if (
         option.price !== "" &&
         option.price != null &&
@@ -1302,6 +1323,15 @@ export default function ProductsPage() {
       }
 
       for (const color of option.colors) {
+        if (
+          color.stock === "" ||
+          !Number.isInteger(Number(color.stock)) ||
+          Number(color.stock) < 0
+        ) {
+          return toast.error(
+            `Enter a whole stock quantity for ${color.name || "each color"}.`,
+          );
+        }
         if (!color.name.trim()) {
           return toast.error(`Enter a color name for ${option.name}.`);
         }
@@ -1342,6 +1372,7 @@ export default function ProductsPage() {
             option.price === "" || option.price == null
               ? null
               : Number(option.price),
+          stock: Number(option.stock || 0),
           oldPrice:
             option.oldPrice === "" || option.oldPrice == null
               ? null
@@ -1350,6 +1381,7 @@ export default function ProductsPage() {
             ...color,
             name: color.name.trim(),
             price: Number(color.price),
+            stock: Number(color.stock || 0),
             oldPrice:
               color.oldPrice === "" || color.oldPrice == null
                 ? null
@@ -1399,13 +1431,15 @@ export default function ProductsPage() {
             (savedOption?.price == null
               ? option.price !== null
               : Number(savedOption.price) !== option.price) ||
+            Number(savedOption?.stock || 0) !== option.stock ||
             !Array.isArray(savedOption?.colors) ||
             savedOption.colors.length !== option.colors.length ||
             option.colors.some((color, colorIndex) => {
               const savedColor = savedOption.colors[colorIndex];
               return (
                 savedColor?.name !== color.name ||
-                Number(savedColor?.price) !== color.price
+                Number(savedColor?.price) !== color.price ||
+                Number(savedColor?.stock || 0) !== color.stock
               );
             })
           );
@@ -1693,20 +1727,17 @@ export default function ProductsPage() {
 
                   
 
-                  {/* <Input
-                    label="Stock Quantity"
-                    type="number"
-                    value={
-                      product.stock
-                    }
-                    onChange={(value) =>
-                      updateProduct(
-                        "stock",
-                        value
-                      )
-                    }
-                    placeholder="100"
-                  /> */}
+                  {product.packOptions.length === 0 && (
+                    <Input
+                      label="Stock Quantity"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={product.stock}
+                      onChange={(value) => updateProduct("stock", value)}
+                      placeholder="100"
+                    />
+                  )}
 
 
 
@@ -1765,7 +1796,7 @@ export default function ProductsPage() {
 
               <Section
                 title="Pack Options"
-                description="Add a pack such as Single or Dual, then add its colors and exact selling prices. If a pack has no colors, its pack price is used (or the regular product price when left blank)."
+                description="Set stock for each pack, or set stock separately for each color when a pack has color options."
               >
                 <div className="space-y-5">
                   {product.packOptions.map((option, packIndex) => (
@@ -1773,7 +1804,13 @@ export default function ProductsPage() {
                       key={option._id || packIndex}
                       className="rounded border border-[#e5e5e5] p-4"
                     >
-                      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
+                      <div
+                        className={`grid grid-cols-1 items-end gap-3 ${
+                          option.colors.length === 0
+                            ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
+                            : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
+                        }`}
+                      >
                         <Input
                           label="Pack Name"
                           value={option.name}
@@ -1804,6 +1841,19 @@ export default function ProductsPage() {
                           }
                           placeholder="Optional"
                         />
+                        {option.colors.length === 0 && (
+                          <Input
+                            label="Stock Quantity"
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={option.stock}
+                            onChange={(value) =>
+                              updatePackOption(packIndex, "stock", value)
+                            }
+                            placeholder="100"
+                          />
+                        )}
                         <button
                           type="button"
                           aria-label={`Remove ${option.name || "pack"} option`}
@@ -1852,7 +1902,7 @@ export default function ProductsPage() {
                         {option.colors.map((color, colorIndex) => (
                           <div
                             key={color._id || colorIndex}
-                            className="grid grid-cols-1 items-end gap-3 rounded bg-[#fafafa] p-3 md:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
+                            className="grid grid-cols-1 items-end gap-3 rounded bg-[#fafafa] p-3 md:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
                           >
                             <Input
                               label="Color Name"
@@ -1916,6 +1966,22 @@ export default function ProductsPage() {
                                 )
                               }
                               placeholder="Optional"
+                            />
+                            <Input
+                              label="Stock Quantity"
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={color.stock}
+                              onChange={(value) =>
+                                updatePackColor(
+                                  packIndex,
+                                  colorIndex,
+                                  "stock",
+                                  value,
+                                )
+                              }
+                              placeholder="100"
                             />
                             <div>
                               <span className="mb-2 block text-[12px] font-semibold">
@@ -2741,10 +2807,13 @@ export default function ProductsPage() {
                     </td>
 
                     <td className="px-5 py-4 text-[11px]">
-                      {item.outOfStock
+                      {isProductOutOfStock(item)
                         ? "Out of stock"
                         : item.trackInventory
-                          ? item.stock
+                          ? getProductStocks(item).reduce(
+                              (total, stock) => total + Number(stock || 0),
+                              0,
+                            )
                           : "Unlimited"}
                     </td>
 

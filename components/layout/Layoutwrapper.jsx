@@ -6,6 +6,7 @@ import Navbar from "./Navbar";
 import CartDrawer from "./CartDrawer";
 import ReduxProvider from "@/components/ReduxProvider";
 import SocialSupportActions from "@/components/social/page";
+import StockEnquiryModal from "@/components/StockEnquiryModal";
 import { Toaster } from "react-hot-toast";
 
 const Layoutwrapper = ({children}) => {
@@ -48,6 +49,7 @@ const Layoutwrapper = ({children}) => {
   
   {!shouldHideHeader && <Navbar />}
   {!shouldHideHeader && <CartDrawer />}
+  <StockEnquiryModal />
   {!shouldHideHeader && <SocialSupportActions />}
 
   {children}

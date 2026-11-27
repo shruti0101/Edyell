@@ -3,8 +3,16 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { addItem } from "@/lib/store";
+import { addItem, openCart } from "@/lib/store";
 import { useRouter } from "next/navigation";
+import {
+  getColorPrice,
+} from "@/lib/product-pricing";
+import {
+  getCartVariantId,
+  getDefaultStockVariant,
+  isProductOutOfStock,
+} from "@/lib/product-inventory";
 
 
 const formatPrice = (price) =>
@@ -120,6 +128,31 @@ export default function RidingBluetoothHeadset() {
 function ProductCard({ product }) {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { packName, color, availableStock } =
+    getDefaultStockVariant(product);
+  const outOfStock =
+    isProductOutOfStock(product) ||
+    (product.trackInventory !== false && availableStock <= 0);
+
+  const addSelectedVariant = () =>
+    dispatch(
+      addItem({
+        item: {
+          id: product._id || product.id,
+          slug: product.slug,
+          name: product.name,
+          price: getColorPrice(product, color, packName),
+          image: color?.image || product.image,
+          packName,
+          variantId: getCartVariantId(packName, color),
+          colorId: color?._id ? String(color._id) : "",
+          colorName: color?.name || "",
+          colorValue: color?.value || "",
+          availableStock,
+          trackInventory: product.trackInventory !== false,
+        },
+      }),
+    );
 
   return (
     <div
@@ -166,10 +199,11 @@ function ProductCard({ product }) {
           alt={product.name}
           width={300}
           height={170}
+          unoptimized
           className="h-full w-full object-contain p-[22px] max-sm:p-5"
         />
 
-        {product.outOfStock && (
+        {outOfStock && (
           <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">
             Out of stock
           </span>
@@ -240,26 +274,14 @@ function ProductCard({ product }) {
         <button
           type="button"
           aria-label={
-            product.outOfStock
+            outOfStock
               ? `${product.name} is out of stock`
               : `Buy ${product.name}`
           }
-          disabled={product.outOfStock}
+          disabled={outOfStock}
           onClick={() => {
-            if (product.outOfStock) return;
-
-            dispatch(
-              addItem({
-                item: {
-
-                  id: product.id,
-                  name: product.name,
-                  price: Number(product.price || 0),
-                  image: product.image,
-                },
-              }),
-            );
-
+            if (outOfStock) return;
+            addSelectedVariant();
             router.push("/checkout");
           }}
           className="
@@ -273,14 +295,18 @@ function ProductCard({ product }) {
             disabled:bg-gray-400
           "
         >
-          {product.outOfStock ? "Out of stock" : "Buy Now"}
+          {outOfStock ? "Out of stock" : "Buy Now"}
         </button>
 
         <button
           type="button"
-          disabled={product.outOfStock}
+          disabled={outOfStock}
+          onClick={() => {
+            addSelectedVariant();
+            dispatch(openCart());
+          }}
           aria-label={
-            product.outOfStock
+            outOfStock
               ? `${product.name} is out of stock`
               : `Add ${product.name} to cart`
           }

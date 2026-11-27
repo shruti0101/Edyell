@@ -7,6 +7,7 @@ import {
   getAvailablePacks,
   getColorPrice,
 } from "@/lib/product-pricing";
+import { getVariantStock } from "@/lib/product-inventory";
 import {
   calculateCouponDiscountPaise,
   couponAvailabilityFilter,
@@ -16,6 +17,8 @@ import { getNextOrderNumber } from "@/lib/orderNumber";
 import Coupon from "@/models/Coupon";
 import Order from "@/models/Order";
 import Product from "@/models/product";
+
+const MAX_ORDER_QUANTITY = 10000;
 
 function validateCustomer(customer, address) {
   const cleanCustomer = {
@@ -151,8 +154,8 @@ export async function POST(request) {
         !mongoose.Types.ObjectId.isValid(productId) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
-        quantity > 99 ||
-        !["Single", "Dual"].includes(packName) ||
+        quantity > MAX_ORDER_QUANTITY ||
+        packName.length > 100 ||
         colorId.length > 64 ||
         (colorId && !mongoose.Types.ObjectId.isValid(colorId)) ||
         colorName.length > 100 ||
@@ -181,11 +184,18 @@ export async function POST(request) {
     }
 
     if (
-      [...quantities.values()].some((quantity) => quantity > 99) ||
-      [...requestedItems.values()].some((item) => item.quantity > 99)
+      [...quantities.values()].some(
+        (quantity) => quantity > MAX_ORDER_QUANTITY,
+      ) ||
+      [...requestedItems.values()].some(
+        (item) => item.quantity > MAX_ORDER_QUANTITY,
+      )
     ) {
       return Response.json(
-        { success: false, message: "An item quantity cannot exceed 99." },
+        {
+          success: false,
+          message: `An item quantity cannot exceed ${MAX_ORDER_QUANTITY}.`,
+        },
         { status: 400 },
       );
     }
@@ -208,24 +218,14 @@ export async function POST(request) {
     const productsById = new Map(
       products.map((product) => [String(product._id), product]),
     );
-    for (const product of products) {
-      const quantity = quantities.get(String(product._id));
-      if (product.outOfStock) {
-        throw new Error(`OUT_OF_STOCK:${product.name}`);
-      }
-      if (product.trackInventory && quantity > Number(product.stock || 0)) {
-        throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
-      }
-    }
-
     const items = [];
     for (const requestedItem of requestedItems.values()) {
       const product = productsById.get(requestedItem.productId);
       const packNames = getAvailablePacks(product);
       const selectedPackName = packNames.length ? requestedItem.packName : "";
       if (
-        (packNames.length && !packNames.includes(requestedItem.packName)) ||
-        (!packNames.length && requestedItem.packName)
+        packNames.length &&
+        !packNames.includes(requestedItem.packName)
       ) {
         return Response.json(
           {
@@ -277,6 +277,25 @@ export async function POST(request) {
         );
       }
 
+      if (product.outOfStock) {
+        throw new Error(`OUT_OF_STOCK:${product.name}`);
+      }
+
+      const availableStock = getVariantStock(product, {
+        packName: selectedPackName,
+        colorId: selectedColor?._id ? String(selectedColor._id) : "",
+        colorName: selectedColor?.name || "",
+        colorValue: selectedColor?.value || "",
+      });
+      if (
+        product.trackInventory !== false &&
+        requestedItem.quantity > availableStock
+      ) {
+        throw new Error(
+          `INSUFFICIENT_STOCK:${product.name}:${availableStock}`,
+        );
+      }
+
       const price = getColorPrice(product, selectedColor, selectedPackName);
       const unitPricePaise = Math.round(price * 100);
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
@@ -294,6 +313,9 @@ export async function POST(request) {
         }`,
         sku: product.sku || "",
         packName: selectedPackName,
+        colorId: selectedColor?._id ? String(selectedColor._id) : "",
+        colorName: selectedColor?.name || "",
+        colorValue: selectedColor?.value || "",
         image:
           selectedColor?.image ||
           product.mainImage ||
@@ -426,10 +448,15 @@ export async function POST(request) {
       );
     }
     if (error.message?.startsWith("INSUFFICIENT_STOCK:")) {
+      const details = error.message
+        .slice("INSUFFICIENT_STOCK:".length)
+        .split(":");
+      const availableStock = Number(details.pop());
+      const productName = details.join(":");
       return Response.json(
         {
           success: false,
-          message: `${error.message.slice("INSUFFICIENT_STOCK:".length)} does not have enough stock.`,
+          message: `Only ${availableStock} available for ${productName}.`,
         },
         { status: 409 },
       );
