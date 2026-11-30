@@ -515,7 +515,6 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
 
 
-<img src="./payment.png" alt="Payment Methods" className="h-auto w-full" />
 
 
 
@@ -1222,16 +1221,6 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
 
 
- {/* Payment Methods */}
-            <div className="mt-[20px] flex items-start justify-start">
-              <Image
-                src="/payment.png"
-                alt="Payment Methods"
-                width={300}
-                height={106}
-                className="object-contain"
-              />
-            </div>
 
 
 
@@ -1284,6 +1273,26 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 </>
               )}
             </button>
+
+
+
+
+
+
+
+
+ {/* Payment Methods */}
+            <div className="mt-[20px] flex items-start justify-start">
+              <Image
+                src="/payment.png"
+                alt="Payment Methods"
+                width={300}
+                height={106}
+                className="object-contain"
+              />
+            </div>
+
+
 
             {/* BUY NOW */}
 

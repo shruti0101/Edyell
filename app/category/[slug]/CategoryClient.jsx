@@ -156,11 +156,11 @@ function ProductCard({ product }) {
             <h3 className="text-[18px] font-bold leading-snug text-black">
               {product.name}
             </h3>
-            {product.subtitle && (
+            {/* {product.subtitle && (
               <p className="mt-1 text-[13px] leading-5 text-[#777]">
                 {product.subtitle}
               </p>
-            )}
+            )} */}
 
             {/* Rating */}
 
