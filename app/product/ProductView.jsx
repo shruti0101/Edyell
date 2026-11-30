@@ -1296,9 +1296,6 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
 
 
-
-
-
  {/* Payment Methods */}
             <div className="mt-[20px] flex items-start justify-start">
               <Image

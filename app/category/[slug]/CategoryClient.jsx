@@ -7,6 +7,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
 import {
+  getAvailableColors,
   getColorPrice,
 } from "@/lib/product-pricing";
 import {
@@ -106,6 +107,13 @@ function ProductCard({ product }) {
   const dispatch = useDispatch();
   const { packName, color, availableStock } =
     getDefaultStockVariant(product);
+  const singlePackColor = getAvailableColors(product, "Single")[0] || null;
+  const singlePackPrice = getColorPrice(
+    product,
+    singlePackColor,
+    "Single",
+  );
+  const addToCartPrice = getColorPrice(product, color, packName);
   const outOfStock =
     isProductOutOfStock(product) ||
     (product.trackInventory !== false && availableStock <= 0);
@@ -164,7 +172,7 @@ function ProductCard({ product }) {
 
             {/* Rating */}
 
-            <div className="mt-1 flex items-center gap-1">
+            {/* <div className="mt-1 flex items-center gap-1">
               <div className="flex text-black">
                 {[...Array(5)].map((_, i) => (
                   <svg
@@ -180,11 +188,12 @@ function ProductCard({ product }) {
               <span className="ml-1 text-[11px] text-[#777777]">
                 {product.reviews} reviews
               </span>
-            </div>
+            </div> */}
 
             {/* Price */}
             <p className="mt-1 text-[20px] font-normal text-[#848484]">
-              ${Number(product.price || 0).toFixed(2)}
+              ₹{singlePackPrice.toFixed(2)}{" "}
+              <span className="text-[12px]"></span>
             </p>
           </div>
         </article>
@@ -271,7 +280,7 @@ function ProductCard({ product }) {
 
         {!outOfStock && (
           <span className="text-[17px] cursor-pointer">
-            ${Number(product.price || 0).toFixed(2)}
+            ${addToCartPrice.toFixed(2)}
           </span>
         )}
       </button>
@@ -408,7 +417,7 @@ export default function CategoryClient({ slug }) {
 
   return (
     <main className="min-h-screen bg-white pb-16 pt-6 font-roboto">
-      <div className="mx-auto w-full  px-10">
+      <div className="mx-auto w-full  ">
         <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[600px]">
           <img
             src={categoryImage}
@@ -417,18 +426,18 @@ export default function CategoryClient({ slug }) {
           />
         </section>
 
-        <section className="mt-4 border border-[#e5e5e5] bg-white">
+        {/* <section className="mt-4 border border-[#e5e5e5] bg-white">
           <div className="flex h-[38px] items-center justify-between">
-            {/* Left Actions */}
+        
             <div className="flex h-full items-center">
-              {/* Filter Button */}
+          
               <button
                 type="button"
                 onClick={() => setMobileFilters((prev) => !prev)}
                 className="flex h-full items-center gap-2 border-r border-[#e5e5e5] px-4 text-[16px] font-medium text-[#444] transition-colors hover:bg-gray-50"
               >
                 <span>Filter</span>
-                {/* 3 descending filter lines icon */}
+           
                 <svg
                   width="13"
                   height="13"
@@ -447,7 +456,7 @@ export default function CategoryClient({ slug }) {
                 </svg>
               </button>
 
-              {/* Sort Dropdown */}
+             
               <div className="relative flex h-full items-center border-r border-[#e5e5e5] px-3">
                 <select
                   value={sort}
@@ -459,7 +468,7 @@ export default function CategoryClient({ slug }) {
                   <option>Price: low to high</option>
                   <option>Price: high to low</option>
                 </select>
-                {/* 3 descending sort lines icon */}
+               
                 <svg
                   className="pointer-events-none absolute right-2.5 h-3 w-3 text-[#444]"
                   viewBox="0 0 24 24"
@@ -476,7 +485,7 @@ export default function CategoryClient({ slug }) {
             </div>
 
             <div className="flex h-full items-center pr-2">
-              {/* 3-Column Grid */}
+        
               <button
                 type="button"
                 onClick={() => setColumns(3)}
@@ -505,7 +514,7 @@ export default function CategoryClient({ slug }) {
                 </svg>
               </button>
 
-              {/* 2-Column Grid (Active in Screenshot) */}
+          
               <button
                 type="button"
                 onClick={() => setColumns(2)}
@@ -529,7 +538,7 @@ export default function CategoryClient({ slug }) {
                 </svg>
               </button>
 
-              {/* 4-Column Grid */}
+         
               <button
                 type="button"
                 onClick={() => setColumns(4)}
@@ -566,7 +575,7 @@ export default function CategoryClient({ slug }) {
               </button>
             </div>
           </div>
-        </section>
+        </section> */}
 
         <section className="mt-5 flex gap-8">
       

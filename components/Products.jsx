@@ -225,20 +225,7 @@ function ProductCard({ product }) {
           </p>
         )} */}
 
-        {/* Tags */}
-        <div className="mt-[3px] flex flex-wrap gap-[4px]">
-          <span className="rounded-[21px] border border-[#B4B4B4] px-2 text-[10px] text-[#979797]">
-            IP65 waterproof
-          </span>
-
-          <span className="rounded-[21px] border border-[#B4B4B4] px-2 text-[10px] text-[#979797]">
-            auto-answer calls
-          </span>
-
-          <span className="rounded-[21px] border border-[#B4B4B4] px-2 text-[10px] text-[#979797]">
-            Bluetooth 5.6
-          </span>
-        </div>
+    
 
         {/* Rating */}
         <div className="mt-[8px] flex items-center gap-[5px]">

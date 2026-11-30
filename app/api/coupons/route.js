@@ -10,10 +10,10 @@ export async function GET() {
     await connectDB();
     const coupons = await Coupon.find({
       ...couponAvailabilityFilter(),
-      isPublic: { $ne: false },
+      $or: [{ isPublic: true }, { isPublic: { $exists: false } }],
     })
       .select(
-        "code title description discountType discountValue minimumOrderAmount startsAt endsAt",
+        "code title description discountType discountValue minimumOrderAmount startsAt endsAt isPublic",
       )
       .sort({ createdAt: -1 })
       .lean();

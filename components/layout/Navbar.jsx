@@ -102,12 +102,15 @@ export default function Navbar() {
     })
       .then((response) => response.json())
       .then((data) => {
-        if (data.success && data.coupons?.length) {
-          setFeaturedCoupon(data.coupons[0]);
-        }
+        const publicCoupons = Array.isArray(data.coupons)
+          ? data.coupons.filter((coupon) => coupon.isPublic !== false)
+          : [];
+        setFeaturedCoupon(
+          data.success ? publicCoupons[0] || null : null,
+        );
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => setFeaturedCoupon(null));
+  }, [pathname]);
 
   /* 
      LOCK BODY SCROLL WHEN MOBILE DRAWER IS OPEN
