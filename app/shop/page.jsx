@@ -515,6 +515,11 @@ function ProductCard({ product, isWishlisted, onWishlist, onAdd }) {
             {product.name}
           </h2>
         </Link>
+        {product.subtitle && (
+          <p className="mt-1 text-[13px] leading-5 text-[#777]">
+            {product.subtitle}
+          </p>
+        )}
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {tags.map((tag) => (

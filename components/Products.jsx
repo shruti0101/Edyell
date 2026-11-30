@@ -219,6 +219,11 @@ function ProductCard({ product }) {
         <h3 className="min-h-[40px] text-[18px] leading-normal font-roboto text-black max-sm:text-[16px]">
           {product.name}
         </h3>
+        {product.subtitle && (
+          <p className="mt-1 text-[13px] leading-5 text-[#777]">
+            {product.subtitle}
+          </p>
+        )}
 
         {/* Tags */}
         <div className="mt-[3px] flex flex-wrap gap-[4px]">

@@ -32,12 +32,19 @@ const ProductSchema = new mongoose.Schema(
       trim: true,
     },
 
+    subtitle: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     slug: {
       type: String,
       required: true,
       unique: true,
       trim: true,
     },
+    
 
     sku: {
       type: String,

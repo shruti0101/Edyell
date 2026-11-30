@@ -114,6 +114,7 @@ const createSpecificationGroups = (
 
 const emptyProduct = {
   name: "",
+  subtitle: "",
   slug: "",
   sku: "",
 
@@ -241,8 +242,7 @@ function CheckboxGroup({
     if (!value) return;
 
     const duplicate = displayedOptions.some(
-      (item) =>
-        item !== option && item.toLowerCase() === value.toLowerCase(),
+      (item) => item !== option && item.toLowerCase() === value.toLowerCase(),
     );
     if (duplicate) {
       toast.error("An option with this name already exists.");
@@ -353,9 +353,6 @@ function CheckboxGroup({
         <div className="grid grid-cols-1 gap-2 border-t border-[#eee] p-4 sm:grid-cols-2">
           {displayedOptions.map((option) =>
             editingOption === option ? (
-
-
-              
               <div key={option} className="flex min-w-0 items-center gap-2">
                 <input
                   type="text"
@@ -534,11 +531,7 @@ function RichTextEditor({ label, value, onChange, placeholder }) {
         {label}
       </label>
       <div className="overflow-hidden rounded-[4px] border border-[#ddd] bg-white [&_.jodit-wysiwyg]:min-h-[280px]">
-        <JoditEditor
-          value={value || ""}
-          config={config}
-          onChange={onChange}
-        />
+        <JoditEditor value={value || ""} config={config} onChange={onChange} />
       </div>
     </div>
   );
@@ -1160,9 +1153,7 @@ export default function ProductsPage() {
     const packOptionsToEdit =
       savedPackOptions.length > 0
         ? savedPackOptions
-
         : (legacyPackNames.length
-
             ? legacyPackNames
             : item.colors?.length
               ? ["Single"]
@@ -1565,8 +1556,7 @@ export default function ProductsPage() {
       `${item.name || ""} ${item.sku || ""} ${item.category?.name || ""}`.toLowerCase();
 
     return (
-      String(item._id) !== String(editingId) &&
-      searchableText.includes(value)
+      String(item._id) !== String(editingId) && searchableText.includes(value)
     );
   });
 
@@ -1641,19 +1631,26 @@ export default function ProductsPage() {
                 description="Product name, SKU, category and URL."
               >
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-  <div className="w-full">
-  <label className="mb-2 block text-sm font-medium">
-    Product Name *
-  </label>
-  <textarea
-    rows={2}
-    
-    className="min-h-[80px] w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
-    value={product.name}
-    onChange={(e) => updateProduct("name", e.target.value)}
-    placeholder="EDYELL C9 Intercom"
-  />
-</div>
+                  <div className="space-y-5">
+                    <div className="w-full">
+                      <label className="mb-2 block text-sm font-medium">
+                        Product Name *
+                      </label>
+                      <textarea
+                        rows={2}
+                        className="min-h-[80px] w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                        value={product.name}
+                        onChange={(e) => updateProduct("name", e.target.value)}
+                        placeholder="EDYELL C9 Intercom"
+                      />
+                    </div>
+                    <Input
+                      label="Subtitle"
+                      value={product.subtitle}
+                      onChange={(value) => updateProduct("subtitle", value)}
+                      placeholder="Enter product subtitle"
+                    />
+                  </div>
                   <Input
                     label="SKU"
                     value={product.sku}
@@ -1725,8 +1722,6 @@ export default function ProductsPage() {
                     placeholder="1299"
                   />
 
-                  
-
                   {product.packOptions.length === 0 && (
                     <Input
                       label="Stock Quantity"
@@ -1738,10 +1733,6 @@ export default function ProductsPage() {
                       placeholder="100"
                     />
                   )}
-
-
-
-
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2"></div>
@@ -1759,9 +1750,6 @@ export default function ProductsPage() {
                     onChange={(value) => updateProduct("sale", value)}
                   />
 
-
-               
-
                   <Toggle
                     label={product.hotLabel}
                     checked={product.hot}
@@ -1776,13 +1764,7 @@ export default function ProductsPage() {
                     onChange={(value) => updateProduct("saleLabel", value)}
                     placeholder="Sale"
                     maxLength={7}
-
                   />
-
-
-
-
-
 
                   <Input
                     label="Hot Text (max 7 characters)"
@@ -1807,6 +1789,7 @@ export default function ProductsPage() {
                       <div
                         className={`grid grid-cols-1 items-end gap-3 ${
                           option.colors.length === 0
+
                             ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
                             : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px]"
                         }`}
@@ -1873,15 +1856,19 @@ export default function ProductsPage() {
                           />
                         )}
                         <label className="cursor-pointer border border-[#ddd] px-4 py-2 text-[12px] hover:border-black">
-                          {option.image ? "Change pack image" : "Upload pack image"}
+                          {option.image
+                            ? "Change pack image"
+                            : "Upload pack image"}
                           <input
                             type="file"
                             accept="image/*"
                             className="hidden"
                             disabled={uploading}
                             onChange={(event) => {
-                              uploadVariantImage(event.target.files?.[0], (url) =>
-                                updatePackOption(packIndex, "image", url),
+                              uploadVariantImage(
+                                event.target.files?.[0],
+                                (url) =>
+                                  updatePackOption(packIndex, "image", url),
                               );
                               event.target.value = "";
                             }}
@@ -1890,7 +1877,9 @@ export default function ProductsPage() {
                         {option.image && (
                           <button
                             type="button"
-                            onClick={() => updatePackOption(packIndex, "image", "")}
+                            onClick={() =>
+                              updatePackOption(packIndex, "image", "")
+                            }
                             className="text-[12px] text-red-500 hover:underline"
                           >
                             Remove pack image
@@ -1935,6 +1924,8 @@ export default function ProductsPage() {
                                 className="h-[44px] w-full cursor-pointer"
                               />
                             </div>
+
+                            
                             <Input
                               label="Selling Price (₹)"
                               type="number"
@@ -2185,9 +2176,7 @@ export default function ProductsPage() {
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={() =>
-                                toggleFrequentlyBoughtProduct(id)
-                              }
+                              onChange={() => toggleFrequentlyBoughtProduct(id)}
                               disabled={item.active === false && !checked}
                               className="h-4 w-4 accent-[#DA291C]"
                             />
@@ -2221,8 +2210,6 @@ export default function ProductsPage() {
                     )}
                   </div>
                 </div>
-
-              
               </Section>
 
               {/* 
@@ -2332,19 +2319,19 @@ export default function ProductsPage() {
                     <ImageIcon size={28} className="mx-auto text-[#ccc]" />
 
                     <p className="mt-2 text-[11px] text-[#999]">
-                      No detail images uploaded yet , click above to upload product detail images.
+                      No detail images uploaded yet , click above to upload
+                      product detail images.
                     </p>
                   </div>
                 )}
-
-
-
               </Section>
 
               {/* FILTERS */}
 
-
-           <h2 className="text-[18px] font-semibold text-[#333]"> Add Specifications</h2>
+              {/* <h2 className="text-[18px] font-semibold text-[#333]">
+                {" "}
+                Add Specifications
+              </h2>
 
               <div className="space-y-3">
                 {product.specificationGroups.map((group) => (
@@ -2387,7 +2374,7 @@ export default function ProductsPage() {
                     Add heading
                   </button>
                 </div>
-              </div>
+              </div> */}
 
               {/* DESCRIPTION */}
 
@@ -2404,13 +2391,8 @@ export default function ProductsPage() {
                     }
                     placeholder="Enter a formatted product description..."
                   />
-
-                 
                 </div>
-                 
               </Section>
-
-           
 
               {/* <Section
                 title="Product Features"
@@ -2445,11 +2427,7 @@ export default function ProductsPage() {
 
               {/* SPECIFICATIONS */}
 
-
-          
-
               <Section
-              
                 title="Customer Reviews"
                 description="Approve, reject, edit, or delete customer ratings before they appear on the storefront."
               >
@@ -2525,17 +2503,11 @@ export default function ProductsPage() {
               </Section>
 
               {/* SEO */}
-              
-
-
-
 
               <Section
                 title="SEO"
                 description="Search engine optimization information."
               >
-
-
                 <div className="space-y-5">
                   <Input
                     label="Meta Title"
@@ -2554,16 +2526,12 @@ export default function ProductsPage() {
                     rows={4}
                   />
                 </div>
-
-
               </Section>
             </div>
 
             {/* 
                 RIGHT SIDEBAR
         */}
-
-
 
             <div className="space-y-6">
               {/* PUBLISH */}
@@ -2651,11 +2619,6 @@ export default function ProductsPage() {
                 </p>
               </Section>
             </div>
-
-
-
-
-
           </div>
         </div>
       )}
@@ -2744,54 +2707,44 @@ export default function ProductsPage() {
 
               <tbody>
                 {filteredProducts.map((item) => (
-
-
-
-
-
-
-
-
-
-
                   <tr
                     key={item._id}
                     className="border-b border-[#f2f2f2] last:border-0"
                   >
                     <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-  <Link
-    href={`/product/${item.slug || item._id}`}
-    className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]"
-  >
-    {item.mainImage || item.images?.[0] ? (
-      <img
-        src={item.mainImage || item.images?.[0]}
-        alt={item.name}
-        className="h-full w-full object-contain p-1"
-      />
-    ) : (
-      <div className="flex h-full items-center justify-center">
-        <ImageIcon size={18} className="text-[#ccc]" />
-      </div>
-    )}
-  </Link>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href={`/product/${item.slug || item._id}`}
+                          className="h-[55px] w-[55px] shrink-0 bg-[#f7f7f7]"
+                        >
+                          {item.mainImage || item.images?.[0] ? (
+                            <img
+                              src={item.mainImage || item.images?.[0]}
+                              alt={item.name}
+                              className="h-full w-full object-contain p-1"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <ImageIcon size={18} className="text-[#ccc]" />
+                            </div>
+                          )}
+                        </Link>
 
-  <div>
-    <Link
-      href={`/product/${item.slug || item._id}`}
-      className="max-w-[260px] truncate text-[12px] font-medium hover:text-[#DA291C] transition-colors"
-    >
-      {item.name}
-    </Link>
+                        <div>
+                          <Link
+                            href={`/product/${item.slug || item._id}`}
+                            className="max-w-[260px] truncate text-[12px] font-medium hover:text-[#DA291C] transition-colors"
+                          >
+                            {item.name}
+                          </Link>
 
-    {item.hot && (
-      <span className="text-[9px] text-[#DA291C]">
-        {item.hotLabel || "HOT"}
-      </span>
-    )}
-  </div>
-</div>
+                          {item.hot && (
+                            <span className="text-[9px] text-[#DA291C]">
+                              {item.hotLabel || "HOT"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
 
                     <td className="px-5 py-4 text-[11px] text-[#555]">
@@ -2856,28 +2809,13 @@ export default function ProductsPage() {
                         </button>
                       </div>
                     </td>
-
                   </tr>
-
-
-
-
-
-
-
                 ))}
               </tbody>
-
-
             </table>
           </div>
         )}
       </div>
-
-
-
-
-
     </div>
   );
 }
@@ -2886,10 +2824,6 @@ export default function ProductsPage() {
 
 function Toggle({ label, checked, onChange }) {
   return (
-
-
-
-
     <div className="flex items-center justify-between rounded border border-[#eee] p-3">
       <span className="text-[11px] text-[#555]">{label}</span>
 
@@ -2919,14 +2853,7 @@ function Toggle({ label, checked, onChange }) {
           />
         </span>
       </button>
-
-
-
-    </div>  
-
-
-
-
+    </div>
   );
 }
 
@@ -2969,4 +2896,3 @@ function DynamicArray({ items, onAdd, onUpdate, onRemove, placeholder }) {
     </div>
   );
 }
-

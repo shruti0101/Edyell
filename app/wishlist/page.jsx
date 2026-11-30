@@ -141,6 +141,11 @@ export default function WishlistPage() {
                     >
                       {product.name}
                     </Link>
+                    {product.subtitle && (
+                      <p className="mt-1 line-clamp-2 text-[13px] text-[#777]">
+                        {product.subtitle}
+                      </p>
+                    )}
                     <p className="mt-2 text-[15px] text-[#555]">
                       ₹{Number(product.price || 0).toFixed(2)}
                     </p>

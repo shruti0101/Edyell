@@ -1009,14 +1009,19 @@ const [openAccordion, setOpenAccordion] = useState("information");
           </div>
 
           <div className="pt-[2px]">
-            <h2 className="mb-4 text-[34px] font-semibold leading-[40px] capitalize">
+            <h2 className="text-[34px] font-semibold leading-[40px] capitalize">
               {product.name}
             </h2>
+            {product.subtitle && (
+              <p className="mb-4 mt-1 text-[16px] leading-6 text-[#878787]">
+                {product.subtitle}
+              </p>
+            )}
 
-            <p className="text-[16px] mb-2 font-light leading-[40px] text-[#878787]">
+            {/* <p className="text-[16px] mb-2 font-light leading-[40px] text-[#878787]">
               {" "}
               SKU | {product.sku}
-            </p>
+            </p> */}
 
             {/* <div className="mt-[10px] flex items-center gap-[8px]">
 
@@ -1102,10 +1107,10 @@ const [openAccordion, setOpenAccordion] = useState("information");
               </fieldset>
               
             )}
-
+{/* 
             <p className="text-[#878787] text-[16px] leading-[28px] mt-[20px]">
               Accessory Available | {product.accessoryAvailable ? "Yes" : "No"}
-            </p>
+            </p> */}
 
          {availableColors.length > 0 && (
   <fieldset className="mt-[20px] capitalize">
@@ -1165,13 +1170,13 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 Out of stock
               </p>
             )}
-            {product.trackInventory !== false &&
+            {/* {product.trackInventory !== false &&
               !selectedVariantOutOfStock &&
               selectedStock > 0 && (
                 <p className="mt-2 text-xs text-[#666]">
                   {selectedStock} in stock
                 </p>
-              )}
+              )} */}
 
 
 
@@ -1403,7 +1408,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
 
             
-
+{/* 
               <div className="border-b border-[#ddd]">
                 <button
                   type="button"
@@ -1460,7 +1465,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     )}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -1539,6 +1544,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     <p className="line-clamp-2 min-h-[40px] text-sm font-medium leading-5 text-[#333]">
                       {item.name}
                     </p>
+                    {item.subtitle && (
+                      <p className="mt-1 line-clamp-2 text-[12px] leading-4 text-[#777]">
+                        {item.subtitle}
+                      </p>
+                    )}
                     <p className="mt-2 text-sm font-semibold text-[#333]">
                       ₹{Number(price || 0).toFixed(2)}
                     </p>
@@ -1661,6 +1671,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
                       {item.name}
                     </p>
+                    {item.subtitle && (
+                      <p className="mt-1 text-[13px] leading-5 text-[#777]">
+                        {item.subtitle}
+                      </p>
+                    )}
 
                     {/* RATING */}
                     <div className="mt-[7px] flex items-center gap-[7px]">

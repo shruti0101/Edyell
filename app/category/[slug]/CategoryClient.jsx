@@ -156,6 +156,11 @@ function ProductCard({ product }) {
             <h3 className="text-[18px] font-bold leading-snug text-black">
               {product.name}
             </h3>
+            {product.subtitle && (
+              <p className="mt-1 text-[13px] leading-5 text-[#777]">
+                {product.subtitle}
+              </p>
+            )}
 
             {/* Rating */}
 
@@ -403,12 +408,12 @@ export default function CategoryClient({ slug }) {
 
   return (
     <main className="min-h-screen bg-white pb-16 pt-6 font-roboto">
-      <div className="mx-auto w-full max-w-[1240px] px-4">
-        <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[390px]">
+      <div className="mx-auto w-full  px-10">
+        <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[600px]">
           <img
             src={categoryImage}
             alt={categoryName}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover "
           />
         </section>
 
@@ -564,31 +569,16 @@ export default function CategoryClient({ slug }) {
         </section>
 
         <section className="mt-5 flex gap-8">
-          {/* Sidebar */}
-          <aside
-            className={`w-[220px] shrink-0 ${
-              mobileFilters ? "block" : "hidden lg:block"
-            }`}
-          >
-            <div className="space-y-1">
-              {filterGroups.map((group) => (
-                <FilterGroup
-                  key={group.title}
-                  title={group.title}
-                  options={group.options}
-                />
-              ))}
-            </div>
-          </aside>
+      
 
           {/* Product Grid Area */}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 px-18">
             <div
-              className={`grid gap-x-6 gap-y-7 ${
+              className={`grid gap-x-15 gap-y-7 ${
                 columns === 2
                   ? "grid-cols-2"
                   : columns === 3
-                    ? "grid-cols-2 lg:grid-cols-3"
+                    ? "grid-cols-2 lg:grid-cols-4"
                     : "grid-cols-2 lg:grid-cols-4"
               }`}
             >
