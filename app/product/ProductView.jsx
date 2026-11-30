@@ -23,7 +23,12 @@ import {
   Heart,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { addItem, openCart, toggleItem } from "@/lib/store";
+import {
+  addItem,
+  openCart,
+  openStockEnquiry,
+  toggleItem,
+} from "@/lib/store";
 import {
   getAvailableColors,
   getAvailablePacks,
@@ -205,6 +210,7 @@ export default function ProductView({ slug }) {
   const [reviewPage, setReviewPage] = useState(1);
   const dispatch = useDispatch();
   const wishlist = useSelector((state) => state.wishlist);
+  const cart = useSelector((state) => state.cart);
   const [mainSwiper, setMainSwiper] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColorId, setSelectedColorId] = useState("");
@@ -780,6 +786,50 @@ const [openAccordion, setOpenAccordion] = useState("information");
   const selectedVariantOutOfStock =
     isProductOutOfStock(product) ||
     (product.trackInventory !== false && selectedStock <= 0);
+  const selectedVariantId = getCartVariantId(selectedPackName, selectedColor);
+  const handleAddToCart = () => {
+    const item = {
+      id: product._id,
+      slug: product.slug,
+      name: product.name,
+      price: selectedPrice,
+      packName: selectedPackName,
+      variantId: selectedVariantId,
+      image:
+        selectedColor?.image ||
+        selectedPack?.image ||
+        productImages[0] ||
+        "/singleprod/1.png",
+      ...(selectedColor
+        ? {
+            colorId: selectedColor._id ? String(selectedColor._id) : "",
+            colorName: selectedColor.name,
+            colorValue: selectedColor.value || "",
+          }
+        : {}),
+      availableStock: selectedStock,
+      trackInventory: product.trackInventory !== false,
+    };
+    const existingQuantity =
+      cart.find(
+        (cartItem) =>
+          String(cartItem.id) === String(item.id) &&
+          String(cartItem.variantId || "") === String(item.variantId || ""),
+      )?.quantity || 0;
+    const requestedQuantity = existingQuantity + quantity;
+
+    if (
+      item.trackInventory &&
+      typeof selectedStock === "number" &&
+      requestedQuantity > selectedStock
+    ) {
+      dispatch(openStockEnquiry({ item, requestedQuantity }));
+      return;
+    }
+
+    dispatch(addItem({ item, quantity }));
+    dispatch(openCart());
+  };
   const selectedOldPrice = getColorOldPrice(
     product,
     selectedColor,
@@ -1230,39 +1280,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
             <button
               type="button"
               disabled={selectedVariantOutOfStock}
-              onClick={() => {
-                dispatch(
-                  addItem({
-                    item: {
-                      id: product._id,
-                      slug: product.slug,
-                      name: product.name,
-                      price: selectedPrice,
-                      packName: selectedPackName,
-                      variantId: getCartVariantId(
-                        selectedPackName,
-                        selectedColor,
-                      ),
-                      image:
-                        selectedColor?.image ||
-                        selectedPack?.image ||
-                        productImages[0] ||
-                        "/singleprod/1.png",
-                      ...(selectedColor
-                        ? {
-                            colorId: selectedColor._id
-                              ? String(selectedColor._id)
-                              : "",
-                            colorName: selectedColor.name,
-                            colorValue: selectedColor.value || "",
-                          }
-                        : {}),
-                    },
-                    quantity,
-                  }),
-                );
-                dispatch(openCart());
-              }}
+              onClick={handleAddToCart}
               className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500"
             >
               <span>{selectedVariantOutOfStock ? "Out of stock" : "Add to cart"}</span>

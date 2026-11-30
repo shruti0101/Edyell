@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Pencil, Plus, Tag, Trash2, X } from "lucide-react";
+import {
+  Check,
+  Pencil,
+  Plus,
+  ShoppingBag,
+  Tag,
+  Trash2,
+  X,
+} from "lucide-react";
 
 const emptyCoupon = {
   code: "",
@@ -14,6 +22,7 @@ const emptyCoupon = {
   startsAt: "",
   endsAt: "",
   active: true,
+  isPublic: true,
 };
 
 const inputClass =
@@ -40,6 +49,23 @@ function couponDiscount(coupon) {
     : `₹${Number(coupon.discountValue).toFixed(2)} off`;
 }
 
+function formatPurchasePrice(paise, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+  }).format(Number(paise || 0) / 100);
+}
+
+function formatPurchaseDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
 export default function CouponsPage() {
   const [coupons, setCoupons] = useState([]);
   const [form, setForm] = useState(emptyCoupon);
@@ -49,6 +75,15 @@ export default function CouponsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [accessRequired, setAccessRequired] = useState(false);
+  const [usageCoupon, setUsageCoupon] = useState(null);
+  const [usageOrders, setUsageOrders] = useState([]);
+  const [usageLoading, setUsageLoading] = useState(false);
+  const [usageError, setUsageError] = useState("");
+  const [usagePagination, setUsagePagination] = useState({
+    page: 0,
+    pages: 0,
+    total: 0,
+  });
 
   async function loadCoupons() {
     try {
@@ -113,6 +148,7 @@ export default function CouponsPage() {
       ...coupon,
       discountValue: String(coupon.discountValue),
       minimumOrderAmount: String(coupon.minimumOrderAmount || 0),
+      isPublic: coupon.isPublic !== false,
     }));
     setNotice("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -183,6 +219,37 @@ export default function CouponsPage() {
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function loadCouponUsage(coupon, page = 1, append = false) {
+    setUsageCoupon(coupon);
+    setUsageLoading(true);
+    setUsageError("");
+
+    try {
+      const query = new URLSearchParams({
+        couponId: coupon._id,
+        page: String(page),
+      });
+      const response = await fetch(`/api/admin/coupons/usage?${query}`, {
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load coupon purchases.");
+      }
+
+      setUsageOrders((current) =>
+        append ? [...current, ...(data.orders || [])] : data.orders || [],
+      );
+      setUsagePagination(data.pagination);
+    } catch (usageFetchError) {
+      setUsageError(
+        usageFetchError.message || "Unable to load coupon purchases.",
+      );
+    } finally {
+      setUsageLoading(false);
+    }
   }
 
   return (
@@ -266,9 +333,17 @@ export default function CouponsPage() {
                 </label>
               </div>
               <label className="flex min-h-11 cursor-pointer items-center justify-between border border-[#e1e4e9] px-3 text-sm">
-                <span className="font-medium">Available to shoppers</span>
+                <span className="font-medium">Coupon active</span>
                 <input type="checkbox" checked={form.active} onChange={(event) => updateField("active", event.target.checked)} className="h-4 w-4 accent-[#DA291C]" />
               </label>
+              <label className="flex min-h-11 cursor-pointer items-center justify-between border border-[#e1e4e9] px-3 text-sm">
+                <span className="font-medium">Show in public offers</span>
+                <input type="checkbox" checked={form.isPublic} onChange={(event) => updateField("isPublic", event.target.checked)} className="h-4 w-4 accent-[#DA291C]" />
+              </label>
+              <p className="-mt-2 text-xs leading-5 text-[#737985]">
+                Turn this off to keep the code off storefront offer listings.
+                Customers can still redeem it if you share the code.
+              </p>
             </div>
 
             <button disabled={saving} type="submit" className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 bg-black px-4 text-sm font-semibold text-white transition hover:bg-[#DA291C] disabled:cursor-wait disabled:opacity-60">
@@ -302,7 +377,7 @@ export default function CouponsPage() {
                       <th className="px-4 py-3 font-semibold">Coupon</th>
                       <th className="px-4 py-3 font-semibold">Discount</th>
                       <th className="px-4 py-3 font-semibold">Minimum</th>
-                      <th className="px-4 py-3 font-semibold">Availability</th>
+                      <th className="px-4 py-3 font-semibold">Status / visibility</th>
                       <th className="px-4 py-3 text-right font-semibold">Actions</th>
                     </tr>
                   </thead>
@@ -317,13 +392,22 @@ export default function CouponsPage() {
                         <td className="whitespace-nowrap px-4 py-4 font-medium">{couponDiscount(coupon)}</td>
                         <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">₹{Number(coupon.minimumOrderAmount || 0).toFixed(2)}</td>
                         <td className="px-4 py-4">
+                          <div className="space-y-2">
                           <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${coupon.active ? "text-green-700" : "text-[#747b86]"}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${coupon.active ? "bg-green-600" : "bg-[#9da3ac]"}`} />
                             {coupon.active ? "Active" : "Paused"}
                           </span>
+                            <p className={`text-xs font-medium ${coupon.isPublic === false ? "text-amber-700" : "text-[#5e6570]"}`}>
+                              {coupon.isPublic === false ? "Private code" : "Public offer"}
+                            </p>
+                          </div>
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex justify-end gap-2">
+                            <button type="button" onClick={() => loadCouponUsage(coupon)} disabled={usageLoading} className="inline-flex h-9 items-center justify-center gap-1.5 border border-[#e1e4e9] px-2 text-xs font-medium hover:border-black disabled:cursor-wait disabled:opacity-50">
+                              <ShoppingBag size={14} />
+                              Purchases
+                            </button>
                             <button type="button" onClick={() => startEditing(coupon)} aria-label={`Edit ${coupon.code}`} title="Edit coupon" className="flex h-9 w-9 items-center justify-center border border-[#e1e4e9] hover:border-black hover:text-black">
                               <Pencil size={15} />
                             </button>
@@ -337,6 +421,146 @@ export default function CouponsPage() {
                   </tbody>
                 </table>
               </div>
+            )}
+
+            {usageCoupon && (
+              <section className="mt-6 border border-[#e1e4e9] bg-white p-5 sm:p-6">
+                <div className="flex flex-col justify-between gap-2 border-b border-[#eceef1] pb-4 sm:flex-row sm:items-end">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#DA291C]">
+                      Coupon purchases
+                    </p>
+                    <h3 className="mt-1 text-lg font-semibold">
+                      {usageCoupon.code}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#737985]">
+                      {usagePagination.total} paid{" "}
+                      {usagePagination.total === 1 ? "order" : "orders"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUsageCoupon(null);
+                      setUsageOrders([]);
+                      setUsageError("");
+                    }}
+                    className="self-start text-xs font-semibold text-[#555] underline underline-offset-4 hover:text-[#DA291C] sm:self-auto"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {usageError && (
+                  <p role="alert" className="mt-4 text-sm text-red-700">
+                    {usageError}
+                  </p>
+                )}
+                {usageLoading && usageOrders.length === 0 ? (
+                  <p className="py-8 text-sm text-[#737985]">
+                    Loading purchases...
+                  </p>
+                ) : usageOrders.length === 0 ? (
+                  !usageError && (
+                    <p className="py-8 text-sm text-[#737985]">
+                      No paid purchases have used this coupon yet.
+                    </p>
+                  )
+                ) : (
+                  <div className="mt-4 space-y-4">
+                    {usageOrders.map((order) => (
+                      <article
+                        key={order._id}
+                        className="border border-[#eceef1] p-4"
+                      >
+                        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                          <div>
+                            <p className="font-semibold">
+                              Order #{order.orderNumber || String(order._id).slice(-8)}
+                            </p>
+                            <p className="mt-1 text-xs text-[#737985]">
+                              {formatPurchaseDate(order.createdAt)}
+                            </p>
+                          </div>
+                          <div className="text-sm sm:text-right">
+                            <p className="font-semibold">
+                              {formatPurchasePrice(order.totalPaise, order.currency)} paid
+                            </p>
+                            {order.fulfillmentStatus === "refunded" && (
+                              <p className="mt-1 text-xs text-purple-700">
+                                Refunded
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="mt-3 border-t border-[#eceef1] pt-3">
+                          <p className="font-medium">{order.customer?.name}</p>
+                          <p className="mt-1 break-all text-xs text-[#5e6570]">
+                            {order.customer?.email}
+                            {order.customer?.phone
+                              ? ` · ${order.customer.phone}`
+                              : ""}
+                          </p>
+                        </div>
+                        <ul className="mt-3 space-y-2 border-t border-[#eceef1] pt-3 text-sm">
+                          {(order.items || []).map((item, index) => (
+                            <li
+                              key={`${item.productId || item.name}-${index}`}
+                              className="flex justify-between gap-3"
+                            >
+                              <span>
+                                {item.name}
+                                {item.packName ? ` · ${item.packName}` : ""}
+                                {item.colorName ? ` · ${item.colorName}` : ""}
+                                <span className="ml-1 text-[#737985]">
+                                  × {item.quantity}
+                                </span>
+                              </span>
+                              <span className="whitespace-nowrap">
+                                {formatPurchasePrice(
+                                  item.lineTotalPaise,
+                                  order.currency,
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[#eceef1] pt-3 text-xs text-[#5e6570]">
+                          <span>
+                            Subtotal{" "}
+                            {formatPurchasePrice(
+                              order.subtotalPaise,
+                              order.currency,
+                            )}
+                            {" · "}Discount{" "}
+                            {formatPurchasePrice(
+                              order.discountPaise,
+                              order.currency,
+                            )}
+                          </span>
+                          <span>Coupon: {order.couponCode || usageCoupon.code}</span>
+                        </div>
+                      </article>
+                    ))}
+                    {usagePagination.page < usagePagination.pages && (
+                      <button
+                        type="button"
+                        disabled={usageLoading}
+                        onClick={() =>
+                          loadCouponUsage(
+                            usageCoupon,
+                            usagePagination.page + 1,
+                            true,
+                          )
+                        }
+                        className="h-10 w-full border border-[#d8dce2] text-sm font-semibold hover:border-black disabled:cursor-wait disabled:opacity-50"
+                      >
+                        {usageLoading ? "Loading..." : "Load more purchases"}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </section>
             )}
           </section>
         </div>

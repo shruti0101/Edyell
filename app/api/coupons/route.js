@@ -8,7 +8,10 @@ import {
 export async function GET() {
   try {
     await connectDB();
-    const coupons = await Coupon.find(couponAvailabilityFilter())
+    const coupons = await Coupon.find({
+      ...couponAvailabilityFilter(),
+      isPublic: { $ne: false },
+    })
       .select(
         "code title description discountType discountValue minimumOrderAmount startsAt endsAt",
       )

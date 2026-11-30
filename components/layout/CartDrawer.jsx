@@ -298,13 +298,6 @@ export default function CartDrawer() {
                         Out of stock — remove this item to continue
                       </p>
                     )}
-                    {!item.outOfStock && item.stockLimitExceeded && (
-                      <p className="mt-1 text-[11px] font-semibold text-[#DA291C]">
-                        Only {item.availableStock} available; reduce the
-                        quantity to continue
-                      </p>
-                    )}
-
                     {/* Quantity */}
                     <div className="mt-2 flex h-[28px] w-[86px] items-center border border-[#ccc]">
                       <button

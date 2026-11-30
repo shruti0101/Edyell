@@ -123,12 +123,6 @@ export default function CartPage() {
                             Out of stock — remove this item to continue
                           </p>
                         )}
-                        {!item.outOfStock && item.stockLimitExceeded && (
-                          <p className="mt-1 text-[12px] font-semibold text-[#DA291C]">
-                            Only {item.availableStock} available; reduce the
-                            quantity to continue
-                          </p>
-                        )}
                       </div>
                       <button type="button" onClick={() => dispatch(updateQuantity({ id: item.id, variantId: item.variantId, quantity: 0 }))} aria-label={`Remove ${item.name}`} className="text-[#777] transition hover:text-[#DA291C]"><Trash2 size={17} /></button>
                     </div>

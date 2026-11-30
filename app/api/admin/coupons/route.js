@@ -58,6 +58,7 @@ function validateCoupon(data) {
       startsAt,
       endsAt,
       active: data.active !== false,
+      isPublic: data.isPublic !== false,
     },
   };
 }
