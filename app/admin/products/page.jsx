@@ -21,6 +21,7 @@ import {
   Package,
 } from "lucide-react";
 import {
+  getAvailableColors,
   getAvailablePacks,
   getColorPrice,
   getPackPrice,
@@ -562,6 +563,12 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState([]);
 
   const [product, setProduct] = useState(emptyProduct);
+  const singlePackColor = getAvailableColors(product, "Single")[0] || null;
+  const singlePackPrice = getColorPrice(
+    product,
+    singlePackColor,
+    "Single",
+  );
 
   const [editingId, setEditingId] = useState(null);
 
@@ -574,6 +581,8 @@ export default function ProductsPage() {
   const [uploading, setUploading] = useState(false);
 
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+const itemsPerPage = 10;
 
   const [frequentlyBoughtSearch, setFrequentlyBoughtSearch] = useState("");
 
@@ -1545,6 +1554,34 @@ export default function ProductsPage() {
     );
   }, [products, search]);
 
+
+
+
+
+
+// PAGINATION
+
+const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+const paginatedProducts = filteredProducts.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage,
+);
+
+const startItem =
+  filteredProducts.length === 0
+    ? 0
+    : (currentPage - 1) * itemsPerPage + 1;
+
+const endItem = Math.min(
+  currentPage * itemsPerPage,
+  filteredProducts.length,
+);
+
+
+
+
+
   const selectedFrequentlyBoughtIds = Array.isArray(
     product.frequentlyBoughtProducts,
   )
@@ -1682,18 +1719,19 @@ export default function ProductsPage() {
                       {categories.map((category) => (
                         <option key={category._id} value={category._id}>
                           {category.name}
+                          
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  <Toggle
+                  {/* <Toggle
                     label="Accessory Available"
                     checked={Boolean(product.accessoryAvailable)}
                     onChange={(value) =>
                       updateProduct("accessoryAvailable", value)
                     }
-                  />
+                  /> */}
                 </div>
               </Section>
 
@@ -1703,8 +1741,17 @@ export default function ProductsPage() {
                 title="Pricing & Inventory"
                 description="Set the regular product price here. Add pack and color prices in Pack Options below."
               >
+                <div className="mb-5 flex items-center justify-between rounded border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
+                  <span className="text-[12px] font-semibold text-[#333]">
+                    Single Pack Price
+                  </span>
+                  <span className="text-[15px] font-semibold">
+                    ₹{singlePackPrice.toFixed(2)}
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                  <Input
+                  {/* <Input
                     label="Product Price *"
                     type="number"
                     min="0"
@@ -1720,7 +1767,7 @@ export default function ProductsPage() {
                     value={product.oldPrice}
                     onChange={(value) => updateProduct("oldPrice", value)}
                     placeholder="1299"
-                  />
+                  /> */}
 
                   {product.packOptions.length === 0 && (
                     <Input
@@ -2590,7 +2637,10 @@ export default function ProductsPage() {
 
                     <div className="mt-3 flex items-center gap-2">
                       <span className="text-[15px] font-semibold">
-                        ₹{Number(product.price || 0).toFixed(2)}
+                        ₹{singlePackPrice.toFixed(2)}
+                      </span>
+                      <span className="text-[11px] text-[#777]">
+                        Single pack
                       </span>
 
                       {Number(product.oldPrice || 0) > 0 && (
@@ -2647,7 +2697,10 @@ export default function ProductsPage() {
 
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+  setSearch(e.target.value);
+  setCurrentPage(1);
+}}
               placeholder="Search products..."
               className="h-[38px] w-full border border-[#ddd] pl-9 pr-3 text-[12px] outline-none focus:border-[#DA291C]"
             />
@@ -2679,9 +2732,6 @@ export default function ProductsPage() {
                     Product
                   </th>
 
-                  <th className="px-5 py-4 text-[10px] uppercase text-[#999]">
-                    SKU
-                  </th>
 
                   <th className="px-5 py-4 text-[10px] uppercase text-[#999]">
                     Category
@@ -2706,7 +2756,7 @@ export default function ProductsPage() {
               </thead>
 
               <tbody>
-                {filteredProducts.map((item) => (
+                {paginatedProducts.map((item) => (
                   <tr
                     key={item._id}
                     className="border-b border-[#f2f2f2] last:border-0"
@@ -2735,7 +2785,7 @@ export default function ProductsPage() {
                             href={`/product/${item.slug || item._id}`}
                             className="max-w-[260px] truncate text-[12px] font-medium hover:text-[#DA291C] transition-colors"
                           >
-                            {item.name}
+                          {item.sku || "-"}
                           </Link>
 
                           {item.hot && (
@@ -2747,16 +2797,19 @@ export default function ProductsPage() {
                       </div>
                     </td>
 
-                    <td className="px-5 py-4 text-[11px] text-[#555]">
-                      {item.sku || "-"}
-                    </td>
+                 
 
                     <td className="px-5 py-4 text-[11px] text-[#555]">
                       {item.category?.name || "-"}
                     </td>
 
                     <td className="px-5 py-4 text-[12px] font-medium">
-                      ₹{Number(item.price || 0).toFixed(2)}
+                      ₹
+                      {getColorPrice(
+                        item,
+                        getAvailableColors(item, "Single")[0] || null,
+                        "Single",
+                      ).toFixed(2)}
                     </td>
 
                     <td className="px-5 py-4 text-[11px]">
@@ -2813,6 +2866,63 @@ export default function ProductsPage() {
                 ))}
               </tbody>
             </table>
+                </div>
+        )}
+
+        {/* PAGINATION */}
+
+        {!loading && filteredProducts.length > 0 && (
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eee] px-5 py-4 sm:flex-row">
+
+            <p className="text-[11px] text-[#888]">
+              Showing {startItem}-{endItem} of {filteredProducts.length} products
+            </p>
+
+            <div className="flex items-center gap-1">
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage((prev) => Math.max(prev - 1, 1))
+                }
+                disabled={currentPage === 1}
+                className="h-[34px] border border-[#ddd] px-3 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              {Array.from(
+                { length: totalPages },
+                (_, index) => index + 1
+              ).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={`h-[34px] min-w-[34px] border text-[11px] ${
+                    currentPage === page
+                      ? "border-[#DA291C] bg-[#DA291C] text-white"
+                      : "border-[#ddd] text-[#555] hover:border-[#DA291C]"
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage((prev) =>
+                    Math.min(prev + 1, totalPages)
+                  )
+                }
+                disabled={currentPage === totalPages}
+                className="h-[34px] border border-[#ddd] px-3 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+
+            </div>
           </div>
         )}
       </div>
