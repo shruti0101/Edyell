@@ -965,7 +965,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
         type="button"
         onClick={() => thumbsSwiper?.slidePrev()}
         disabled={!thumbsSwiper || thumbsSwiper.isBeginning}
-        className="absolute left-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-sm transition-all duration-200 cursor-pointer "
+        className="absolute left-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full  text-black  transition-all duration-200 cursor-pointer "
         aria-label="Previous thumbnails"
       >
         <span className="text-[36px] font-light leading-none">
@@ -995,7 +995,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
         },
         768: {
           slidesPerView: 5,
-          spaceBetween: 12,
+      
         },
       }}
     >
@@ -1014,7 +1014,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
             aria-pressed={selectedImage === index}
             className={`group relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden border bg-white transition-all duration-300 ${
               selectedImage === index
-                ? "border-[#DA291C] shadow-[0_5px_15px_rgba(218,41,28,0.15)]"
+                ? "border-[#DA291C] "
                 : "border-[#e5e5e5] hover:border-[#999]"
             }`}
           >
@@ -1024,11 +1024,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
               width={90}
               height={90}
               unoptimized
-              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
 
             {selectedImage === index && (
-              <span className="absolute bottom-0 left-0 h-[3px] w-full bg-[#DA291C]" />
+              <span className="absolute bottom-0 left-0  w-full bg-[#DA291C]" />
             )}
           </button>
         </SwiperSlide>
@@ -1044,7 +1044,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
           !thumbsSwiper ||
           thumbsSwiper.isEnd
         }
-        className="absolute right-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-sm transition-all duration-200 cursor-pointer "
+        className="absolute right-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full  text-black   cursor-pointer "
         aria-label="Next thumbnails"
       >
         <span className="text-[36px] font-light leading-none">
@@ -1699,7 +1699,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     className="group block min-w-0"
                   >
                     {/* PRODUCT IMAGE */}
-                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-[#f7f7f7]">
+                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-white">
                       <Image
                         src={image}
                         alt={item.name || "Related product"}
