@@ -280,13 +280,14 @@ function ProductCard({ product }) {
 
         {!outOfStock && (
           <span className="text-[17px] cursor-pointer">
-            ${addToCartPrice.toFixed(2)}
+            ₹{addToCartPrice.toFixed(2)}
           </span>
         )}
       </button>
     </div>
   );
 }
+
 
 export default function CategoryClient({ slug }) {
   const [products, setProducts] = useState([]);
@@ -299,6 +300,7 @@ export default function CategoryClient({ slug }) {
 
   const currentCategory = categories.find(
     (category) =>
+      
       String(category.slug || "").toLowerCase() ===
       String(slug || "").toLowerCase(),
   );
@@ -316,6 +318,7 @@ export default function CategoryClient({ slug }) {
 
   useEffect(() => {
     const loadCategories = async () => {
+    
       try {
         const res = await fetch("/api/categories", {
           cache: "no-store",
@@ -328,6 +331,8 @@ export default function CategoryClient({ slug }) {
         console.error("Failed to load categories", error);
         setCategories([]);
       }
+
+      
     };
 
     loadCategories();

@@ -1719,7 +1719,7 @@ const endItem = Math.min(
                       {categories.map((category) => (
                         <option key={category._id} value={category._id}>
                           {category.name}
-                          
+
                         </option>
                       ))}
                     </select>
@@ -2070,6 +2070,7 @@ const endItem = Math.min(
                       </div>
 
                       <button
+                      
                         type="button"
                         onClick={() => addPackColor(packIndex)}
                         className="mt-3 flex items-center gap-2 border border-[#ddd] px-4 py-2 text-[12px] hover:border-black"
