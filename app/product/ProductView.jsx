@@ -1026,7 +1026,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
               unoptimized
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
-
+ 
             {selectedImage === index && (
               <span className="absolute bottom-0 left-0  w-full bg-[#DA291C]" />
             )}
