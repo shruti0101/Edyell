@@ -155,20 +155,20 @@ function ProductCard({ product }) {
     );
 
   return (
-    <div
-      className="
-        relative
-        h-[521px]
-        w-[310px]
-        flex-shrink-0
-        bg-[#EDEFF4]
+  <div
+  className="
+    relative
+    h-[521px]
+    w-[310px]
+    flex-shrink-0
+    bg-white
 
-        max-md:w-[min(310px,85vw)]
-        max-md:flex-none
-        max-sm:h-[500px]
-        max-[380px]:h-[485px]
-      "
-    >
+    max-md:w-[min(310px,85vw)]
+    max-md:flex-none
+    max-sm:h-[500px]
+    max-[380px]:h-[485px]
+  "
+>
       {/* HOT Ribbon */}
     
 
@@ -193,7 +193,7 @@ function ProductCard({ product }) {
 
 
       {/* Image */}
-      <div className="relative h-[310px] w-[310px] max-md:w-full max-sm:h-[285px] max-[380px]:h-[265px] bg-[#E5E5E5]">
+      <div className="relative h-[310px] w-[310px] max-md:w-full max-sm:h-[285px] max-[380px]:h-[265px] bg-white">
         <Image
           src={product.image}
           alt={product.name}

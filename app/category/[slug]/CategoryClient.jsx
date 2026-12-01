@@ -420,7 +420,7 @@ export default function CategoryClient({ slug }) {
   }, [sort, visibleProducts]);
 
   return (
-    <main className="min-h-screen bg-white pb-16 pt-6 font-roboto">
+    <main className="min-h-screen bg-white pb-16  font-roboto">
       <div className="mx-auto w-full  ">
         <section className="relative h-[340px] w-full overflow-hidden bg-black md:h-[600px]">
           <img
