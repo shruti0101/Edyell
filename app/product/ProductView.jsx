@@ -694,8 +694,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 {/* NAME */}
                 <div className="mt-[10px] h-[40px] w-[90%] rounded bg-white" />
 
-                {/* RATING */}
-                <div className="mt-[10px] h-[15px] w-[100px] rounded bg-white" />
+
 
                 {/* PRICE */}
                 <div className="mt-[10px] h-[20px] w-[90px] rounded bg-white" />
@@ -1594,8 +1593,8 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
       <section className="mx-auto w-full max-w-[1460px]">
         <div className="my-10 text-center">
-          <h2 className="text-[36px] font-semibold">
-            {product.name?.split(" ").slice(0, 3).join(" ")}
+          <h2 className="w-300 mx-auto text-[26px] font-semibold">
+            {product.name}
           </h2>
         </div>
 
@@ -1616,7 +1615,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
       </section>
 
       {relatedProducts.length > 0 && (
-      <section className="mx-auto w-full max-w-[1180px] px-5 pb-[70px] pt-[55px]">
+      <section className="mx-auto w-full max-w-[1480px] px-5 pb-[70px] pt-[55px]">
         {/* Heading */}
         <div className="mb-[65px] text-center">
           <h2 className="text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
@@ -1695,14 +1694,14 @@ const [openAccordion, setOpenAccordion] = useState("information");
                     <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
                       {item.name}
                     </p>
-                    {item.subtitle && (
+                    {/* {item.subtitle && (
                       <p className="mt-1 text-[13px] leading-5 text-[#777]">
                         {item.subtitle}
                       </p>
-                    )}
+                    )} */}
 
                     {/* RATING */}
-                    <div className="mt-[7px] flex items-center gap-[7px]">
+                    {/* <div className="mt-[7px] flex items-center gap-[7px]">
                       <div className="flex items-center">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
@@ -1723,7 +1722,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
                           : Number(item.reviews || 0)}{" "}
                         reviews
                       </span>
-                    </div>
+                    </div> */}
 
                     {/* PRICE */}
                     <div className="mt-[7px] flex items-center gap-[7px]">

@@ -23,11 +23,8 @@ const page = () => {
         </h1>
       </section>
 
-<main className="w-full bg-white mb-[230px] text-black">
-  <section className="mx-auto w-full max-w-[904px] px-5 py-[28px] text-justify">
-
-
-
+      <main className="w-full bg-white mb-[230px] text-black">
+        <section className="mx-auto w-full max-w-[904px] px-5 py-[28px] text-justify">
           {/* TITLE */}
 
           <h2 className="font-roboto text-[24px] font-semibold leading-[36px]">
@@ -181,8 +178,6 @@ const page = () => {
                 or the vouchers show forgery, alteration or inconsistent
                 information.
               </li>
-
-           
             </ul>
           </section>
 
@@ -192,8 +187,6 @@ const page = () => {
             <h2 className="font-roboto text-[24px] font-semibold leading-[36px]">
               V. After-sales Process Guide
             </h2>
-
-
 
             <ol className="mt-[10px] list-decimal pl-[16px] font-roboto text-[14px] font-extralight leading-[36px]">
               <li>Customer Service Contact Channel</li>
@@ -231,50 +224,51 @@ const page = () => {
               <li> Inspection & Return Shipment</li>
 
               <p>
-               EDYELL after-sales center will conduct professional inspection upon receiving your device. Units eligible for free replacement will have components replaced and shipped back to users. <br /> Users may track real-time logistics status in the work order system, marking the completion of the full after-sales process.
+                EDYELL after-sales center will conduct professional inspection
+                upon receiving your device. Units eligible for free replacement
+                will have components replaced and shipped back to users. <br />{" "}
+                Users may track real-time logistics status in the work order
+                system, marking the completion of the full after-sales process.
               </p>
             </ol>
-          
           </section>
 
+          {/* section VI */}
 
-
-
-{/* section VI */}
-
-
-
-
-
-    <section className="mt-[12px]">
+          <section className="mt-[12px]">
             <h2 className="font-roboto text-[24px] font-semibold leading-[36px]">
-            VI. Special Statements
+              VI. Special Statements
             </h2>
 
             <ol className="mt-[10px] list-decimal pl-[16px] font-roboto text-[14px] font-extralight leading-[36px]">
               <li>
-               Scope of Application: This policy only applies to EDYELL devices sold via official authorized channels in Chinese Mainland and still within warranty. For products sold in Hong Kong, Macao and Taiwan regions of China, please refer to announcements issued by local authorized distributors.
+                Scope of Application: This policy only applies to EDYELL devices
+                sold via official authorized channels in Chinese Mainland and
+                still within warranty. For products sold in Hong Kong, Macao and
+                Taiwan regions of China, please refer to announcements issued by
+                local authorized distributors.
               </li>
 
               <li>
-                EDYELL reserves the right to supplement, adjust and interpret this after-sales policy based on operational demands. All updated terms shall prevail as published on official EDYELL channels.
+                EDYELL reserves the right to supplement, adjust and interpret
+                this after-sales policy based on operational demands. All
+                updated terms shall prevail as published on official EDYELL
+                channels.
               </li>
 
               <li>
-               For special individual cases, EDYELL may provide personalized after-sales support according to actual conditions.
+                For special individual cases, EDYELL may provide personalized
+                after-sales support according to actual conditions.
               </li>
 
               <li>
-                Customers are advised to fully read and understand all clauses in this policy before submitting an after-sales request. Contact official EDYELL customer service for clarification if you have any doubts about service terms.
+                Customers are advised to fully read and understand all clauses
+                in this policy before submitting an after-sales request. Contact
+                official EDYELL customer service for clarification if you have
+                any doubts about service terms.
               </li>
             </ol>
-         
           </section>
-
-
-
-
-
         </section>
       </main>
     </div>

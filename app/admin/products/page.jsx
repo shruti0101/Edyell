@@ -26,7 +26,7 @@ import {
   getColorPrice,
   getPackPrice,
 } from "@/lib/product-pricing";
-import { getProductStocks, isProductOutOfStock } from "@/lib/product-inventory";
+import { getProductStocks } from "@/lib/product-inventory";
 
 // OPTIONS for the product in admin panel
 
@@ -2814,14 +2814,37 @@ const endItem = Math.min(
                     </td>
 
                     <td className="px-5 py-4 text-[11px]">
-                      {isProductOutOfStock(item)
-                        ? "Out of stock"
-                        : item.trackInventory
-                          ? getProductStocks(item).reduce(
-                              (total, stock) => total + Number(stock || 0),
-                              0,
-                            )
-                          : "Unlimited"}
+                      {item.trackInventory ? (
+                        (() => {
+                          const stocks = getProductStocks(item).map((stock) =>
+                            Number(stock || 0),
+                          );
+                          const totalStock = stocks.reduce(
+                            (total, stock) => total + stock,
+                            0,
+                          );
+                          const leastStock = Math.min(...stocks);
+
+                          return (
+                            <div className="flex flex-col gap-1">
+                              <span>
+                                <span className="text-[#777]">Total:</span>{" "}
+                                <span className="font-medium text-[#222]">
+                                  {totalStock}
+                                </span>
+                              </span>
+                              <span>
+                                <span className="text-[#777]">Least:</span>{" "}
+                                <span className={leastStock === 0 ? "font-medium text-[#DA291C]" : "font-medium text-[#222]"}>
+                                  {leastStock}
+                                </span>
+                              </span>
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        "Unlimited"
+                      )}
                     </td>
 
                     <td className="px-5 py-4">

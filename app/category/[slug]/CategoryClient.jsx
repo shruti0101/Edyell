@@ -119,12 +119,12 @@ function ProductCard({ product }) {
     (product.trackInventory !== false && availableStock <= 0);
 
   return (
-    <div className="group relative">
-      <Link
-        href={`/product/${encodeURIComponent(product.slug || product.id)}`}
-        className="block cursor-pointer"
-      >
-        <article>
+    <div className="group relative flex h-full flex-col">
+<Link
+  href={`/product/${encodeURIComponent(product.slug || product.id)}`}
+  className="block flex-1 cursor-pointer"
+>
+  <article className="flex h-full flex-col">
           {/* Image Container */}
 
           <div
@@ -159,11 +159,11 @@ function ProductCard({ product }) {
           </div>
 
           {/* Product Details */}
-          <div className="pt-3">
+          <div className="flex min-h-[125px] flex-col pt-3">
             {/* Title */}
-            <h3 className="text-[18px] font-bold leading-snug text-black">
-              {product.name}
-            </h3>
+          <h3 className="line-clamp-2 min-h-[52px] text-[18px] font-bold leading-snug text-black">
+  {product.name}
+</h3>
             {/* {product.subtitle && (
               <p className="mt-1 text-[13px] leading-5 text-[#777]">
                 {product.subtitle}
@@ -198,35 +198,34 @@ function ProductCard({ product }) {
           </div>
         </article>
       </Link>
+<button
+  type="button"
+  className="
+    z-20
+    flex
+   h-[40px]
+w-full
+shrink-0
+mt-auto
+    items-center
+    justify-center
+    gap-3
+    bg-[#DA291C]
+    text-[14px]
+    font-medium
+    text-white
 
-      <button
-        type="button"
-        className="
-      absolute
-      left-0
-      right-0
-      bottom-[-6]
-      z-20
-      flex
-      h-[40px]
-      items-center
-      justify-center
-      gap-3
-      bg-[#DA291C]
-      text-[14px]
-      font-medium
-      text-white
-      opacity-0
-      translate-y-2
-      transition-all
-      duration-300
-      pointer-events-none
-      group-hover:translate-y-0
-      group-hover:opacity-100
-      group-hover:pointer-events-auto
-      disabled:cursor-not-allowed
-      disabled:bg-gray-400
-    "
+    translate-y-2
+    transition-all
+    duration-300
+    pointer-events-none
+    group-hover:translate-y-0
+    group-hover:opacity-100
+    group-hover:pointer-events-auto
+    disabled:cursor-not-allowed
+    disabled:bg-gray-400
+  "
+
         disabled={outOfStock}
         aria-label={
           outOfStock
