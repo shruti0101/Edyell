@@ -1209,9 +1209,11 @@ const [openAccordion, setOpenAccordion] = useState("information");
     : "border-[#ddd] hover:border-[#777]"
 }`}
           >
+
             <span className="text-[16px] text-center font-medium">
               {color.name}
             </span>
+            
           </button>
         );
       })}

@@ -17,6 +17,7 @@ import { useSelector } from "react-redux";
 
 export default function Navbar() {
   const [navItems, setNavItems] = useState([]);
+  const [navLinks, setNavLinks] = useState([]);
   const [products, setProducts] = useState([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -60,6 +61,29 @@ export default function Navbar() {
     };
 
     fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const fetchNavigationLinks = async () => {
+      try {
+        const response = await fetch("/api/navigation", {
+          cache: "no-store",
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Failed to fetch navigation links");
+        }
+        setNavLinks(
+          Array.isArray(data.links)
+            ? data.links.filter((link) => link.enabled)
+            : [],
+        );
+      } catch (error) {
+        console.error("Error fetching navigation links:", error);
+      }
+    };
+
+    fetchNavigationLinks();
   }, []);
 
   /* 
@@ -270,6 +294,40 @@ export default function Navbar() {
                   `}
                 >
                   {category.name}
+                </Link>
+              );
+            })}
+            {navLinks.map((item, index) => {
+              const isActive = pathname === item.href;
+
+              return (
+                <Link
+                  key={`${item.href}-${index}`}
+                  href={item.href}
+                  className={`
+                relative
+                flex
+                h-full
+                items-center
+                whitespace-nowrap
+                font-roboto
+                text-[16px]
+                font-medium
+                after:content-['']
+                after:absolute
+                after:left-0
+                after:bottom-3
+                after:h-[3px]
+                after:w-full
+                after:bg-[#DA291C]
+                ${
+                  isActive
+                    ? "text-[#DA291C] after:block"
+                    : "text-black hover:text-[#DA291C] after:hidden hover:after:block"
+                }
+              `}
+                >
+                  {item.label}
                 </Link>
               );
             })}
@@ -736,6 +794,34 @@ export default function Navbar() {
                         }`}
                       >
                         <span>{category.name}</span>
+
+                        <ChevronRight
+                          size={17}
+                          strokeWidth={1.6}
+                          className={`transition-transform ${
+                            isActive
+                              ? "text-[#DA291C]"
+                              : "text-black/30 group-hover:translate-x-1"
+                          }`}
+                        />
+                      </Link>
+                    );
+                  })}
+                  {navLinks.map((item, index) => {
+                    const isActive = pathname === item.href;
+
+                    return (
+                      <Link
+                        key={`${item.href}-${index}`}
+                        href={item.href}
+                        onClick={closeMobileMenu}
+                        className={`group flex min-h-[57px] items-center justify-between border-b border-[#eeeeee] font-roboto text-[16px] transition ${
+                          isActive
+                            ? "font-semibold text-[#DA291C]"
+                            : "font-medium text-black"
+                        }`}
+                      >
+                        <span>{item.label}</span>
 
                         <ChevronRight
                           size={17}
