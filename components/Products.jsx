@@ -100,7 +100,7 @@ export default function RidingBluetoothHeadset() {
       {/* Cards */}
       <div
         className="
-          mx-auto flex w-fit gap-[17px]
+          mx-auto flex w-fit gap-[22px]
 
           max-lg:w-full
           max-lg:justify-center
@@ -216,7 +216,7 @@ function ProductCard({ product }) {
           <p className="text-[14px] text-[#DA291C]">New Release</p>
         )}
 
-        <h3 className="min-h-[40px] text-[18px] leading-normal font-roboto text-black max-sm:text-[16px]">
+        <h3 className="min-h-[40px] text-[18px] leading-normal font-roboto text-black max-sm:text-[16px] mt-10">
           {product.name}
         </h3>
         {/* {product.subtitle && (
