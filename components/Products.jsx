@@ -228,7 +228,7 @@ function ProductCard({ product }) {
     
 
         {/* Rating */}
-        <div className="mt-[8px] flex items-center gap-[5px]">
+        {/* <div className="mt-[8px] flex items-center gap-[5px]">
           <div className="flex">
             {[1, 2, 3, 4, 5].map((star) => (
               <span
@@ -245,7 +245,7 @@ function ProductCard({ product }) {
           </div>
 
           <span className="text-[12px] text-black">{product.reviews}</span>
-        </div>
+        </div> */}
 
         {/* Price */}
         <div className="mt-[10px] flex flex-wrap items-center gap-[8px]">
