@@ -117,3 +117,153 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+   {relatedProducts.length > 0 && (
+      <section className="mx-auto w-full max-w-[1480px] px-5 pb-[170px] ">
+
+        <div className="mb-[65px] text-center">
+          <h2 className="text-[29px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
+            Related Products
+          </h2>
+
+          <div className="mx-auto mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
+        </div>
+
+        <div className="relative px-[45px]">
+        <button
+            type="button"
+            className="related-prev absolute left-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
+            aria-label="Previous products"
+          >
+            <ChevronLeft size={25} strokeWidth={1.3} />
+          </button>
+
+    
+          <Swiper
+            modules={[Navigation]}
+            navigation={{
+              prevEl: ".related-prev",
+              nextEl: ".related-next",
+            }}
+            spaceBetween={12}
+
+
+
+
+
+            watchOverflow={true}
+            breakpoints={{
+              480: {
+                slidesPerView: 2,
+                spaceBetween: 12,
+              },
+              768: {
+                slidesPerView: 3,
+                spaceBetween: 12,
+              },
+              1024: {
+                slidesPerView: 4,
+                spaceBetween: 12,
+              },
+            }}
+            className="related-products-swiper"
+          >
+            {relatedProducts.map((item) => {
+              const image =
+                item.mainImage ||
+                item.image ||
+                item.images?.[0] ||
+                "/singleprod/1.png";
+
+              return (
+                <SwiperSlide key={item._id}>
+                  <Link
+                    href={`/product/${item.slug}`}
+                    className="group block min-w-0"
+                  >
+                    
+                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        src={image}
+                        alt={item.name || "Related product"}
+                        width={300}
+                        height={195}
+                        unoptimized
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </div>
+
+                  
+                    <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
+                      {item.name}
+                    </p>
+                    {/* {item.subtitle && (
+                      <p className="mt-1 text-[13px] leading-5 text-[#777]">
+                        {item.subtitle}
+                      </p>
+                    )} */}
+
+                    {/* RATING */}
+                    {/* <div className="mt-[7px] flex items-center gap-[7px]">
+                      <div className="flex items-center">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            size={15}
+                            fill="currentColor"
+                            strokeWidth={1}
+                            className="text-black"
+                          />
+                        ))}
+                      </div>
+
+                      <span className="text-[10px] text-[#555] underline">
+                        {Array.isArray(item.reviews)
+                          ? item.reviews.filter(
+                              (review) => review.status === "approved",
+                            ).length
+                          : Number(item.reviews || 0)}{" "}
+                        reviews
+                      </span>
+                    </div> */}
+
+                    {/* PRICE */}
+                    <div className="mt-[7px] flex items-center gap-[7px]">
+                      <span className="text-[20px] text-[#848484]">
+                        ₹{Number(item.price || 0).toFixed(2)}
+                      </span>
+
+                      {item.oldPrice && (
+                        <span className="text-[12px] text-[#999] line-through">
+                          ₹{Number(item.oldPrice).toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </SwiperSlide>
+              );
+            })}
+          </Swiper>
+
+        
+          <button
+            type="button"
+            className="related-next absolute right-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
+            aria-label="Next products"
+          >
+            <ChevronRight size={25} strokeWidth={1.3} />
+          </button>
+        </div>
+      </section>
+      )}

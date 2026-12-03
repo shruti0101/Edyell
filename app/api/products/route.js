@@ -1,4 +1,5 @@
 import { connectDB } from "@/lib/db";
+import { hasNoAvailableInventory } from "@/lib/product-inventory";
 import Category from "@/models/category";
 import Product from "@/models/product";
 
@@ -71,6 +72,10 @@ export async function POST(req) {
           status: 400,
         }
       );
+    }
+
+    if (hasNoAvailableInventory(body)) {
+      body.active = false;
     }
 
     const product = await Product.create(body);

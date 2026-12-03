@@ -963,10 +963,10 @@ const [openAccordion, setOpenAccordion] = useState("information");
     {productImages.length > 5 && (
       <button
         type="button"
-        onClick={() => thumbsSwiper?.slidePrev()}
-        disabled={!thumbsSwiper || thumbsSwiper.isBeginning}
+        onClick={() => mainSwiper?.slidePrev()}
+        disabled={!mainSwiper}
         className="absolute left-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full  text-black  transition-all duration-200 cursor-pointer "
-        aria-label="Previous thumbnails"
+        aria-label="Previous image"
       >
         <span className="text-[36px] font-light leading-none">
           ‹
@@ -1039,13 +1039,10 @@ const [openAccordion, setOpenAccordion] = useState("information");
     {productImages.length > 5 && (
       <button
         type="button"
-        onClick={() => thumbsSwiper?.slideNext()}
-        disabled={
-          !thumbsSwiper ||
-          thumbsSwiper.isEnd
-        }
+        onClick={() => mainSwiper?.slideNext()}
+        disabled={!mainSwiper}
         className="absolute right-0 top-1/2 z-20 flex h-[30px] w-[20px] -translate-y-1/2 items-center justify-center rounded-full  text-black   cursor-pointer "
-        aria-label="Next thumbnails"
+        aria-label="Next image"
       >
         <span className="text-[36px] font-light leading-none">
           ›
@@ -1548,7 +1545,34 @@ const [openAccordion, setOpenAccordion] = useState("information");
         </div>
       </section>
 
-      {frequentlyBoughtProducts.length > 0 && (
+    
+
+      <section className="mx-auto my-35 w-full max-w-[1460px]">
+        <div className="my-10 text-center">
+          <h2 className="w-300 mx-auto text-[26px] font-semibold">
+            {product.name}
+          </h2>
+        </div>
+
+        <div className="w-full space-y-3">
+          {productDetailImages.map((image, index) => (
+            <div key={`${image}-${index}`} className="w-full overflow-hidden">
+              <Image
+                src={image}
+                alt={`${product.name} detail ${index + 1}`}
+                width={1460}
+                height={650}
+                unoptimized
+                className="h-auto w-full"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+   
+
+  {frequentlyBoughtProducts.length > 0 && (
         <section className="mx-auto mb-20 mt-20 w-full max-w-[1400px] px-5">
           <div className="mb-10 text-center">
             <h2 className="text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
@@ -1613,170 +1637,8 @@ const [openAccordion, setOpenAccordion] = useState("information");
         </section>
       )}
 
-      <section className="mx-auto w-full max-w-[1460px]">
-        <div className="my-10 text-center">
-          <h2 className="w-300 mx-auto text-[26px] font-semibold">
-            {product.name}
-          </h2>
-        </div>
 
-        <div className="w-full space-y-3">
-          {productDetailImages.map((image, index) => (
-            <div key={`${image}-${index}`} className="w-full overflow-hidden">
-              <Image
-                src={image}
-                alt={`${product.name} detail ${index + 1}`}
-                width={1460}
-                height={650}
-                unoptimized
-                className="h-auto w-full"
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {relatedProducts.length > 0 && (
-      <section className="mx-auto w-full max-w-[1480px] px-5 pb-[70px] pt-[55px]">
-        {/* Heading */}
-        <div className="mb-[65px] text-center">
-          <h2 className="text-[20px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
-            Related Products
-          </h2>
-
-          <div className="mx-auto mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
-        </div>
-
-        <div className="relative px-[45px]">
-          {/* LEFT ARROW */}
-          <button
-            type="button"
-            className="related-prev absolute left-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
-            aria-label="Previous products"
-          >
-            <ChevronLeft size={25} strokeWidth={1.3} />
-          </button>
-
-          {/* SWIPER */}
-          <Swiper
-            modules={[Navigation]}
-            navigation={{
-              prevEl: ".related-prev",
-              nextEl: ".related-next",
-            }}
-            spaceBetween={12}
-
-
-
-
-
-            watchOverflow={true}
-            breakpoints={{
-              480: {
-                slidesPerView: 2,
-                spaceBetween: 12,
-              },
-              768: {
-                slidesPerView: 3,
-                spaceBetween: 12,
-              },
-              1024: {
-                slidesPerView: 4,
-                spaceBetween: 12,
-              },
-            }}
-            className="related-products-swiper"
-          >
-            {relatedProducts.map((item) => {
-              const image =
-                item.mainImage ||
-                item.image ||
-                item.images?.[0] ||
-                "/singleprod/1.png";
-
-              return (
-                <SwiperSlide key={item._id}>
-                  <Link
-                    href={`/product/${item.slug}`}
-                    className="group block min-w-0"
-                  >
-                    {/* PRODUCT IMAGE */}
-                    <div className="flex h-[195px] w-full items-center justify-center overflow-hidden bg-white">
-                      <Image
-                        src={image}
-                        alt={item.name || "Related product"}
-                        width={300}
-                        height={195}
-                        unoptimized
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
-
-                    {/* PRODUCT NAME */}
-                    <p className="mt-[10px] min-h-[40px] text-[20px] font-bold leading-normal text-[#000]">
-                      {item.name}
-                    </p>
-                    {/* {item.subtitle && (
-                      <p className="mt-1 text-[13px] leading-5 text-[#777]">
-                        {item.subtitle}
-                      </p>
-                    )} */}
-
-                    {/* RATING */}
-                    {/* <div className="mt-[7px] flex items-center gap-[7px]">
-                      <div className="flex items-center">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            size={15}
-                            fill="currentColor"
-                            strokeWidth={1}
-                            className="text-black"
-                          />
-                        ))}
-                      </div>
-
-                      <span className="text-[10px] text-[#555] underline">
-                        {Array.isArray(item.reviews)
-                          ? item.reviews.filter(
-                              (review) => review.status === "approved",
-                            ).length
-                          : Number(item.reviews || 0)}{" "}
-                        reviews
-                      </span>
-                    </div> */}
-
-                    {/* PRICE */}
-                    <div className="mt-[7px] flex items-center gap-[7px]">
-                      <span className="text-[20px] text-[#848484]">
-                        ₹{Number(item.price || 0).toFixed(2)}
-                      </span>
-
-                      {item.oldPrice && (
-                        <span className="text-[12px] text-[#999] line-through">
-                          ₹{Number(item.oldPrice).toFixed(2)}
-                        </span>
-                      )}
-                    </div>
-                  </Link>
-                </SwiperSlide>
-              );
-            })}
-          </Swiper>
-
-          {/* RIGHT ARROW */}
-          <button
-            type="button"
-            className="related-next absolute right-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
-            aria-label="Next products"
-          >
-            <ChevronRight size={25} strokeWidth={1.3} />
-          </button>
-        </div>
-      </section>
-      )}
-
-      <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
+      {/* <section className="mx-auto w-full max-w-[900px] border-t border-[#eee] pb-[35px] pt-[40px]">
         <div className="text-center">
           <h2 className="text-[36px] font-bold uppercase">Customer Reviews</h2>
 
@@ -1909,13 +1771,13 @@ const [openAccordion, setOpenAccordion] = useState("information");
             . Reviews are published after admin approval.
           </p>
         </form>
-      </section>
+      </section> */}
 
 
 
 
 
-      <section className="mx-auto w-full max-w-[1000px] pb-[80px] space-y-6">
+      {/* <section className="mx-auto w-full max-w-[1000px] pb-[80px] space-y-6">
         <div className="mb-[15px] text-right text-[8px] text-[#777]">
 
           {reviews.length} reviews
@@ -2017,7 +1879,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
             &gt;
           </button>
         </nav>
-      </section>
+      </section> */}
     </main>
   );
 }

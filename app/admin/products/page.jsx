@@ -16,6 +16,8 @@ import {
   Save,
   Search,
   ChevronDown,
+
+
   ChevronUp,
   Eye,
   Package,
@@ -26,7 +28,10 @@ import {
   getColorPrice,
   getPackPrice,
 } from "@/lib/product-pricing";
-import { getProductStocks } from "@/lib/product-inventory";
+import {
+  getProductStocks,
+  hasNoAvailableInventory,
+} from "@/lib/product-inventory";
 
 // OPTIONS for the product in admin panel
 
@@ -235,6 +240,7 @@ function CheckboxGroup({
 
   const startEditingOption = (option) => {
     setEditingOption(option);
+    
     setEditingOptionValue(option);
   };
 
@@ -1400,6 +1406,10 @@ const itemsPerPage = 10;
 
         colors: [],
       };
+
+      if (hasNoAvailableInventory(payload)) {
+        payload.active = false;
+      }
 
       const url = editingId ? `/api/products/${editingId}` : "/api/products";
 

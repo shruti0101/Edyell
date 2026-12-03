@@ -25,8 +25,8 @@ export default function Home() {
 <HotPicks></HotPicks>
 <PerfectSound></PerfectSound>
 <AuthenticReviews></AuthenticReviews>
-<ReviewsSlider></ReviewsSlider>
-   <Products></Products>
+{/* <ReviewsSlider></ReviewsSlider> */}
+   {/* <Products></Products> */}
 
    </>
   );

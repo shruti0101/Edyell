@@ -4,7 +4,7 @@
 import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
-
+import Image from "next/image";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
@@ -49,7 +49,7 @@ const slides = [
 
   {
     image:
-      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/asasasa%201.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/2%2027.png",
     mobileImage:
       "/mob4.png",
     title: "Premium Experience",
@@ -102,7 +102,7 @@ const ArrowRight = () => (
 
 export default function Hero() {
   return (
-    <section className="relative w-full overflow-hidden  bg-white">
+    <section className="relative h-auto w-full">
       <Swiper
         modules={[Navigation, Pagination, Autoplay]}
         navigation={{
@@ -113,40 +113,58 @@ export default function Hero() {
           clickable: true,
           el: ".hero-pagination",
         }}
+        
         autoplay={{
           delay: 5000,
           disableOnInteraction: false,
         }}
         loop={true}
-        className="
-          relative
-          h-[600px]
-          w-full
-          sm:h-[600px]
-          lg:h-[800px]
-          max-sm:h-[min(500px,100svh)]
-          max-[400px]:h-[min(600px,100svh)]
-        "
+       className="
+  relative
+  h-[600px]
+  w-full
+  sm:h-[600px]
+  lg:h-[800px]
+  max-sm:h-[min(500px,100svh)]
+  max-[400px]:h-[min(600px,100svh)]
+"
       >
         {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
- <div
-  className="
-    hero-slide
-    relative
-    h-[500px]
-    md:h-full
-    w-full
-    bg-cover
-    bg-center
-    bg-no-repeat
-    max-sm:bg-[center_center]
-  "
-  style={{
-    "--desktop-bg": `url("${slide.image}")`,
-    "--mobile-bg": `url("${slide.mobileImage || slide.image}")`,
-  }}
->
+        <SwiperSlide key={index} className="!h-auto">
+<div className="relative w-full overflow-hidden bg-white">
+
+  {/* Responsive Banner Image */}
+  <picture className="block w-full">
+    <source
+      media="(max-width: 639px)"
+      srcSet={slide.mobileImage || slide.image}
+    />
+
+    <img
+      src={slide.image}
+      alt={slide.title || "EDYELL Banner"}
+      className="
+        block
+        h-auto
+        w-full
+        max-w-full
+        object-contain
+      "
+    />
+  </picture>
+
+  {/* Gradient Overlay */}
+  {index !== 3 && (
+    <div
+      className="
+        absolute
+        inset-0
+        
+      "
+    />
+  )}
+
+  {/* KEEP YOUR EXISTING CONTENT DIV HERE */}
               {index !== 3 && (
                 <div
                   className="
@@ -370,6 +388,7 @@ export default function Hero() {
             />
           </svg>
         </button>
+        
 
         <button
           aria-label="Next slide"
@@ -434,6 +453,7 @@ export default function Hero() {
               d="M30 52L44.2929 37.7071C44.6834 37.3166 44.6834 36.6834 44.2929 36.2929L30 22"
               stroke="white"
               strokeWidth="3"
+
               strokeMiterlimit="10"
               strokeLinecap="round"
               className="transition-all duration-300 group-hover:translate-x-1"
@@ -443,6 +463,7 @@ export default function Hero() {
 
         <div
           className="
+
             hero-pagination
             absolute
             bottom-[12px]

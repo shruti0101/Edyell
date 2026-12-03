@@ -1,4 +1,5 @@
 import { connectDB } from "@/lib/db";
+import { hasNoAvailableInventory } from "@/lib/product-inventory";
 import Category from "@/models/category";
 import Product from "@/models/product";
 
@@ -69,6 +70,9 @@ export async function PUT(req, { params }) {
 
     const { _id, __v, createdAt, updatedAt, ...updates } = body;
     product.set(updates);
+    if (hasNoAvailableInventory(product)) {
+      product.active = false;
+    }
 
     const updated = await product.save();
 

@@ -8,6 +8,7 @@ import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
 import {
   getAvailableColors,
+  getColorOldPrice,
   getColorPrice,
 } from "@/lib/product-pricing";
 import {
@@ -105,10 +106,10 @@ function ProductCard({ product }) {
   const productImage =
     product.image || product.mainImage || product.images?.[0];
   const dispatch = useDispatch();
-  const { packName, color, availableStock } =
-    getDefaultStockVariant(product);
+  const { packName, color, availableStock } = getDefaultStockVariant(product);
   const singlePackColor = getAvailableColors(product, "Single")[0] || null;
-  const singlePackPrice = getColorPrice(
+  const singlePackPrice = getColorPrice(product, singlePackColor, "Single");
+  const singlePackOldPrice = getColorOldPrice(
     product,
     singlePackColor,
     "Single",
@@ -120,11 +121,11 @@ function ProductCard({ product }) {
 
   return (
     <div className="group relative flex h-full flex-col">
-<Link
-  href={`/product/${encodeURIComponent(product.slug || product.id)}`}
-  className="block flex-1 cursor-pointer"
->
-  <article className="flex h-full flex-col">
+      <Link
+        href={`/product/${encodeURIComponent(product.slug || product.id)}`}
+        className="block flex-1 cursor-pointer"
+      >
+        <article className="flex h-full flex-col">
           {/* Image Container */}
 
           <div
@@ -161,9 +162,9 @@ function ProductCard({ product }) {
           {/* Product Details */}
           <div className="flex min-h-[125px] flex-col pt-3">
             {/* Title */}
-          <h3 className="line-clamp-2 min-h-[52px] text-[18px] font-bold leading-snug text-black">
-  {product.name}
-</h3>
+            <h3 className="line-clamp-2 min-h-[52px] text-[18px] font-bold leading-snug text-black">
+              {product.name}
+            </h3>
             {/* {product.subtitle && (
               <p className="mt-1 text-[13px] leading-5 text-[#777]">
                 {product.subtitle}
@@ -191,14 +192,67 @@ function ProductCard({ product }) {
             </div> */}
 
             {/* Price */}
-            <p className="mt-1 text-[20px] font-normal text-[#848484]">
-              ₹{singlePackPrice.toFixed(2)}{" "}
-              <span className="text-[12px]"></span>
-            </p>
+            <div className="mt-4 flex items-center gap-2">
+              <span className="text-[20px] font-normal text-black">
+                ₹{singlePackPrice.toFixed(2)}
+              </span>
+              {singlePackOldPrice > singlePackPrice && (
+                <span className="text-[16px] text-[#848484] line-through">
+                  ₹{singlePackOldPrice.toFixed(2)}
+                </span>
+              )}
+            </div>
           </div>
         </article>
       </Link>
-<button
+
+   <button
+  type="button"
+  onClick={(e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = `/product/${encodeURIComponent(
+      product.slug || product.id
+    )}`;
+  }}
+  className="
+    absolute
+    bottom-0
+    left-0
+    z-20
+    flex
+    h-[40px]
+    w-full
+    items-center
+    justify-center
+    bg-[#DA291C]
+    text-[18px]
+    font-medium
+    capitalize
+    text-white
+    cursor-pointer
+
+    opacity-0
+    translate-y-3
+    pointer-events-none
+
+    transition-all
+    duration-300
+    ease-in-out
+
+    group-hover:translate-y-0
+    group-hover:opacity-100
+    group-hover:pointer-events-auto
+
+    group-focus-within:translate-y-0
+    group-focus-within:opacity-100
+    group-focus-within:pointer-events-auto
+  "
+>
+  Learn More
+</button>
+
+      {/* <button
   type="button"
   className="
     z-20
@@ -282,11 +336,10 @@ mt-auto
             ₹{addToCartPrice.toFixed(2)}
           </span>
         )}
-      </button>
+      </button> */}
     </div>
   );
 }
-
 
 export default function CategoryClient({ slug }) {
   const [products, setProducts] = useState([]);
@@ -299,15 +352,9 @@ export default function CategoryClient({ slug }) {
 
   const currentCategory = categories.find(
     (category) =>
-      
       String(category.slug || "").toLowerCase() ===
       String(slug || "").toLowerCase(),
   );
-
-
-
-
-
 
   const categoryImage = currentCategory?.image || "/prodbg.png";
 
@@ -317,7 +364,6 @@ export default function CategoryClient({ slug }) {
 
   useEffect(() => {
     const loadCategories = async () => {
-    
       try {
         const res = await fetch("/api/categories", {
           cache: "no-store",
@@ -330,8 +376,6 @@ export default function CategoryClient({ slug }) {
         console.error("Failed to load categories", error);
         setCategories([]);
       }
-
-      
     };
 
     loadCategories();
@@ -349,6 +393,8 @@ export default function CategoryClient({ slug }) {
         const data = await res.json();
 
         if (!isMounted) return;
+
+        0;
 
         const list = Array.isArray(data) ? data : [];
         setProducts(list);
@@ -582,8 +628,6 @@ export default function CategoryClient({ slug }) {
         </section> */}
 
         <section className="mt-5 flex gap-8">
-      
-
           {/* Product Grid Area */}
           <div className="min-w-0 flex-1 px-18">
             <div

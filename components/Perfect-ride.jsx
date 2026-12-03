@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-
+import Link from "next/link";
 const categories = [
   {
     image:
@@ -407,7 +407,10 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
                 </h2>
 
                 {/* BUTTON */}
-                <button
+
+<Link href="/shop">
+
+<button
                   type="button"
                   className="
                     mt-[18px]
@@ -465,6 +468,9 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
                     </svg>
                   </span>
                 </button>
+</Link>
+
+                
               </div>
             </div>
           ))}

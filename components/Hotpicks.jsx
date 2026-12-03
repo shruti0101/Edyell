@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React from "react";
-
+import Link from "next/link";
 const hotPicks = [
   {
     title: "Music, Calls",
@@ -118,6 +118,7 @@ export default function HotPicks() {
                     max-sm:mr-2
                     max-sm:h-[40px]
 
+                    
                     max-[380px]:h-[36px]
                   "
                 />
@@ -220,8 +221,13 @@ export default function HotPicks() {
               </div>
 
               {/* BUY NOW BUTTON */}
-              <button
+
+
+<Link href="/shop">
+
+  <button
                 className="
+                cursor-pointer
                   absolute
                   bottom-[24px]
                   right-[30px]
@@ -267,6 +273,11 @@ export default function HotPicks() {
                   />
                 </svg>
               </button>
+
+</Link>
+
+
+            
             </div>
           ))}
         </div>

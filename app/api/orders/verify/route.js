@@ -6,7 +6,10 @@ import { getRazorpayCredentials, verifyRazorpaySignature } from "@/lib/razorpay"
 import { pushOrderToShipway } from "@/lib/shipway";
 import Order from "@/models/Order";
 import Product from "@/models/product";
-import { decrementVariantStock } from "@/lib/product-inventory";
+import {
+  decrementVariantStock,
+  hasNoAvailableInventory,
+} from "@/lib/product-inventory";
 
 export async function POST(request) {
   let credentials;
@@ -113,6 +116,9 @@ export async function POST(request) {
               );
             }
             decrementVariantStock(product, item);
+            if (hasNoAvailableInventory(product)) {
+              product.active = false;
+            }
             await product.save({ session });
           }
         });
