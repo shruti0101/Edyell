@@ -30,6 +30,7 @@ const couponSchema = new mongoose.Schema(
     discountValue: {
       type: Number,
       required: true,
+      
       min: 0.01,
     },
     minimumOrderAmount: {
@@ -58,3 +59,5 @@ const couponSchema = new mongoose.Schema(
 );
 
 export default mongoose.models.Coupon || mongoose.model("Coupon", couponSchema);
+
+

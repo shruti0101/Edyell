@@ -3,15 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  Check,
-  ChevronDown,
-  Filter,
-  Heart,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Heart, Search } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
 import {
@@ -41,7 +33,7 @@ export default function ShopPage() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
   const [loading, setLoading] = useState(true);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
   const [filters, setFilters] = useState({
     category: "",
     minPrice: 0,
@@ -224,13 +216,7 @@ export default function ShopPage() {
 
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen(true)}
-            className="flex items-center gap-2 border border-black/15 bg-white px-4 py-3 text-sm font-medium lg:hidden"
-          >
-            <SlidersHorizontal size={16} /> Filters
-          </button>
+         
           <p className="text-sm text-black/55">
             <span className="font-bold text-black">
               {filteredProducts.length}
