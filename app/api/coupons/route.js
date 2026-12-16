@@ -3,6 +3,7 @@ import Coupon from "@/models/Coupon";
 import {
   calculateCouponDiscountPaise,
   couponAvailabilityFilter,
+  getCouponEligibleSubtotalPaise,
 } from "@/lib/couponPricing";
 
 export async function GET() {
@@ -29,7 +30,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { code, subtotal } = await request.json();
+    const { code, subtotal, items: requestedItems } = await request.json();
     const normalizedCode =
       typeof code === "string" ? code.trim().toUpperCase() : "";
     const cleanSubtotal = Number(subtotal);
@@ -61,11 +62,63 @@ export async function POST(request) {
         { status: 404 },
       );
     }
-    if (cleanSubtotal < coupon.minimumOrderAmount) {
+
+    let cleanSubtotalPaise = Math.round(cleanSubtotal * 100);
+    let eligibleSubtotalPaise = cleanSubtotalPaise;
+    if (Array.isArray(requestedItems)) {
+      const items = requestedItems.map((item) => ({
+        productId:
+          typeof item?.productId === "string" ? item.productId : "",
+        lineTotalPaise: Number(item?.lineTotalPaise),
+      }));
+      if (
+        items.some(
+          (item) =>
+            !item.productId ||
+            !Number.isSafeInteger(item.lineTotalPaise) ||
+            item.lineTotalPaise < 0,
+        )
+      ) {
+        return Response.json(
+          { success: false, message: "Your cart contains an invalid item." },
+          { status: 400 },
+        );
+      }
+      cleanSubtotalPaise = items.reduce(
+        (total, item) => total + item.lineTotalPaise,
+        0,
+      );
+      eligibleSubtotalPaise = getCouponEligibleSubtotalPaise(items, coupon);
+    } else if (coupon.productIds?.length) {
       return Response.json(
         {
           success: false,
-          message: `Add ₹${(coupon.minimumOrderAmount - cleanSubtotal).toFixed(2)} more to use this coupon.`,
+          message: "Add an eligible product to your cart to use this coupon.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!Number.isSafeInteger(cleanSubtotalPaise)) {
+      return Response.json(
+        { success: false, message: "Your cart total is too large." },
+        { status: 400 },
+      );
+    }
+    if (cleanSubtotalPaise < Math.round(coupon.minimumOrderAmount * 100)) {
+      return Response.json(
+        {
+          success: false,
+          message: `Add ₹${((Math.round(coupon.minimumOrderAmount * 100) - cleanSubtotalPaise) / 100).toFixed(2)} more to use this coupon.`,
+        },
+        { status: 400 },
+      );
+    }
+    if (eligibleSubtotalPaise <= 0) {
+      return Response.json(
+        {
+          success: false,
+          message: "Add an eligible product to your cart to use this coupon.",
         },
         { status: 400 },
       );
@@ -73,7 +126,7 @@ export async function POST(request) {
 
     const discountAmount =
       calculateCouponDiscountPaise(
-        Math.round(cleanSubtotal * 100),
+        eligibleSubtotalPaise,
         coupon,
       ) / 100;
 
@@ -86,6 +139,7 @@ export async function POST(request) {
         discountType: coupon.discountType,
         discountValue: coupon.discountValue,
         minimumOrderAmount: coupon.minimumOrderAmount,
+        productIds: (coupon.productIds || []).map(String),
       },
       discountAmount,
     });

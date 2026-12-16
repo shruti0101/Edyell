@@ -8,32 +8,34 @@ const hotPicks = [
     title: "Music, Calls",
     subtitle: "Communication System",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156878/hotpicks3.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/898%201.png",
   },
   {
     title: "Cycling",
     subtitle: "Communication System",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156877/hotpicks1.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/asdadadadada%201.png",
   },
   {
     title: "Warning light",
     subtitle: "Smart Brake Flash",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790156877/hotpicks2.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/dasdadasdadaasdasa%202.png",
   },
 ];
 
 export default function HotPicks() {
   return (
     <section className="w-full bg-white py-10 md:py-[80px]">
-      {/* CONTAINER */}
+    
       <div className="mx-auto w-[1432px] max-lg:w-full max-lg:px-5 max-sm:px-4">
-        {/* HEADING */}
+      
         <h2
           className="
             mb-[55px]
             text-center
+
+
             heading-size
 
             max-md:mb-[35px]
@@ -43,7 +45,7 @@ export default function HotPicks() {
           Hot Picks
         </h2>
 
-        {/* CARDS */}
+       
         <div
           className="
             flex items-start justify-center gap-[32px]
@@ -83,7 +85,7 @@ export default function HotPicks() {
                 zIndex: 1,
               }}
             >
-              {/* TITLE AREA */}
+              
               <div
                 className="
                   absolute
@@ -103,7 +105,7 @@ export default function HotPicks() {
                   max-[380px]:top-4
                 "
               >
-                {/* RED LINE */}
+            
                 <div
                   className="
                     mr-[12px]
@@ -123,7 +125,7 @@ export default function HotPicks() {
                   "
                 />
 
-                {/* TITLE + SUBTITLE */}
+                
                 <div className="flex min-w-0 flex-col">
                   <h3
                     className="
@@ -165,7 +167,7 @@ export default function HotPicks() {
                 </div>
               </div>
 
-              {/* PRODUCT IMAGE */}
+              
               <div
                 className="
                   absolute
@@ -220,7 +222,7 @@ export default function HotPicks() {
                 />
               </div>
 
-              {/* BUY NOW BUTTON */}
+             
 
 
 <Link href="/shop">

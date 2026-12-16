@@ -18,18 +18,40 @@ export default function CartPage() {
   const hasUnavailableItems = cart.some(
     (item) => item.outOfStock || item.stockLimitExceeded,
   );
-  const subtotal = cart.reduce(
-    (total, item) => total + Number(item.price || 0) * item.quantity,
-    0
+  const subtotalPaise = cart.reduce(
+    (total, item) =>
+      total +
+      Math.round(Number(item.price || 0) * 100) * Number(item.quantity || 0),
+    0,
   );
-  const couponEligible = appliedCoupon && subtotal >= appliedCoupon.minimumOrderAmount;
-  const subtotalPaise = Math.round(subtotal * 100);
+  const subtotal = subtotalPaise / 100;
+  const couponProductIds = new Set(
+    (appliedCoupon?.productIds || []).map(String),
+  );
+  const eligibleSubtotalPaise = cart.reduce((total, item) => {
+    const productId = String(item.productId || item.id || "");
+    if (
+      couponProductIds.size === 0 ||
+      couponProductIds.has(productId)
+    ) {
+      return (
+        total +
+        Math.round(Number(item.price || 0) * 100) * Number(item.quantity || 0)
+      );
+    }
+    return total;
+  }, 0);
+  const couponEligible =
+    appliedCoupon &&
+    subtotalPaise >= Math.round(Number(appliedCoupon.minimumOrderAmount) * 100) &&
+    eligibleSubtotalPaise > 0;
   const discountAmount = couponEligible
     ? Math.min(
-        subtotalPaise,
+        eligibleSubtotalPaise,
         appliedCoupon.discountType === "percent"
           ? Math.round(
-              (subtotalPaise * Number(appliedCoupon.discountValue)) / 100,
+              (eligibleSubtotalPaise * Number(appliedCoupon.discountValue)) /
+                100,
             )
           : Math.round(Number(appliedCoupon.discountValue) * 100),
       ) / 100
@@ -46,7 +68,16 @@ export default function CartPage() {
       const response = await fetch("/api/coupons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: couponCode, subtotal }),
+        body: JSON.stringify({
+          code: couponCode,
+          subtotal,
+          items: cart.map((item) => ({
+            productId: String(item.productId || item.id || ""),
+            lineTotalPaise:
+              Math.round(Number(item.price || 0) * 100) *
+              Number(item.quantity || 0),
+          })),
+        }),
       });
       const data = await response.json();
       if (!response.ok || !data.success) {
@@ -163,7 +194,11 @@ export default function CartPage() {
                 {couponNotice && <p role="status" className="mt-2 text-xs text-green-700">{couponNotice}</p>}
                 {couponError && <p role="alert" className="mt-2 text-xs text-[#DA291C]">{couponError}</p>}
                 {appliedCoupon && !couponEligible && (
-                  <p className="mt-2 text-xs text-[#DA291C]">Cart subtotal is below the ₹{Number(appliedCoupon.minimumOrderAmount).toFixed(2)} minimum for this coupon.</p>
+                  <p className="mt-2 text-xs text-[#DA291C]">
+                    {eligibleSubtotalPaise <= 0
+                      ? "Add an eligible product to your cart to use this coupon."
+                      : `Cart subtotal is below the ₹${Number(appliedCoupon.minimumOrderAmount).toFixed(2)} minimum for this coupon.`}
+                  </p>
                 )}
               </form>
               <div className="mt-6 space-y-3 border-b border-[#e5e5e5] pb-5 text-[14px]">

@@ -11,6 +11,7 @@ import { getVariantStock } from "@/lib/product-inventory";
 import {
   calculateCouponDiscountPaise,
   couponAvailabilityFilter,
+  getCouponEligibleSubtotalPaise,
 } from "@/lib/couponPricing";
 import { createRazorpayOrder, getRazorpayCredentials } from "@/lib/razorpay";
 import { getNextOrderNumber } from "@/lib/orderNumber";
@@ -351,14 +352,24 @@ export async function POST(request) {
         code: requestedCoupon,
       }).lean();
 
-      if (!coupon || subtotalPaise < Math.round(Number(coupon.minimumOrderAmount) * 100)) {
+      const eligibleSubtotalPaise = coupon
+        ? getCouponEligibleSubtotalPaise(items, coupon)
+        : 0;
+      if (
+        !coupon ||
+        subtotalPaise < Math.round(Number(coupon.minimumOrderAmount) * 100) ||
+        eligibleSubtotalPaise <= 0
+      ) {
         return Response.json(
           { success: false, message: "This discount code is invalid or no longer eligible." },
           { status: 400 },
         );
       }
 
-      discountPaise = calculateCouponDiscountPaise(subtotalPaise, coupon);
+      discountPaise = calculateCouponDiscountPaise(
+        eligibleSubtotalPaise,
+        coupon,
+      );
       couponCode = coupon.code;
     }
 

@@ -97,9 +97,7 @@ export default function RegisterPage() {
   return (
     <main className="min-h-screen bg-[#f6f6f5]">
 
-      <div className="flex min-h-scrs
-      
-      een items-center justify-center px-4 py-5">
+      <div className="flex min-h-screen items-center justify-center px-4 py-5">
 
         <div className="grid w-full max-w-[1050px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] lg:grid-cols-[0.9fr_1.1fr]">
 
@@ -150,6 +148,7 @@ export default function RegisterPage() {
               <div className="mt-8 space-y-4 border-t border-white/10 pt-6">
 
                 <div className="flex items-center gap-3">
+                  
 
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/5">
                     <ShieldCheck

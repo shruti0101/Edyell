@@ -39,7 +39,6 @@ export default function AuthenticReviews() {
    active slide changes.
    */
 
-
   useEffect(() => {
     videoRefs.current.forEach((video, index) => {
       if (!video) return;
@@ -50,22 +49,15 @@ export default function AuthenticReviews() {
       }
     });
 
-
-
     setPlayingIndex(null);
   }, [activeIndex]);
-
-
-
-
-
 
   const getPosition = (index) => {
     let position = index - activeIndex;
 
     if (position > videos.length / 2) {
       position -= videos.length;
-    }      
+    }
 
     if (position < -videos.length / 2) {
       position += videos.length;
@@ -125,13 +117,12 @@ export default function AuthenticReviews() {
   return (
     <section className="w-full overflow-hidden bg-white py-7 md:py-19">
       <div className="mx-auto w-full">
-        
-        {/* Heading */}
+     
         <h2 className="md:mb-16 text-center text-[42px]  text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal">
           Authentic Reviews
         </h2>
 
-        {/* Slider */}
+       
         <div className="relative mx-auto flex  h-[400px] md:h-[536px] w-full max-w-[1600px] items-center justify-center">
           {videos.map((video, index) => {
             const position = getPosition(index);
@@ -294,7 +285,6 @@ export default function AuthenticReviews() {
             );
           })}
         </div>
-
 
 
       </div>

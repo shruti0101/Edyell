@@ -79,6 +79,16 @@ export default function CheckoutClient({ initialCoupon }) {
       ),
     [cart],
   );
+  const couponItems = useMemo(
+    () =>
+      cart.map((item) => ({
+        productId: String(item.productId || item.id || ""),
+        lineTotalPaise:
+          Math.round(Number(item.price || 0) * 100) *
+          Number(item.quantity || 0),
+      })),
+    [cart],
+  );
   const discountPaise = appliedCoupon
     ? Math.round(Number(appliedCoupon.discountAmount || 0) * 100)
     : 0;
@@ -100,6 +110,7 @@ export default function CheckoutClient({ initialCoupon }) {
           body: JSON.stringify({
             code: initialCoupon,
             subtotal: subtotalPaise / 100,
+            items: couponItems,
           }),
         });
         const data = await response.json();
@@ -127,7 +138,7 @@ export default function CheckoutClient({ initialCoupon }) {
     return () => {
       cancelled = true;
     };
-  }, [initialCoupon, subtotalPaise]);
+  }, [couponItems, initialCoupon, subtotalPaise]);
 
   async function applyCoupon() {
     setIsApplyingCoupon(true);
@@ -142,6 +153,7 @@ export default function CheckoutClient({ initialCoupon }) {
         body: JSON.stringify({
           code: couponCode,
           subtotal: subtotalPaise / 100,
+          items: couponItems,
         }),
       });
       const data = await response.json();

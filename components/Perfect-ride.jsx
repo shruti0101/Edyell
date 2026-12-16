@@ -56,9 +56,9 @@ const riderTypes = [
 export default function PerfectRide() {
   return (
     <>
-      {/* =========================================================
+      {/* 
           YOUR PERFECT RIDE
-      ========================================================= */}
+       */}
 
       {/* <section className="bg-white md:py-[60px]">
     
@@ -165,16 +165,9 @@ text-[42px]
         </div>
       </section> */}
 
-
-
-
-
-<section className="bg-white md:py-[60px]">
-    
+      <section className="bg-white md:py-[60px]">
         <div className="mx-auto w-[1000px] max-lg:w-full max-lg:px-5">
-       
           <h2
-       
             className="
               mb-[55px]
               text-center
@@ -194,9 +187,8 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
             Your Perfect Ride
           </h2>
 
-       
-<div
-  className="
+          <div
+            className="
     flex
     items-start
     justify-center
@@ -215,11 +207,11 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
     max-[480px]:gap-x-4
     max-[480px]:gap-y-9
   "
->
-  {categories.map((category, index) => (
-    <div
-      key={index}
-      className={`
+          >
+            {categories.map((category, index) => (
+              <div
+                key={index}
+                className={`
         flex
         h-[460px]
         w-[345px]
@@ -235,10 +227,9 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
             : ""
         }
       `}
-    >
-     
-      <div
-        className="
+              >
+                <div
+                  className="
           h-[350px]
           w-[261px]
           overflow-hidden
@@ -258,42 +249,29 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
           max-[480px]:w-[261px]
           max-[480px]:max-w-full
         "
-      >
-        <img
-          src={category.image}
-          alt={category.title}
-          className="h-full w-full object-cover"
-        />
-      </div>
+                >
+                  <img
+                    src={category.image}
+                    alt={category.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
 
-      
-      <h3
-        className="
+                <h3
+                  className="
           mt-[28px]
           text-center
           perfect-ride-subtitle
           max-md:mt-5
         "
-      >
-        {category.title}
-      </h3>
-    </div>
-  ))}
-</div>
+                >
+                  {category.title}
+                </h3>
+              </div>
+            ))}
+          </div>
         </div>
-      </section> 
-
-
-
-
-
-
-
-
-
-
-
-
+      </section>
 
       {/* =========================================================
           RIDER TYPES
@@ -408,11 +386,10 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
 
                 {/* BUTTON */}
 
-<Link href="/shop">
-
-<button
-                  type="button"
-                  className="
+                <Link href="/shop">
+                  <button
+                    type="button"
+                    className="
                     mt-[18px]
                     flex
                     h-[30px]
@@ -431,57 +408,49 @@ text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-
 
                     max-sm:mt-4
                   "
-                >
-                  <span>Buy Now</span>
+                  >
+                    <span>Buy Now</span>
 
-                  <span className="ml-2 flex items-center">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="5"
-                      height="8"
-                      viewBox="0 0 8 14"
-                      fill="none"
-                    >
-                      <path
-                        d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
-                        stroke="white"
-                        strokeWidth="2"
-                        strokeMiterlimit="10"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <span className="ml-2 flex items-center">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="5"
+                        height="8"
+                        viewBox="0 0 8 14"
+                        fill="none"
+                      >
+                        <path
+                          d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeMiterlimit="10"
+                          strokeLinecap="round"
+                        />
+                      </svg>
 
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="5"
-                      height="8"
-                      viewBox="0 0 8 14"
-                      fill="none"
-                    >
-                      <path
-                        d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
-                        stroke="white"
-                        strokeWidth="2"
-                        strokeMiterlimit="10"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                </button>
-</Link>
-
-                
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="5"
+                        height="8"
+                        viewBox="0 0 8 14"
+                        fill="none"
+                      >
+                        <path
+                          d="M1 13L6.29289 7.70711C6.68342 7.31658 6.68342 6.68342 6.29289 6.29289L1 1"
+                          stroke="white"
+                          strokeWidth="2"
+                          strokeMiterlimit="10"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                  </button>
+                </Link>
               </div>
             </div>
           ))}
         </div>
       </section>
-
-
-
-
-      
     </>
-
   );
 }

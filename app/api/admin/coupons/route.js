@@ -1,5 +1,7 @@
 import { requireAdmin } from "@/lib/adminAuth";
 import Coupon from "@/models/Coupon";
+import mongoose from "mongoose";
+import Product from "@/models/product";
 
 const adminRequired = (auth) =>
   Response.json(
@@ -18,6 +20,7 @@ function validateCoupon(data) {
   const discountType = data.discountType;
   const discountValue = Number(data.discountValue);
   const minimumOrderAmount = Number(data.minimumOrderAmount || 0);
+  const productIds = data.productIds === undefined ? [] : data.productIds;
   const startsAt = data.startsAt ? new Date(data.startsAt) : null;
   const endsAt = data.endsAt ? new Date(data.endsAt) : null;
 
@@ -37,6 +40,14 @@ function validateCoupon(data) {
   if (!Number.isFinite(minimumOrderAmount) || minimumOrderAmount < 0) {
     return { error: "Minimum order amount cannot be negative." };
   }
+  if (
+    !Array.isArray(productIds) ||
+    productIds.some(
+      (id) => typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id),
+    )
+  ) {
+    return { error: "Select valid products for this coupon." };
+  }
   if (startsAt && Number.isNaN(startsAt.getTime())) {
     return { error: "Enter a valid start date." };
   }
@@ -55,12 +66,19 @@ function validateCoupon(data) {
       discountType,
       discountValue,
       minimumOrderAmount,
+      productIds: [...new Set(productIds)],
       startsAt,
       endsAt,
       active: data.active !== false,
       isPublic: data.isPublic !== false,
     },
   };
+}
+
+async function validateSelectedProducts(productIds) {
+  if (!productIds.length) return true;
+  const count = await Product.countDocuments({ _id: { $in: productIds } });
+  return count === productIds.length;
 }
 
 export async function GET() {
@@ -83,6 +101,9 @@ export async function POST(request) {
 
     const parsed = validateCoupon(await request.json());
     if (parsed.error) return Response.json({ success: false, message: parsed.error }, { status: 400 });
+    if (!(await validateSelectedProducts(parsed.value.productIds))) {
+      return Response.json({ success: false, message: "One or more selected products no longer exist." }, { status: 400 });
+    }
 
     const coupon = await Coupon.create(parsed.value);
     return Response.json({ success: true, coupon }, { status: 201 });
@@ -103,6 +124,9 @@ export async function PUT(request) {
     const data = await request.json();
     const parsed = validateCoupon(data);
     if (parsed.error) return Response.json({ success: false, message: parsed.error }, { status: 400 });
+    if (!(await validateSelectedProducts(parsed.value.productIds))) {
+      return Response.json({ success: false, message: "One or more selected products no longer exist." }, { status: 400 });
+    }
 
     const coupon = await Coupon.findByIdAndUpdate(data.id, parsed.value, {
       new: true,

@@ -38,6 +38,10 @@ const couponSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+    productIds: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+      default: [],
+    },
     startsAt: {
       type: Date,
       default: null,

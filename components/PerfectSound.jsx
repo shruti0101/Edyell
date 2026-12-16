@@ -7,17 +7,17 @@ const soundImages = [
   {
     type: "image",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157064/445.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(3)565%201.png",
   },
   {
     type: "image",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157068/435345.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/22%201.png",
   },
   {
     type: "image",
     image:
-      "https://res.cloudinary.com/t0tptukr/image/upload/v1790157065/4445.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/Mask%20group%20(3).png",
   },
   {
     type: "video",
@@ -47,7 +47,6 @@ export default function PerfectSound() {
   return (
     <section className="w-full bg-white py-[70px] max-md:py-10 max-sm:py-8">
       <div className="mx-auto w-full max-w-[1432px] max-md:px-5 max-sm:px-4">
-
         {/* HEADER */}
         <div
           className="
@@ -66,8 +65,8 @@ export default function PerfectSound() {
             max-sm:gap-4
           "
         >
-     <h2
-  className="
+          <h2
+            className="
     m-0
    text-[#000] font-[var(--font-roboto)] md:text-[58px]  md:font-medium md:leading-normal
     text-center
@@ -82,9 +81,9 @@ export default function PerfectSound() {
     max-[380px]:text-[26px]
     max-[380px]:leading-snug
   "
->
-  Perfect Sound, Anytime, Anywhere
-</h2>
+          >
+            Perfect Sound, Anytime, Anywhere
+          </h2>
 
           {/* ARROWS */}
           <div
@@ -123,12 +122,7 @@ export default function PerfectSound() {
                 max-sm:w-[32px]
               "
             >
-              <svg
-                width="6"
-                height="12"
-                viewBox="0 0 5 8"
-                fill="none"
-              >
+              <svg width="6" height="12" viewBox="0 0 5 8" fill="none">
                 <path
                   d="M4 1L1 4L4 7"
                   stroke="black"
@@ -162,12 +156,7 @@ export default function PerfectSound() {
                 max-sm:w-[32px]
               "
             >
-              <svg
-                width="6"
-                height="12"
-                viewBox="0 0 5 8"
-                fill="none"
-              >
+              <svg width="6" height="12" viewBox="0 0 5 8" fill="none">
                 <path
                   d="M1 1L4 4L1 7"
                   stroke="black"
@@ -228,11 +217,7 @@ export default function PerfectSound() {
                   max-md:transition-[flex]
                   max-md:duration-500
 
-                  ${
-                    isActive
-                      ? "flex-[2.8]"
-                      : "flex-[0.5]"
-                  }
+                  ${isActive ? "flex-[2.8]" : "flex-[0.5]"}
                 `}
               >
                 {/* IMAGE */}
