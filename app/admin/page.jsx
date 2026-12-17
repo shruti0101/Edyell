@@ -52,6 +52,7 @@ async function readJson(response, fallbackMessage) {
   } catch (error) {
     if (error instanceof Error && error.message) {
       throw error;
+
     }
     throw new Error(fallbackMessage);
   }
@@ -717,6 +718,7 @@ export default function AdminDashboard() {
                   <p className="mt-2 text-[24px] font-semibold tracking-tight text-[#222]">
                 {salesLoading ? "..." : Number(salesOverview.summary.orderCount || 0).toLocaleString("en-IN")}
                   </p>
+
                 </div>
                 <span className="rounded-md bg-[#eaf0fb] p-2 text-[#4968a8]">
                   <ShoppingCart size={17} />
@@ -795,6 +797,7 @@ export default function AdminDashboard() {
                         </span>
                       </button>
                     );
+                    
                   })}
                 </div>
               </div>
@@ -956,6 +959,7 @@ export default function AdminDashboard() {
             )}
           </div>
         </div>
+        
       </div>
 
 
