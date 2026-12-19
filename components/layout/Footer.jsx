@@ -13,7 +13,7 @@ export default function Footer() {
   return (
     <footer className="w-full bg-black text-white">
       {/* Main Footer */}
-      <div className="mx-auto flex min-h-[560px] max-w-[1500px] flex-col justify-between px-6 py-[45px] lg:px-10">
+      <div className="mx-auto flex min-h-[500px] max-w-[1500px] flex-col justify-between px-6 py-[45px] lg:px-10">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <Image
@@ -24,13 +24,10 @@ export default function Footer() {
               className="mb-[18px] object-contain"
             />
 
-            <h3 className="mb-[12px] text-[16px] font-normal">INFORMATION</h3>
+   
 
-            <div className="flex flex-col gap-[9px] text-[13px] text-white">
-              <Link href="#">Privacy policy</Link>
-              <Link href="#">About Us</Link>
-              <Link href="#">Faq</Link>
-              <Link href="#">Contact Us</Link>
+            <div className="flex flex-col gap-[9px] text-[12px]  text-white">
+            Stay connected, ride smarter. EDYELL delivers innovative motorcycle communication solutions designed to keep you connected through every journey.
             </div>
 
             <div className="mt-[16px] flex items-center gap-[15px]">
@@ -97,7 +94,7 @@ export default function Footer() {
                 after sales service Policy
               </Link>
 
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+              {/* <Link className="transition-colors hover:text-[#DA291C]" href="#">
                 Terms and Conditions
               </Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="#">
@@ -105,7 +102,7 @@ export default function Footer() {
               </Link>
               <Link className="transition-colors hover:text-[#DA291C]" href="#">
                 Our Dealers
-              </Link>
+              </Link> */}
             </div>
           </div>
 
@@ -116,7 +113,7 @@ export default function Footer() {
             </h3>
 
             <div className="flex flex-col gap-[10px] text-[13px]">
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+              <Link className="transition-colors hover:text-[#DA291C]" href="/account">
                 My Account
               </Link>
               <Link
@@ -137,9 +134,9 @@ export default function Footer() {
               >
                 Warranty Terms
               </Link>
-              <Link className="transition-colors hover:text-[#DA291C]" href="#">
+              {/* <Link className="transition-colors hover:text-[#DA291C]" href="#">
                 Become A Edyell Dealer
-              </Link>
+              </Link> */}
             </div>
           </div>
 
@@ -179,18 +176,18 @@ export default function Footer() {
               >
                 tutorial videos
               </Link>
-              <Link
+              {/* <Link
                 className="transition-colors hover:text-[#DA291C]"
                 href="/edyell-app"
               >
                 Edyell apps
-              </Link>
-              <Link
+              </Link> */}
+              {/* <Link
                 className="transition-colors hover:text-[#DA291C]"
                 href="/blog"
               >
                 Stories &amp; Guides
-              </Link>
+              </Link> */}
             </div>
           </div>
 
@@ -234,7 +231,7 @@ export default function Footer() {
                 LTD.
               </span>
 
-              <Link href="#" className="underline">
+              {/* <Link href="#" className="underline">
                 PRIVACY POLICY
               </Link>
 
@@ -242,7 +239,7 @@ export default function Footer() {
 
               <Link href="#" className="underline">
                 TERMS OF USE
-              </Link>
+              </Link> */}
             </div>
 
             {/* Payment Methods */}

@@ -81,7 +81,7 @@ export default function SupportSection() {
             return (
               <div
                 key={item.title}
-                className="relative h-[289px] w-[537px] bg-white px-[29px] pt-[28px]"
+                className="relative h-[249px] w-[537px] bg-white px-[10px] pt-[28px]"
               >
                 {/* TEXT */}
                 <div className="">

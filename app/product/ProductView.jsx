@@ -902,7 +902,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
   return (
     <main className="w-full bg-white text-[#111]">
-      <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[45px] lg:px-0">
+      <section className="mx-auto w-full max-w-[1280px] px-5 pb-[70px] pt-[25px] md:pt-[45px] lg:px-0">
         <div className="grid grid-cols-1 gap-15 lg:grid-cols-[54%_46%]">
           <div className="min-w-0">
             <div className="group relative overflow-hidden ">
@@ -1078,7 +1078,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
           </div>
 
           <div className="pt-[2px]">
-            <h2 className="text-[34px] font-semibold leading-[40px] capitalize">
+            <h2 className="text-[24px] md:text-[34px] font-semibold leading-[40px] capitalize">
               {product.name}
             </h2>
             {product.subtitle && (
@@ -1113,12 +1113,12 @@ const [openAccordion, setOpenAccordion] = useState("information");
 
             
 
-            <div className="mb-2 flex items-center gap-[12px]">
+            <div className="my-2 flex items-center gap-[12px]">
               <span className="text-[28px] font-semibold text-[#464646]">
                 ₹{selectedPrice.toFixed(2)}
               </span>
 
-              {selectedOldPrice > 0 && (
+              {selectedOldPrice > selectedPrice && (
                 <span className="text-[20px] text-[#464646] line-through">
                   ₹{selectedOldPrice.toFixed(2)}
                 </span>
@@ -1303,7 +1303,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
               type="button"
               disabled={selectedVariantOutOfStock}
               onClick={handleAddToCart}
-              className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500"
+              className="mt-[20px] flex h-[54px] w-full items-center justify-center gap-2 border border-black text-[15px] md:text-[20px] font-semibold uppercase text-[#464646] transition hover:border-white hover:bg-[#DA291C] hover:text-white disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500"
             >
               <span>{selectedVariantOutOfStock ? "Out of stock" : "Add to cart"}</span>
               {!selectedVariantOutOfStock && (
@@ -1517,44 +1517,48 @@ const [openAccordion, setOpenAccordion] = useState("information");
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-[1450px] border-t border-[#eee] py-[32px]">
-        <div className="grid grid-cols-2 gap-y-[30px] md:grid-cols-4">
-          {benefits.map((item) => (
-            <div
-              key={item.title}
-              className="flex flex-col items-center text-center"
-            >
-              <Image
-                src={item.image}
-                alt={item.title}
-                width={54}
-                height={54}
-                className="mb-[9px] object-contain"
-              />
+     
+<section className="mx-auto w-full max-w-[1450px] border-t border-[#eee] px-4 py-6 sm:px-6 sm:py-8 md:px-8 lg:px-10 lg:py-10">
+  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-4 md:gap-x-4 md:gap-y-6 lg:gap-x-8">
+    {benefits.map((item) => (
+      <div
+        key={item.title}
+        className="flex min-w-0 flex-col items-center justify-start text-center"
+      >
+        <Image
+          src={item.image}
+          alt={item.title}
+          width={54}
+          height={54}
+          sizes="(max-width: 640px) 38px, 54px"
+          className="mb-2 h-9 w-9 object-contain sm:h-11 sm:w-11 md:h-12 md:w-12 lg:h-[54px] lg:w-[54px]"
+        />
 
-              <p className="text-[18px] font-semibold text-[#353535]">
-                {item.title}
-              </p>  
+        <p className="text-[13px] font-semibold leading-snug text-[#353535] sm:text-[15px] md:text-[16px] lg:text-[18px]">
+          {item.title}
+        </p>
 
-              <p className="mt-[3px] text-[16px] text-[#7c5454]">{item.text}</p>
-            </div>
+        <p className="mt-1 max-w-[220px] text-[11px] leading-relaxed text-[#7c5454] sm:text-[13px] md:text-[14px] lg:text-[16px]">
+          {item.text}
+        </p>
+      </div>
+    ))}
+  </div>
+</section>
 
-
-
-          ))}
-        </div>
-      </section>
 
     
 
-      <section className="mx-auto my-35 w-full max-w-[1460px]">
-        <div className="my-10 text-center">
-          <h2 className="w-300 mx-auto text-[26px] font-semibold">
-            {product.name}
-          </h2>
-        </div>
+      <section className="mx-auto  my-10 md:my-35 w-full max-w-[1460px]">
+       
+<div className="my-6 px-4 text-center sm:my-8 sm:px-6 md:my-10 md:px-8">
+  <h2 className="mx-auto w-full max-w-[300px] text-[18px] font-semibold leading-snug sm:max-w-[500px] sm:text-[22px] md:max-w-[700px] md:text-[26px] lg:max-w-[900px]">
+    {product.name}
+  </h2>
+</div>
 
-        <div className="w-full space-y-3">
+
+        <div className="w-full space-y-3 p-3">
           {productDetailImages.map((image, index) => (
             <div key={`${image}-${index}`} className="w-full overflow-hidden">
               <Image
@@ -1772,6 +1776,7 @@ const [openAccordion, setOpenAccordion] = useState("information");
           </p>
         </form>
       </section> */}
+
 
 
 

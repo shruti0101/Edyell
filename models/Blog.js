@@ -12,6 +12,7 @@ const BlogSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: { type: Date, default: null },
+    
     metaTitle: { type: String, default: "", trim: true },
 
     

@@ -18,7 +18,9 @@ export default function Home() {
    
    <Hero></Hero>
 
+
    <Features></Features>
+   
    
 <PerfectRide>  </PerfectRide>
 

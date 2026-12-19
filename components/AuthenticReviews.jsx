@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 
 const videos = [
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157352/testimonial7.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157352/testimonial8.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157348/testimonial5.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157349/testimonial6.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157348/testimonial3.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157345/testimonial4.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial2.mov",
-  "https://res.cloudinary.com/t0tptukr/video/upload/v1790157343/testimonial1.mov",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143142.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143203.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143213.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143236.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143247.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143255.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143306.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143323.mp4",
+  "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/testimonialvideo/20261218-143334.mp4",
 ];
 
 export default function AuthenticReviews() {

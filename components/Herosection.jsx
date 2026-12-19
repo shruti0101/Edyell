@@ -14,7 +14,7 @@ const slides = [
   
   {
     image:
-      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(2)%201%20(4).png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(2)%201.png",
     mobileImage:
       "/mob1.png",
     title: "Pleasant Sound",

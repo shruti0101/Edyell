@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Heart, Search } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem, openCart, toggleItem } from "@/lib/store";
-import { getColorPrice } from "@/lib/product-pricing";
+import { getColorOldPrice, getColorPrice } from "@/lib/product-pricing";
 import {
   getCartVariantId,
   getDefaultStockVariant,
@@ -118,7 +118,7 @@ export default function ShopPage() {
 
       {/* Hero Section */}
       <section className="border-b border-black/10 bg-white px-5 pb-10 pt-14 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-[1440px]">
+        <div className="mx-auto max-w-[1640px]">
 
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#da291c]">
             The EDYELL collection
@@ -157,10 +157,11 @@ export default function ShopPage() {
       </section>
 
       {/* Products Section */}
-      <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1640px] px-5 py-8 
+  ">
 
         {/* Toolbar */}
-        <div className="mb-6 flex items-center justify-between gap-4">
+        {/* <div className="mb-6 flex items-center justify-between gap-4">
 
           <p className="text-sm text-black/55">
             <span className="font-bold text-black">
@@ -184,7 +185,7 @@ export default function ShopPage() {
             </select>
           </label>
 
-        </div>
+        </div> */}
 
         {/* Product Grid */}
         {loading ? (
@@ -249,6 +250,9 @@ function ProductCard({
   onAdd,
 }) {
   const outOfStock = isProductOutOfStock(product);
+  const { packName, color } = getDefaultStockVariant(product);
+  const displayPrice = getColorPrice(product, color, packName);
+  const displayOldPrice = getColorOldPrice(product, color, packName);
 
   const image =
     product.mainImage ||
@@ -330,37 +334,20 @@ function ProductCard({
           </h2>
         </Link>
 
-        {product.subtitle && (
-          <p className="mt-1 text-[13px] leading-5 text-[#777]">
-            {product.subtitle}
-          </p>
-        )}
+   
 
-        {/* Product Tags */}
-        {tags.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="border border-black/15 px-2 py-1 text-[10px] text-black/55"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
 
         {/* Price and Add to Cart */}
         <div className="mt-auto flex items-end justify-between gap-4 pt-6">
 
           <div>
             <p className="text-lg font-bold text-black">
-              {formatPrice(product.price)}
+              {formatPrice(displayPrice)}
             </p>
 
-            {product.oldPrice > product.price && (
-              <p className="text-xs text-black/35 line-through">
-                {formatPrice(product.oldPrice)}
+            {displayOldPrice > displayPrice && (
+              <p className="text-xs text-black/65 line-through">
+                {formatPrice(displayOldPrice)}
               </p>
             )}
           </div>

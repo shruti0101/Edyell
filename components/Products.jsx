@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { addItem, openCart } from "@/lib/store";
 import { useRouter } from "next/navigation";
 import {
+  getColorOldPrice,
   getColorPrice,
 } from "@/lib/product-pricing";
 import {
@@ -130,6 +131,8 @@ function ProductCard({ product }) {
   const router = useRouter();
   const { packName, color, availableStock } =
     getDefaultStockVariant(product);
+  const displayPrice = getColorPrice(product, color, packName);
+  const displayOldPrice = getColorOldPrice(product, color, packName);
   const outOfStock =
     isProductOutOfStock(product) ||
     (product.trackInventory !== false && availableStock <= 0);
@@ -250,12 +253,12 @@ function ProductCard({ product }) {
         {/* Price */}
         <div className="mt-[10px] flex flex-wrap items-center gap-[8px]">
           <span className="text-[16px] font-medium text-black">
-            {formatPrice(product.price)}
+            {formatPrice(displayPrice)}
           </span>
 
-          {Number(product.oldPrice) > Number(product.price) && (
+          {displayOldPrice > displayPrice && (
             <span className="text-[12px] text-gray-400 line-through">
-              {formatPrice(product.oldPrice)}
+              {formatPrice(displayOldPrice)}
             </span>
           )}
         </div>
