@@ -31,11 +31,11 @@ export default function Footer() {
             </div>
 
             <div className="mt-[16px] flex items-center gap-[15px]">
-              <Link href="#" aria-label="Facebook">
+              <Link href="www.facebook.com/edyellofficial1" aria-label="Facebook">
                 <Image src="/fb.png" alt="Facebook" width={26} height={26} />
               </Link>
 
-              <Link href="#" aria-label="Instagram">
+              <Link href="www.instagram.com/edyellofficial/" aria-label="Instagram">
                 <Image
                   src="/insta.png"
                   alt="Instagram"
@@ -44,11 +44,11 @@ export default function Footer() {
                 />
               </Link>
 
-              <Link href="#" aria-label="YouTube">
+              <Link href="www.youtube.com/@edyellindia" aria-label="YouTube">
                 <Image src="/yt.png" alt="YouTube" width={32} height={32} />
               </Link>
 
-              <Link href="#" aria-label="LinkedIn">
+              {/* <Link href="in.pinterest.com/Edyellindia/" aria-label="LinkedIn">
                 <Image
                   src="/linkedin.webp"
                   alt="LinkedIn"
@@ -56,9 +56,9 @@ export default function Footer() {
                   height={26}
                   className="object-contain"
                 />
-              </Link>
+              </Link> */}
 
-              <Link href="#" aria-label="Threads">
+              <Link href="www.threads.com/@edyellofficial" aria-label="Threads">
                 <Image
                   src="/thread.png"
                   alt="Threads"
@@ -68,7 +68,7 @@ export default function Footer() {
                 />
               </Link>
 
-              <Link href="#" aria-label="Pinterest">
+              <Link href="in.pinterest.com/Edyellindia/" aria-label="Pinterest">
                 <Image
                   src="/pinterest.png"
                   alt="Pinterest"

@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import {
   FileText,
   Play,
@@ -16,37 +16,42 @@ const supportItems = [
     description: "Download Product User Manual",
     icon: FileText,
     button: "Learn More",
-    active: true,
+    link: "/user-manual",
   },
   {
     title: "Tutorial Video",
     description: "Watch Product Operation Tutorial Videos",
     icon: Play,
     button: "Learn More",
+    link: "/tutorial-videos",
   },
   {
-    title: "Sena Apps",
+    title: "EDYELL Apps",
     description: "Download Application",
     icon: Smartphone,
     button: "Learn More",
+    link: "/edyell-apps",
   },
   {
     title: "After-sales Service",
     description: "Considerate Safeguard, Worry-Free Assurance",
     icon: Heart,
     button: "Learn More",
+    link: "/after-sales-service",
   },
   {
     title: "Warranty Terms",
     description: "Warranty-related rules",
     icon: ShieldCheck,
     button: "Learn More",
+    link: "/warranty-terms",
   },
   {
     title: "FAQs",
     description: "Find you the best solution",
     icon: CircleHelp,
     button: "Learn More",
+    link: "/faqs",
   },
 ];
 
@@ -72,7 +77,6 @@ export default function SupportSection() {
             Support
           </h1>
         </section>
-
 
         <div className="mx-auto grid w-full max-w-[1200px] mb-[230px] grid-cols-1 justify-items-center gap-3 py-10 sm:grid-cols-2">
           {supportItems.map((item) => {
@@ -106,8 +110,9 @@ export default function SupportSection() {
                 </div>
 
                 {/* BUTTON */}
-                <button
-                  type="button"
+
+                <Link
+                  href={item.link}
                   className="group absolute bottom-[29px] left-[29px] flex h-[37px] w-[133px] cursor-pointer items-center justify-center gap-[8px] rounded-full border border-[#D2D2D2] bg-white font-roboto text-[10px] font-normal text-black transition hover:border-[#DA291C] hover:bg-[#DA291C] hover:text-white"
                 >
                   <span className="text-[10px] font-semibold leading-none">
@@ -131,13 +136,11 @@ export default function SupportSection() {
                       />
                     </svg>
                   </span>
-                </button>
+                </Link>
               </div>
             );
           })}
         </div>
-
-        
       </section>
     </>
   );

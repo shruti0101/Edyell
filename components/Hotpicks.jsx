@@ -27,9 +27,7 @@ const hotPicks = [
 export default function HotPicks() {
   return (
     <section className="w-full bg-white py-10 md:py-[80px]">
-    
       <div className="mx-auto w-[1432px] max-lg:w-full max-lg:px-5 max-sm:px-4">
-      
         <h2
           className="
             mb-[55px]
@@ -45,7 +43,6 @@ export default function HotPicks() {
           Hot Picks
         </h2>
 
-       
         <div
           className="
             flex items-start justify-center gap-[32px]
@@ -85,7 +82,6 @@ export default function HotPicks() {
                 zIndex: 1,
               }}
             >
-              
               <div
                 className="
                   absolute
@@ -105,7 +101,6 @@ export default function HotPicks() {
                   max-[380px]:top-4
                 "
               >
-            
                 <div
                   className="
                     mr-[12px]
@@ -125,7 +120,6 @@ export default function HotPicks() {
                   "
                 />
 
-                
                 <div className="flex min-w-0 flex-col">
                   <h3
                     className="
@@ -167,7 +161,6 @@ export default function HotPicks() {
                 </div>
               </div>
 
-              
               <div
                 className="
                   absolute
@@ -222,13 +215,9 @@ export default function HotPicks() {
                 />
               </div>
 
-             
-
-
-<Link href="/shop">
-
-  <button
-                className="
+              <Link href="/shop">
+                <button
+                  className="
                 cursor-pointer
                   absolute
                   bottom-[24px]
@@ -256,30 +245,25 @@ export default function HotPicks() {
                   max-sm:bottom-4
                   max-sm:right-4
                 "
-              >
-                Buy Now
-
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="6"
-                  height="10"
-                  viewBox="0 0 9 14"
-                  fill="none"
                 >
-                  <path
-                    d="M1 13L7 7L1 1"
-                    stroke="white"
-                    strokeWidth="2"
-                    strokeMiterlimit="10"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-
-</Link>
-
-
-            
+                  Buy Now
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="6"
+                    height="10"
+                    viewBox="0 0 9 14"
+                    fill="none"
+                  >
+                    <path
+                      d="M1 13L7 7L1 1"
+                      stroke="white"
+                      strokeWidth="2"
+                      strokeMiterlimit="10"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              </Link>
             </div>
           ))}
         </div>
