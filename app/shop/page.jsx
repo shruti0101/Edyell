@@ -54,8 +54,12 @@ export default function ShopPage() {
   // Search and sort products
   const filteredProducts = useMemo(() => {
     const result = products.filter((product) => {
+      const categoryName =
+        typeof product.category === "object"
+          ? product.category?.name || product.category?.slug || ""
+          : "";
       const searchableText =
-        `${product.name} ${product.shortDescription || ""} ${
+        `${product.name} ${categoryName} ${product.shortDescription || ""} ${
           product.subtitle || ""
         }`.toLowerCase();
 
@@ -63,21 +67,39 @@ export default function ShopPage() {
     });
 
     return [...result].sort((first, second) => {
+      const getCategoryRank = (product) => {
+        const category =
+          typeof product.category === "object"
+            ? `${product.category?.name || ""} ${product.category?.slug || ""}`
+            : "";
+        const normalized = category.toLowerCase();
+
+        if (normalized.includes("helmet")) return 0;
+        if (normalized.includes("intercom")) return 1;
+        if (normalized.includes("riding")) return 2;
+        return 3;
+      };
+
       if (sort === "price-low") {
-        return Number(first.price) - Number(second.price);
+        return getCategoryRank(first) - getCategoryRank(second) ||
+          Number(first.price) - Number(second.price);
       }
 
       if (sort === "price-high") {
-        return Number(second.price) - Number(first.price);
+        return getCategoryRank(first) - getCategoryRank(second) ||
+          Number(second.price) - Number(first.price);
       }
 
       if (sort === "name") {
-        return first.name.localeCompare(second.name);
+        return getCategoryRank(first) - getCategoryRank(second) ||
+          first.name.localeCompare(second.name);
       }
 
       return (
+        getCategoryRank(first) - getCategoryRank(second) ||
         Number(second.featured) - Number(first.featured) ||
-        Number(second.hot) - Number(first.hot)
+        Number(second.hot) - Number(first.hot) ||
+        first.name.localeCompare(second.name)
       );
     });
   }, [products, query, sort]);

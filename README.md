@@ -283,3 +283,27 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 
       i have the medical of doctor and i want to create a mock consultancy fee bill image with this doctor details the sample of bill i sent you is the first image and the second image is the medical of the doctor
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 
+      Updated product category sorting in  app/shop/page.jsx .
+Prioritized product categories in the following order:
+Helmet Headsets
+Intercom Headsets
+Riding Headsets
+All Other Categories
+Updated the category display order to show the three priority categories first on the shop page. -->

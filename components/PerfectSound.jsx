@@ -12,7 +12,7 @@ const soundImages = [
   {
     type: "image",
     image:
-      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/22%201.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/Mask%20group%20(2).png",
   },
   {
     type: "image",

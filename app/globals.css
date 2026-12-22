@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 :root {
@@ -5,42 +6,18 @@
   --secondary-color: #edeff4;
 }
 
+/* Global */
 body {
   background-color: #fff;
   font-family: var(--font-roboto), sans-serif;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
 }
 
-/* .product-rich-content ul {
-  list-style-type: disc !important;
-  padding-inline-start: 1.5rem !important;
-  margin-block: 0.5rem;
-}
-
-.product-rich-content ol {
-  list-style-type: decimal !important;
-  padding-inline-start: 1.5rem !important;
-  margin-block: 0.5rem;
-}
-
-.product-rich-content ul > li {
-  list-style-type: disc !important;
-}
-
-.product-rich-content ol > li {
-  list-style-type: decimal !important;
-}
-
-.product-rich-content li {
-  display: list-item !important;
-} */
-
-/* Primary Color */
+/* Primary & Secondary Colors */
 .primary-color {
   color: var(--primary-color);
 }
 
-/* Secondary Color */
 .secondary-color {
   color: var(--secondary-color);
 }
@@ -50,70 +27,121 @@ body {
   color: #000;
   font-family: var(--font-roboto), sans-serif;
   font-size: 58px;
-  font-style: normal;
   font-weight: 500;
   line-height: normal;
 }
 
-/* Navigation Items */
+/* Navigation */
 .nav-items {
   color: #000;
   font-family: var(--font-roboto), sans-serif;
   font-size: 16px;
-  font-style: normal;
   font-weight: 500;
   line-height: normal;
 }
 
-.hero-pagination {
-  position: absolute;
-  bottom: 19px !important;
+/* Hero Swiper */
+.hero-swiper {
+  width: 100%;
+  height: auto !important;
+  overflow: hidden;
+}
+
+.hero-swiper .swiper-wrapper {
+  height: auto !important;
+  align-items: flex-start;
+}
+
+.hero-swiper .swiper-slide {
+  height: auto !important;
+}
+
+/* Hero Pagination - Centered */
+.hero-swiper .hero-pagination.swiper-pagination-horizontal {
+  position: absolute !important;
   left: 50% !important;
-  width: auto !important;
-  transform: translateX(-50%);
-  display: flex;
+  right: auto !important;
+  bottom: 15px !important;
+
+  width: max-content !important;
+
+
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 12px !important;
+
   z-index: 30;
 }
 
-.hero-pagination .swiper-pagination-bullet {
+/* Pagination Bars */
+.hero-swiper .hero-pagination .swiper-pagination-bullet {
+  display: block;
+  flex-shrink: 0;
   width: 30px !important;
   height: 4px !important;
   margin: 0 !important;
 
-  padding: 0 !important;
-
-  border-radius: 2px !important;
-
-  background: #ffffff !important;
+  background: #fff !important;
   opacity: 1 !important;
+  border-radius: 10px !important;
 
-  cursor: pointer;
+  transition: background 0.3s ease;
 }
 
-.hero-pagination .swiper-pagination-bullet-active {
-  background: #da291c !important;
+/* Active Bar */
+.hero-swiper .hero-pagination .swiper-pagination-bullet-active {
+  width: 30px !important;
+  height: 4px !important;
+  background: var(--primary-color) !important;
   opacity: 1 !important;
 }
 
+/* Tablet */
+@media (max-width: 1024px) {
+  .hero-swiper .hero-pagination.swiper-pagination-horizontal {
+    bottom: 12px !important;
+    gap: 10px !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .hero-swiper .hero-pagination.swiper-pagination-horizontal {
+    bottom: 10px !important;
+    gap: 8px !important;
+  }
+
+  .hero-swiper .hero-pagination .swiper-pagination-bullet,
+  .hero-swiper .hero-pagination .swiper-pagination-bullet-active {
+    width: 26px !important;
+    height: 4px !important;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 400px) {
+  .hero-swiper .hero-pagination .swiper-pagination-bullet,
+  .hero-swiper .hero-pagination .swiper-pagination-bullet-active {
+    width: 22px !important;
+    height: 4px !important;
+  }
+}
+
+/* Perfect Ride Subtitle */
 .perfect-ride-subtitle {
   color: #000;
   text-align: center;
-  font-family: Roboto;
+  font-family: Roboto, sans-serif;
   font-size: 24px;
-  font-style: normal;
   font-weight: 500;
   line-height: normal;
 }
 
-
-
-
+/* Global Lists */
 ul {
   list-style-type: disc;
-  padding-left: 1.5rem; /* space for bullets */
+  padding-left: 1.5rem;
 }
 
 ol {
@@ -121,21 +149,13 @@ ol {
   padding-left: 1.5rem;
 }
 
-
-
-
-
-
-/* Desktop: keep the existing desktop images */
+/* Hero Background Images */
 .hero-slide {
   background-image: var(--desktop-bg);
 }
 
-/* Mobile: display the separate mobile images */
 @media (max-width: 639px) {
   .hero-slide {
     background-image: var(--mobile-bg);
   }
-
-  
 }
