@@ -134,7 +134,7 @@ export default function Hero() {
 <div className="relative w-full overflow-hidden bg-white">
 
   {/* Responsive Banner Image */}
-  <picture className="block w-full">
+  {/* <picture className="block w-full">
     <source
       media="(max-width: 639px)"
       srcSet={slide.mobileImage || slide.image}
@@ -151,7 +151,52 @@ export default function Hero() {
         object-contain
       "
     />
-  </picture>
+  </picture> */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/* Optimized Responsive Banner Image */}
+<picture className="block w-full">
+
+  {/* Mobile image */}
+  <source
+    media="(max-width: 639px)"
+    srcSet={slide.mobileImage || undefined}
+  />
+
+  {/* Desktop image - optimized by Next.js */}
+  <Image
+    src={slide.image}
+    alt={slide.title || "EDYELL Banner"}
+    width={1920}
+    height={800}
+    sizes="100vw"
+    quality={85}
+    priority={index === 0}
+    loading={index === 0 ? "eager" : "lazy"}
+    fetchPriority={index === 0 ? "high" : "auto"}
+    decoding="async"
+    className="block h-auto w-full max-w-full object-contain"
+  />
+
+</picture>
+
+
+
+
+
+
 
   {/* Gradient Overlay */}
   {index !== 3 && (

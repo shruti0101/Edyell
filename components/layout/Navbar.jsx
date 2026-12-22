@@ -37,31 +37,61 @@ export default function Navbar() {
      FETCH CATEGORIES
    */
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("/api/categories", {
-          cache: "no-store",
-        });
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch categories");
+/*
+  FETCH CATEGORIES - INSTANT CACHE + BACKGROUND UPDATE
+*/
+
+useEffect(() => {
+  const CACHE_KEY = "edyell_nav_categories";
+
+  const fetchCategories = async () => {
+    try {
+      // 1. Load cached categories immediately
+      const cachedCategories = localStorage.getItem(CACHE_KEY);
+
+      if (cachedCategories) {
+        const cachedData = JSON.parse(cachedCategories);
+
+        if (Array.isArray(cachedData) && cachedData.length > 0) {
+          setNavItems(cachedData);
+          
+          if (cachedData[0]?._id) {
+            setActiveItem(cachedData[0]._id);
+          }
         }
-
-        const data = await response.json();
-
-        setNavItems(data);
-
-        if (data.length > 0) {
-          setActiveItem(data[0]._id);
-        }
-      } catch (error) {
-        console.error("Error fetching categories:", error);
       }
-    };
 
-    fetchCategories();
-  }, []);
+      // 2. Fetch latest categories in background
+      const response = await fetch("/api/categories", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch categories");
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data)) return;
+
+      // 3. Update UI and cache
+      setNavItems(data);
+
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+
+      if (data.length > 0) {
+        setActiveItem(data[0]._id);
+      }
+
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+    }
+  };
+
+  fetchCategories();
+}, []);
+
 
   useEffect(() => {
     const fetchNavigationLinks = async () => {
