@@ -30,54 +30,66 @@ export default function Footer() {
             Stay connected, ride smarter. EDYELL delivers innovative motorcycle communication solutions designed to keep you connected through every journey.
             </div>
 
-            <div className="mt-[16px] flex items-center gap-[15px]">
-              <Link href="www.facebook.com/edyellofficial1" aria-label="Facebook">
-                <Image src="/fb.png" alt="Facebook" width={26} height={26} />
-              </Link>
+          
+<div className="mt-[16px] flex items-center gap-[15px]">
+  <a
+    href="https://www.facebook.com/edyellofficial1"
+    aria-label="Facebook"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Image src="/fb.png" alt="Facebook" width={26} height={26} />
+  </a>
 
-              <Link href="www.instagram.com/edyellofficial/" aria-label="Instagram">
-                <Image
-                  src="/insta.png"
-                  alt="Instagram"
-                  width={26}
-                  height={26}
-                />
-              </Link>
+  <a
+    href="https://www.instagram.com/edyellofficial/"
+    aria-label="Instagram"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Image src="/insta.png" alt="Instagram" width={26} height={26} />
+  </a>
 
-              <Link href="www.youtube.com/@edyellindia" aria-label="YouTube">
-                <Image src="/yt.png" alt="YouTube" width={32} height={32} />
-              </Link>
+  <a
+    href="https://www.youtube.com/@edyellindia"
+    aria-label="YouTube"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Image src="/yt.png" alt="YouTube" width={32} height={32} />
+  </a>
 
-              {/* <Link href="in.pinterest.com/Edyellindia/" aria-label="LinkedIn">
-                <Image
-                  src="/linkedin.webp"
-                  alt="LinkedIn"
-                  width={26}
-                  height={26}
-                  className="object-contain"
-                />
-              </Link> */}
+  <a
+    href="https://www.threads.com/@edyellofficial"
+    aria-label="Threads"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Image
+      src="/thread.png"
+      alt="Threads"
+      width={30}
+      height={30}
+      className="object-contain"
+    />
+  </a>
 
-              <Link href="www.threads.com/@edyellofficial" aria-label="Threads">
-                <Image
-                  src="/thread.png"
-                  alt="Threads"
-                  width={30}
-                  height={30}
-                  className="object-contain"
-                />
-              </Link>
+  <a
+    href="https://in.pinterest.com/Edyellindia/"
+    aria-label="Pinterest"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Image
+      src="/pinterest.png"
+      alt="Pinterest"
+      width={26}
+      height={26}
+      className="object-contain"
+    />
+  </a>
+</div>
 
-              <Link href="in.pinterest.com/Edyellindia/" aria-label="Pinterest">
-                <Image
-                  src="/pinterest.png"
-                  alt="Pinterest"
-                  width={26}
-                  height={26}
-                  className="object-contain"
-                />
-              </Link>
-            </div>
           </div>
 
           {/* Why Buy From Us */}
