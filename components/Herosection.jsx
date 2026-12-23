@@ -155,7 +155,7 @@ export default function Hero() {
               )}
 
               {/* Gradient Overlay */}
-              {index !== 3 && (
+              {/* {index !== 3 && (
                 <div
                   className="
                     absolute
@@ -169,7 +169,7 @@ export default function Hero() {
                     max-sm:to-transparent
                   "
                 />
-              )}
+              )} */}
 
               {/* Banner Content */}
               {index !== 3 && (

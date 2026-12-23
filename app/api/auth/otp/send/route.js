@@ -44,7 +44,7 @@ export async function POST(req) {
         lastSentAt: now,
         expiresAt: new Date(now.getTime() + 10 * 60_000),
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
 
     try {

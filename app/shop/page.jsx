@@ -136,10 +136,10 @@ export default function ShopPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5] pb-24">
+    <main className="min-h-screen bg-white pb-24">
 
       {/* Hero Section */}
-      <section className="border-b border-black/10 bg-white px-5 pb-10 pt-14 sm:px-8 lg:px-12">
+      <section className=" bg-white px-5 pb-10 pt-14 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1640px]">
 
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#da291c]">
@@ -252,6 +252,7 @@ export default function ShopPage() {
                 onClick={() => setQuery("")}
                 className="mt-4 text-sm font-bold text-[#da291c]"
               >
+
                 Clear search
               </button>
             )}
@@ -387,6 +388,7 @@ function ProductCard({
           >
             {outOfStock ? (
               <span className="text-[9px] font-semibold uppercase">
+                
                 Sold out
               </span>
             ) : (

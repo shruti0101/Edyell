@@ -49,6 +49,15 @@ const orderSchema = new mongoose.Schema(
     couponCode: { type: String, default: "", trim: true, uppercase: true },
     totalPaise: { type: Number, required: true, min: 0 },
     orderNumber: { type: Number, unique: true, sparse: true, min: 1, index: true },
+    checkoutAttemptId: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 128,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
     status: {
       type: String,
       enum: ["payment_pending", "paid", "payment_failed"],

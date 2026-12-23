@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import Order from "@/models/Order";
 
 const FULFILLMENT_STATUSES = ["processing", "completed", "refunded"];
+const PAYMENT_STATUSES = ["payment_pending", "paid", "payment_failed"];
 
 export async function PATCH(request, { params }) {
   try {
@@ -32,18 +33,47 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    if (!FULFILLMENT_STATUSES.includes(body?.fulfillmentStatus)) {
+    const hasFulfillmentStatus =
+      typeof body?.fulfillmentStatus === "string";
+    const hasPaymentStatus = typeof body?.paymentStatus === "string";
+
+    if (!hasFulfillmentStatus && !hasPaymentStatus) {
       return Response.json(
         { success: false, message: "Select a valid order status." },
         { status: 400 },
       );
     }
 
+    if (
+      hasFulfillmentStatus &&
+      !FULFILLMENT_STATUSES.includes(body.fulfillmentStatus)
+    ) {
+      return Response.json(
+        { success: false, message: "Select a valid fulfillment status." },
+        { status: 400 },
+      );
+    }
+
+    if (hasPaymentStatus && !PAYMENT_STATUSES.includes(body.paymentStatus)) {
+      return Response.json(
+        { success: false, message: "Select a valid payment status." },
+        { status: 400 },
+      );
+    }
+
+    const updates = {};
+    if (hasFulfillmentStatus) {
+      updates.fulfillmentStatus = body.fulfillmentStatus;
+    }
+    if (hasPaymentStatus) {
+      updates.status = body.paymentStatus;
+    }
+
     const order = await Order.findOneAndUpdate(
       { _id: id, deletedAt: null },
-      { $set: { fulfillmentStatus: body.fulfillmentStatus } },
+      { $set: updates },
       { returnDocument: "after", runValidators: true },
-    ).select("fulfillmentStatus");
+    ).select("status fulfillmentStatus");
 
     if (!order) {
       return Response.json(
@@ -54,6 +84,7 @@ export async function PATCH(request, { params }) {
 
     return Response.json({
       success: true,
+      paymentStatus: order.status,
       fulfillmentStatus: order.fulfillmentStatus,
     });
   } catch (error) {

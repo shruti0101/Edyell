@@ -32,7 +32,7 @@ export async function GET(request) {
     const settings = await NavigationSettings.findOneAndUpdate(
       { _id: "navbar" },
       { $setOnInsert: { links: DEFAULT_LINKS } },
-      { new: true, upsert: true, setDefaultsOnInsert: true },
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true },
     ).lean();
 
     return Response.json({
@@ -94,7 +94,7 @@ export async function PUT(request) {
     const settings = await NavigationSettings.findOneAndUpdate(
       { _id: "navbar" },
       { $set: { links: normalizedLinks } },
-      { new: true, upsert: true, runValidators: true },
+      { returnDocument: "after", upsert: true, runValidators: true },
     ).lean();
 
     return Response.json({ success: true, links: settings.links });

@@ -129,7 +129,7 @@ export async function PUT(request) {
     }
 
     const coupon = await Coupon.findByIdAndUpdate(data.id, parsed.value, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
     if (!coupon) return Response.json({ success: false, message: "Coupon not found." }, { status: 404 });

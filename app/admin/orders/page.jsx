@@ -98,6 +98,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [movingToBin, setMovingToBin] = useState(null);
+  const [permanentlyDeleting, setPermanentlyDeleting] = useState(null);
   const [updatingOrderStatus, setUpdatingOrderStatus] = useState(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(null);
   const [trackingNumber, setTrackingNumber] = useState("");
@@ -235,6 +236,41 @@ export default function OrdersPage() {
     }
   }
 
+  async function handleUpdatePaymentStatus(order, paymentStatus) {
+    setUpdatingOrderStatus(order._id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentStatus }),
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update the payment status.");
+      }
+
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item._id === order._id
+            ? { ...item, status: data.paymentStatus }
+            : item,
+        ),
+      );
+      setSelectedOrder((previousOrder) =>
+        previousOrder?._id === order._id
+          ? { ...previousOrder, status: data.paymentStatus }
+          : previousOrder,
+      );
+    } catch (updateError) {
+      setError(updateError.message || "Unable to update the payment status.");
+    } finally {
+      setUpdatingOrderStatus(null);
+    }
+  }
+
   async function handleSendTrackingEmail() {
     if (!selectedOrder) return;
 
@@ -315,6 +351,48 @@ export default function OrdersPage() {
       setError(error.message || "Unable to move order to Bin.");
     } finally {
       setMovingToBin(null);
+    }
+  }
+
+  async function handlePermanentlyDelete(order) {
+    const orderNumber = formatOrderNumber(order.orderNumber ?? order._id);
+    const confirmed = window.confirm(
+      `Permanently delete order ${orderNumber}? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setPermanentlyDeleting(order._id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/admin/orders/${order._id}/bin`, {
+        method: "DELETE",
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to permanently delete this order.",
+        );
+      }
+
+      setOrders((previousOrders) =>
+        previousOrders.filter((item) => item._id !== order._id),
+      );
+      setPagination((previous) => ({
+        ...previous,
+        total: Math.max(0, previous.total - 1),
+      }));
+      setSelectedOrder((previous) =>
+        previous?._id === order._id ? null : previous,
+      );
+    } catch (deleteError) {
+      setError(
+        deleteError.message ||
+          "Unable to permanently delete this order.",
+      );
+    } finally {
+      setPermanentlyDeleting(null);
     }
   }
 
@@ -629,11 +707,33 @@ export default function OrdersPage() {
                       </td>
 
                       <td className="px-4 py-4">
-                        <span
-                          className={`inline-flex whitespace-nowrap border px-2 py-1 text-[13px] font-bold ${getStatusClass(order.status)}`}
-                        >
-                          {STATUS_LABELS[order.status] || order.status}
-                        </span>
+                        {view === "bin" ? (
+                          <span
+                            className={`inline-flex whitespace-nowrap border px-2 py-1 text-[13px] font-bold ${getStatusClass(order.status)}`}
+                          >
+                            {STATUS_LABELS[order.status] || order.status}
+                          </span>
+                        ) : (
+                          <select
+                            value={order.status}
+                            onChange={(event) =>
+                              handleUpdatePaymentStatus(order, event.target.value)
+                            }
+                            disabled={updatingOrderStatus === order._id}
+                            aria-label={`Payment status for ${formatOrderNumber(
+                              order.orderNumber ?? order._id,
+                            )}`}
+                            className={`h-9 border px-2 text-xs font-semibold outline-none focus:border-[#DA291C] disabled:cursor-wait disabled:opacity-60 ${getStatusClass(order.status)}`}
+                          >
+                            {Object.entries(STATUS_LABELS).map(
+                              ([value, label]) => (
+                                <option key={value} value={value}>
+                                  {label}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        )}
                       </td>
 
                       <td className="px-4 py-4">
@@ -672,7 +772,26 @@ export default function OrdersPage() {
 
                       <td className="px-4 py-4">
                         {view === "bin" ? (
-                          <span className="text-xs text-[#737985]">In bin</span>
+                          <button
+                            type="button"
+                            onClick={() => handlePermanentlyDelete(order)}
+                            disabled={permanentlyDeleting === order._id}
+                            title="Permanently Delete"
+                            aria-label={`Permanently delete order ${formatOrderNumber(
+                              order.orderNumber ?? order._id,
+                            )}`}
+                            className="inline-flex h-9 items-center justify-center gap-2 border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {permanentlyDeleting === order._id ? (
+                              <LoaderCircle
+                                size={15}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2 size={15} />
+                            )}
+                            <span>Permanently Delete</span>
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -784,12 +903,35 @@ export default function OrdersPage() {
                         selectedOrder.orderNumber ?? selectedOrder._id,
                       )}
                     </h2>
-                    <span
-                      className={`mt-2 inline-flex   border px-2 py-1 text-[11px] font-semibold ${getStatusClass(selectedOrder.status)}`}
-                    >
-                      {STATUS_LABELS[selectedOrder.status] ||
-                        selectedOrder.status}
-                    </span>
+                    {view === "bin" ? (
+                      <span
+                        className={`mt-2 inline-flex border px-2 py-1 text-[11px] font-semibold ${getStatusClass(selectedOrder.status)}`}
+                      >
+                        {STATUS_LABELS[selectedOrder.status] ||
+                          selectedOrder.status}
+                      </span>
+                    ) : (
+                      <select
+                        value={selectedOrder.status}
+                        onChange={(event) =>
+                          handleUpdatePaymentStatus(
+                            selectedOrder,
+                            event.target.value,
+                          )
+                        }
+                        disabled={updatingOrderStatus === selectedOrder._id}
+                        aria-label={`Payment status for ${formatOrderNumber(
+                          selectedOrder.orderNumber ?? selectedOrder._id,
+                        )}`}
+                        className={`mt-2 h-9 border px-2 text-[11px] font-semibold outline-none focus:border-[#DA291C] disabled:cursor-wait disabled:opacity-60 ${getStatusClass(selectedOrder.status)}`}
+                      >
+                        {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <span
                       className={`ml-2 mt-2 inline-flex border px-2 py-1 text-[11px] font-semibold ${getFulfillmentStatusClass(selectedOrder.fulfillmentStatus || "processing")}`}
                     >

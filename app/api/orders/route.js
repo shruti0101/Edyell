@@ -129,6 +129,66 @@ export async function POST(request) {
       userId = decoded.userId;
     }
 
+    const checkoutAttemptId =
+      typeof body?.checkoutAttemptId === "string"
+        ? body.checkoutAttemptId.trim()
+        : "";
+    if (
+      !checkoutAttemptId ||
+      checkoutAttemptId.length < 16 ||
+      checkoutAttemptId.length > 128
+    ) {
+      return Response.json(
+        { success: false, message: "Unable to identify this checkout attempt." },
+        { status: 400 },
+      );
+    }
+
+    const existingAttempt = await Order.findOne({ checkoutAttemptId }).lean();
+    if (existingAttempt) {
+      const existingUserId = existingAttempt.userId
+        ? String(existingAttempt.userId)
+        : null;
+      if (existingUserId !== userId) {
+        return Response.json(
+          { success: false, message: "This checkout attempt is invalid." },
+          { status: 409 },
+        );
+      }
+      if (
+        existingAttempt.status === "paid" ||
+        !existingAttempt.payment?.razorpayOrderId
+      ) {
+        return Response.json(
+          {
+            success: false,
+            message:
+              existingAttempt.status === "paid"
+                ? "This order has already been confirmed."
+                : "This checkout attempt is still being prepared.",
+          },
+          { status: 409 },
+        );
+      }
+
+      return Response.json({
+        success: true,
+        orderId: existingAttempt._id.toString(),
+        orderNumber: existingAttempt.orderNumber,
+        razorpayOrderId: existingAttempt.payment.razorpayOrderId,
+        keyId: credentials.keyId,
+        amountPaise: existingAttempt.totalPaise,
+        currency: existingAttempt.currency,
+        summary: {
+          subtotalPaise: existingAttempt.subtotalPaise,
+          discountPaise: existingAttempt.discountPaise,
+          totalPaise: existingAttempt.totalPaise,
+          couponCode: existingAttempt.couponCode,
+        },
+        items: existingAttempt.items,
+      });
+    }
+
     if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 30) {
       return Response.json(
         { success: false, message: "Your cart is empty or contains too many items." },
@@ -394,6 +454,7 @@ export async function POST(request) {
           discountPaise,
           couponCode,
           totalPaise,
+          checkoutAttemptId,
           orderNumber: await getNextOrderNumber(Order),
           status: "payment_pending",
           fulfillmentStatus: "processing",
@@ -403,6 +464,11 @@ export async function POST(request) {
         if (createError?.code !== 11000) {
           throw createError;
         }
+        const sameAttempt = await Order.findOne({ checkoutAttemptId });
+        if (sameAttempt) {
+          order = sameAttempt;
+          break;
+        }
       }
     }
 
@@ -410,22 +476,31 @@ export async function POST(request) {
       throw new Error("Unable to assign a unique order number.");
     }
 
-    try {
-      const razorpayOrder = await createRazorpayOrder({
-        amountPaise: totalPaise,
-        receipt: order._id.toString(),
-        ...credentials,
-      });
-      order.payment.razorpayOrderId = razorpayOrder.id;
-      await order.save();
-    } catch (error) {
-      order.status = "payment_failed";
-      await order.save();
-      console.error("ORDER PAYMENT INITIALIZATION ERROR:", error);
+    if (order.status === "paid") {
       return Response.json(
-        { success: false, message: "Unable to start payment. Please try again." },
-        { status: 502 },
+        { success: false, message: "This order has already been confirmed." },
+        { status: 409 },
       );
+    }
+
+    if (!order.payment.razorpayOrderId) {
+      try {
+        const razorpayOrder = await createRazorpayOrder({
+          amountPaise: totalPaise,
+          receipt: order._id.toString(),
+          ...credentials,
+        });
+        order.payment.razorpayOrderId = razorpayOrder.id;
+        await order.save();
+      } catch (error) {
+        order.status = "payment_failed";
+        await order.save();
+        console.error("ORDER PAYMENT INITIALIZATION ERROR:", error);
+        return Response.json(
+          { success: false, message: "Unable to start payment. Please try again." },
+          { status: 502 },
+        );
+      }
     }
 
     return Response.json({

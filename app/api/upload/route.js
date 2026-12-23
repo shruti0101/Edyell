@@ -77,6 +77,7 @@ export async function POST(req) {
           }),
         );
 
+        
         uploadedUrls.push(`${r2.publicUrl}/${key}`);
         continue;
       }

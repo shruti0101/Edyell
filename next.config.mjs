@@ -1,3 +1,4 @@
+
 /** @type {import('next').NextConfig} */
 const r2ImagePattern = process.env.R2_PUBLIC_URL
   ? (() => {
@@ -12,6 +13,8 @@ const r2ImagePattern = process.env.R2_PUBLIC_URL
 
 const nextConfig = {
   images: {
+    qualities: [75, 85, 90],
+
     remotePatterns: [
       {
         protocol: "https",

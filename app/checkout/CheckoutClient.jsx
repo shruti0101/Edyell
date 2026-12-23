@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { formatOrderNumber } from "@/lib/orderNumber";
 import { clearCart } from "@/lib/store";
@@ -48,12 +48,16 @@ export default function CheckoutClient({ initialCoupon }) {
   const [couponError, setCouponError] = useState("");
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmingOrder, setIsConfirmingOrder] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [receipt, setReceipt] = useState(null);
   const [pendingVerification, setPendingVerification] = useState(null);
   const [serverSummary, setServerSummary] = useState(null);
   const [serverItems, setServerItems] = useState(null);
+  const checkoutSubmittingRef = useRef(false);
+  const verificationRef = useRef(false);
+  const checkoutAttemptIdRef = useRef("");
 
   const indianStates = useMemo(() => State.getStatesOfCountry("IN"), []);
 
@@ -96,6 +100,29 @@ export default function CheckoutClient({ initialCoupon }) {
   const displaySubtotalPaise = serverSummary?.subtotalPaise ?? subtotalPaise;
   const displayDiscountPaise = serverSummary?.discountPaise ?? discountPaise;
   const displayTotalPaise = serverSummary?.totalPaise ?? totalPaise;
+
+  useEffect(() => {
+    if (!isConfirmingOrder) return undefined;
+
+    const confirmationState = { edyellConfirmingOrder: true };
+    window.history.pushState(confirmationState, "", window.location.href);
+
+    const preventBackNavigation = () => {
+      window.history.pushState(confirmationState, "", window.location.href);
+    };
+    const preventPageExit = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("popstate", preventBackNavigation);
+    window.addEventListener("beforeunload", preventPageExit);
+
+    return () => {
+      window.removeEventListener("popstate", preventBackNavigation);
+      window.removeEventListener("beforeunload", preventPageExit);
+    };
+  }, [isConfirmingOrder]);
 
   useEffect(() => {
     if (!initialCoupon || !subtotalPaise) return;
@@ -176,9 +203,12 @@ export default function CheckoutClient({ initialCoupon }) {
   }
 
   async function verifyPayment(orderId, paymentDetails) {
+    if (verificationRef.current) return;
+    verificationRef.current = true;
     setIsSubmitting(true);
+    setIsConfirmingOrder(true);
     setError("");
-    setMessage("Verifying your payment securely…");
+    setMessage("Please wait, we are confirming your order");
     try {
       const response = await fetch("/api/orders/verify", {
         method: "POST",
@@ -198,6 +228,8 @@ export default function CheckoutClient({ initialCoupon }) {
       dispatch(clearCart());
       setPendingVerification(null);
       setMessage("");
+      checkoutSubmittingRef.current = false;
+      checkoutAttemptIdRef.current = "";
       setReceipt(data.order);
     } catch (verificationError) {
       setPendingVerification({ orderId, paymentDetails });
@@ -206,13 +238,16 @@ export default function CheckoutClient({ initialCoupon }) {
         `${verificationError.message} If you were charged, retry confirmation before making another payment.`,
       );
     } finally {
+      verificationRef.current = false;
       setIsSubmitting(false);
+      setIsConfirmingOrder(false);
     }
   }
 
   async function startPayment(event) {
     event.preventDefault();
-    if (!cart.length) return;
+    if (!cart.length || checkoutSubmittingRef.current) return;
+    checkoutSubmittingRef.current = true;
 
     setIsSubmitting(true);
     setError("");
@@ -222,10 +257,17 @@ export default function CheckoutClient({ initialCoupon }) {
     setServerItems(null);
 
     try {
+      if (!checkoutAttemptIdRef.current) {
+        checkoutAttemptIdRef.current =
+          typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          checkoutAttemptId: checkoutAttemptIdRef.current,
           customer,
           shippingAddress: address,
           items: cart.map((item) => ({
@@ -270,6 +312,7 @@ export default function CheckoutClient({ initialCoupon }) {
           verifyPayment(data.orderId, paymentDetails),
         modal: {
           ondismiss: () => {
+            checkoutSubmittingRef.current = false;
             setIsSubmitting(false);
             setMessage("Payment window closed. Your order is still pending.");
           },
@@ -277,7 +320,9 @@ export default function CheckoutClient({ initialCoupon }) {
       });
 
       checkout.on("payment.failed", (event) => {
+        checkoutSubmittingRef.current = false;
         setIsSubmitting(false);
+        setIsConfirmingOrder(false);
         setMessage("");
         setError(
           event.error?.description ||
@@ -288,8 +333,33 @@ export default function CheckoutClient({ initialCoupon }) {
     } catch (paymentError) {
       setMessage("");
       setError(paymentError.message || "Unable to start payment.");
+      checkoutSubmittingRef.current = false;
       setIsSubmitting(false);
     }
+  }
+
+  if (isConfirmingOrder) {
+    return (
+      <main className="fixed inset-0 z-[100] flex items-center justify-center bg-white px-5">
+        <section
+          role="status"
+          aria-live="polite"
+          className="w-full max-w-[520px] border border-black/10 bg-white p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.12)] sm:p-12"
+        >
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-black/10 border-t-[#DA291C]" />
+          <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DA291C]">
+            Secure payment
+          </p>
+          <h1 className="mt-3 text-2xl font-semibold text-[#111]">
+            Please wait, we are confirming your order
+          </h1>
+          <p className="mt-4 text-sm leading-6 text-[#666]">
+            Do not close this page or press the back button while confirmation
+            is in progress.
+          </p>
+        </section>
+      </main>
+    );
   }
 
   if (receipt) {

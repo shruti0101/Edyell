@@ -38,7 +38,7 @@ export async function PUT(req) {
   const updated = await Category.findByIdAndUpdate(
     data._id,
     data,
-    { new: true }
+    { returnDocument: "after" }
   );
 
   return Response.json(updated); 

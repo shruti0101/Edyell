@@ -132,15 +132,22 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
    {relatedProducts.length > 0 && (
       <section className="mx-auto w-full max-w-[1480px] px-5 pb-[170px] ">
 
+
         <div className="mb-[65px] text-center">
           <h2 className="text-[29px] font-semibold uppercase tracking-[-0.01em] text-[#333]">
             Related Products
           </h2>
 
+
+
           <div className="mx-auto mt-[34px] h-[1px] w-[34px] bg-[#ddd]" />
         </div>
 
+
+
         <div className="relative px-[45px]">
+
+
         <button
             type="button"
             className="related-prev absolute left-0 top-[100px] z-20 flex h-[32px] w-[32px] items-center justify-center bg-white text-black transition hover:bg-[#f5f5f5]"
@@ -148,6 +155,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
           >
             <ChevronLeft size={25} strokeWidth={1.3} />
           </button>
+
+
 
     
           <Swiper
