@@ -12,6 +12,19 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 const slides = [
+
+
+
+
+  {
+    image:
+
+    
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/20261223-180901.png",
+    mobileImage: "/mob2.png",
+    link: "/shop",
+  },
+
   {
     image:
       "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/0_0-(2)%201.png",
@@ -54,6 +67,8 @@ const slides = [
       </>
     ),
   },
+
+
   // {
   //   image:
   //     "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/sdadada%201.png",
@@ -61,14 +76,6 @@ const slides = [
   // },
 
 
-  {
-    image:
-
-    
-      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/EDYELL_CHRISTMAS%20HOMPAGE_1920_800_20261222%20(%20EDYELL%20%E5%9C%A3%E8%AF%9E%E4%B8%BB%E9%A1%B5%201920_800_20261222%20_.png",
-    mobileImage: "/mob2.png",
-    link: "/shop",
-  },
 
 
   
@@ -154,22 +161,7 @@ export default function Hero() {
                 </picture>
               )}
 
-              {/* Gradient Overlay */}
-              {/* {index !== 3 && (
-                <div
-                  className="
-                    absolute
-                    inset-0
-                    bg-gradient-to-r
-                    from-black/35
-                    via-black/25
-                    to-transparent
-                    max-sm:from-black/45
-                    max-sm:via-black/25
-                    max-sm:to-transparent
-                  "
-                />
-              )} */}
+           
 
               {/* Banner Content */}
               {index !== 3 && (
@@ -187,7 +179,7 @@ export default function Hero() {
                   "
                 />
               )}
-
+ 
               <div
                 className="
                   absolute
@@ -197,6 +189,7 @@ export default function Hero() {
                   top-[31.5%]
                   max-lg:left-[10%]
                   max-lg:top-[30%]
+
                   max-sm:left-[6%]
                   max-sm:right-[6%]
                   max-sm:top-1/2

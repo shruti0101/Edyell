@@ -176,12 +176,12 @@ export default function Footer() {
               >
                 user manual
               </Link>
-              <Link
+              {/* <Link
                 className="transition-colors hover:text-[#DA291C]"
                 href="/blog"
               >
                 Articles
-              </Link>
+              </Link> */}
               <Link
                 className="transition-colors hover:text-[#DA291C]"
                 href="/tutorial-videos"
