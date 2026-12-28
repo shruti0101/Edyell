@@ -520,6 +520,7 @@ export async function POST(request) {
       items: items.map((item) => ({
         productId: item.productId.toString(),
         name: item.name,
+        sku: item.sku || "",
         packName: item.packName,
         unitPricePaise: item.unitPricePaise,
         quantity: item.quantity,

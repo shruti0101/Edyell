@@ -358,7 +358,8 @@ export default function AdminDashboard() {
       return (
         !search ||
         item.name.toLowerCase().includes(search) ||
-        item.packName.toLowerCase().includes(search)
+        (item.packName || "").toLowerCase().includes(search) ||
+        (item.sku || "").toLowerCase().includes(search)
       );
     })
     .slice()
@@ -503,6 +504,7 @@ export default function AdminDashboard() {
                 <tr className="border-b border-[#eee] text-left">
                   <th className="px-6 py-4 text-[11px] font-medium uppercase text-[#999]">Order</th>
                   <th className="px-6 py-4 text-[11px] font-medium uppercase text-[#999]">Customer</th>
+                  <th className="px-6 py-4 text-[11px] font-medium uppercase text-[#999]">SKU</th>
                   <th className="px-6 py-4 text-[11px] font-medium uppercase text-[#999]">Amount</th>
                   <th className="px-6 py-4 text-[11px] font-medium uppercase text-[#999]">Status</th>
                 </tr>
@@ -511,13 +513,13 @@ export default function AdminDashboard() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="4" className="px-6 py-8 text-center text-[13px] text-[#999]">
+                    <td colSpan="5" className="px-6 py-8 text-center text-[13px] text-[#999]">
                       Loading orders...
                     </td>
                   </tr>
                 ) : recentOrders.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="px-6 py-8 text-center text-[13px] text-[#999]">
+                    <td colSpan="5" className="px-6 py-8 text-center text-[13px] text-[#999]">
                       No recent orders found.
                     </td>
                   </tr>
@@ -530,6 +532,10 @@ export default function AdminDashboard() {
 
                       <td className="px-6 py-5 text-[13px] text-[#555]">
                         {order.customer?.name || "Guest user"}
+                      </td>
+ 
+                      <td className="px-6 py-5 text-[13px] text-[#555]">
+                        {[...new Set((order.items || []).map((item) => item.sku).filter(Boolean))].join(", ") || "—"}
                       </td>
 
                       <td className="px-6 py-5 text-[13px] font-medium">
@@ -874,6 +880,9 @@ export default function AdminDashboard() {
                       Product
                     </th>
                     <th className="px-3 py-3 text-[10px] font-medium uppercase text-[#999]">
+                      SKU
+                    </th>
+                    <th className="px-3 py-3 text-[10px] font-medium uppercase text-[#999]">
                       Pack
                     </th>
                     <th className="px-3 py-3 text-right text-[10px] font-medium uppercase text-[#999]">
@@ -888,7 +897,7 @@ export default function AdminDashboard() {
                   {selectedDateLoading ||
                   (salesLoading && salesOverview.products.length === 0) ? (
                     <tr>
-                      <td colSpan="4" className="px-3 py-8 text-center text-[12px] text-[#999]">
+                      <td colSpan="5" className="px-3 py-8 text-center text-[12px] text-[#999]">
                         {selectedDateLoading
                           ? "Loading sales for this date..."
                           : "Loading product sales..."}
@@ -896,7 +905,7 @@ export default function AdminDashboard() {
                     </tr>
                   ) : visibleProductSales.length === 0 ? (
                     <tr>
-                      <td colSpan="4" className="px-3 py-8 text-center text-[12px] text-[#999]">
+                      <td colSpan="5" className="px-3 py-8 text-center text-[12px] text-[#999]">
                         {selectedDateError
                           ? selectedDateError
                           : productSalesSearch.trim()
@@ -914,6 +923,9 @@ export default function AdminDashboard() {
                       >
                         <td className="px-3 py-3 text-[12px] font-medium">
                           {item.name}
+                        </td>
+                        <td className="px-3 py-3 text-[12px] text-[#666]">
+                          {item.sku || "—"}
                         </td>
                         <td className="px-3 py-3 text-[12px] text-[#666]">
                           {item.packName || "—"}

@@ -147,6 +147,7 @@ export async function GET(request) {
                   packName: "$items.packName",
                 },
                 itemName: { $first: "$items.name" },
+                itemSku: { $first: "$items.sku" },
                 quantitySold: { $sum: "$items.quantity" },
                 orderIds: { $addToSet: "$_id" },
               },
@@ -166,6 +167,13 @@ export async function GET(request) {
                 packName: { $ifNull: ["$_id.packName", ""] },
                 name: {
                   $ifNull: [{ $arrayElemAt: ["$product.name", 0] }, "$itemName"],
+                },
+                sku: {
+                  $cond: [
+                    { $ne: [{ $ifNull: ["$itemSku", ""] }, ""] },
+                    "$itemSku",
+                    { $ifNull: [{ $arrayElemAt: ["$product.sku", 0] }, ""] },
+                  ],
                 },
                 quantitySold: 1,
                 orderCount: { $size: "$orderIds" },

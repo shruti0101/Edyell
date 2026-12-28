@@ -646,7 +646,7 @@ export default function OrdersPage() {
                     <th className="px-4 py-3 font-semibold">
                       {view === "bin" ? "Deleted" : "Date"}
                     </th>
-                    <th className="px-4 py-3 font-semibold">Items</th>  
+                    <th className="px-4 py-3 font-semibold">SKU</th>  
                     
                     <th className="px-4 py-3 font-semibold">Total</th>
                     <th className="px-4 py-3 font-semibold">Payment status</th>
@@ -695,12 +695,30 @@ export default function OrdersPage() {
                           view === "bin" ? order.deletedAt : order.createdAt,
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-[#5e6570]">
-                        {order.items?.reduce(
-                          (quantity, item) =>
-                            quantity + Number(item.quantity || 0),
-                          0,
-                        ) || 0}
+                      <td className="px-4 py-4 text-[#5e6570]">
+                        <div className="max-w-[280px] space-y-1">
+                          {(order.items || []).map((item, index) => (
+                            <div
+                              key={`${item.productId}-${index}`}
+                              className="text-xs leading-5"
+                            >
+                              
+                              {item.sku && (
+                                <span className="ml-1 font-medium text-[#737985]">
+                                    {item.sku}
+                                </span>
+                              )}
+                              {item.quantity > 1 && (
+                                <span className="ml-1 text-[#737985]">
+                                  × {item.quantity}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                          {(order.items || []).length === 0 && (
+                            <span>0 items</span>
+                          )}
+                        </div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 font-medium">
                         {formatPrice(order.totalPaise, order.currency)}
@@ -1144,7 +1162,14 @@ export default function OrdersPage() {
                         >
                           <div className="flex justify-between gap-3 text-sm">
                             <div>
-                              <p className="font-medium">{item.name}</p>
+                              <p className="font-medium">
+                                {item.name}
+                                {item.sku && (
+                                  <span className="ml-2 whitespace-nowrap text-xs font-semibold text-[#737985]">
+                                    · SKU {item.sku}
+                                  </span>
+                                )}
+                              </p>
                               {item.packName && (
                                 <p className="mt-1 text-xs text-[#737985]">
                                   {item.packName} Pack
@@ -1164,7 +1189,6 @@ export default function OrdersPage() {
                               item.unitPricePaise,
                               selectedOrder.currency,
                             )}
-                            {item.sku ? ` · SKU ${item.sku}` : ""}
                           </p>
                           <p className="mt-1 break-all text-[10px] text-[#9298a2]">
                             Product ID: {item.productId}

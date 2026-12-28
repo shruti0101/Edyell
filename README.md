@@ -220,6 +220,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
                     {/* {item.subtitle && (
                       <p className="mt-1 text-[13px] leading-5 text-[#777]">
                         {item.subtitle}
+                        
                       </p>
                     )} */}
 
