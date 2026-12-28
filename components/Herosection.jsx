@@ -163,22 +163,7 @@ export default function Hero() {
 
            
 
-              {/* Banner Content */}
-              {index !== 3 && (
-                <div
-                  className="
-                    absolute
-                    inset-0
-                    bg-gradient-to-r
-                    from-black/35
-                    via-black/25
-                    to-transparent
-                    max-sm:from-black/45
-                    max-sm:via-black/25
-                    max-sm:to-transparent
-                  "
-                />
-              )}
+            
  
               <div
                 className="
@@ -189,7 +174,6 @@ export default function Hero() {
                   top-[31.5%]
                   max-lg:left-[10%]
                   max-lg:top-[30%]
-
                   max-sm:left-[6%]
                   max-sm:right-[6%]
                   max-sm:top-1/2

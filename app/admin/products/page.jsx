@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { v4 as uuid } from "uuid";
 import JoditEditor from "jodit-react";
@@ -601,13 +601,7 @@ const itemsPerPage = 10;
 
   const [dragOverImage, setDragOverImage] = useState(null);
 
-  // FETCH
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -635,7 +629,17 @@ const itemsPerPage = 10;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // FETCH
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      void loadData();
+    }, 0);
+
+    return () => clearTimeout(timeoutId);
+  }, [loadData]);
 
   // FORM CHANGE
 
@@ -1276,10 +1280,26 @@ const itemsPerPage = 10;
       return toast.error("Please select category");
     }
 
+    const firstPack = product.packOptions[0];
+    const effectivePrice =
+      firstPack
+        ? getColorPrice(
+            product,
+            firstPack.colors?.[0] || null,
+            firstPack.name,
+          )
+        : Number(product.price);
+    const effectiveOldPrice =
+      firstPack?.oldPrice !== "" &&
+      firstPack?.oldPrice != null &&
+      Number.isFinite(Number(firstPack.oldPrice))
+        ? Number(firstPack.oldPrice)
+        : Number(product.oldPrice || 0);
+
     if (
-      product.price === "" ||
-      !Number.isFinite(Number(product.price)) ||
-      Number(product.price) < 0
+      (!firstPack && product.price === "") ||
+      !Number.isFinite(effectivePrice) ||
+      effectivePrice < 0
     ) {
       return toast.error("Enter valid price");
     }
@@ -1396,9 +1416,9 @@ const itemsPerPage = 10;
         })),
         accessoryAvailable: product.accessoryAvailable === true,
 
-        price: Number(product.price),
+        price: effectivePrice,
 
-        oldPrice: Number(product.oldPrice || 0),
+        oldPrice: effectiveOldPrice,
 
         stock: Number(product.stock || 0),
 

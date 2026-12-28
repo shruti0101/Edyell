@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import toast from "react-hot-toast";
 
 export default function Categories() {
@@ -22,6 +22,10 @@ export default function Categories() {
 
       const toastId = toast.loading("Uploading image...");
 
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Please select a PNG, JPG, or WEBP image.");
+      }
+
       const formData = new FormData();
       formData.append("files", file);
 
@@ -30,37 +34,40 @@ export default function Categories() {
         body: formData,
       });
 
-      const data = await res.json();
-
-      if (data.success) {
-        setImage(data.urls[0]);
-
-        toast.success("Image uploaded ✅", {
-          id: toastId,
-        });
-      } else {
-        toast.error("Upload failed", {
-          id: toastId,
-        });
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error("Upload server returned an invalid response.");
       }
-    } catch (err) {
-      console.log(err);
-      toast.error("Upload failed");
-    }
 
-    setUploading(false);
+      if (!res.ok || !data.success || !data.urls?.[0]) {
+        throw new Error(data.message || "Upload failed.");
+      }
+
+      setImage(data.urls[0]);
+
+      toast.success("Image uploaded ✅", {
+        id: toastId,
+      });
+    } catch (err) {
+      console.error("Category image upload failed:", err);
+      toast.error(err.message || "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
   };
+
+  const refreshCategories = useCallback(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then(setCategories);
+  }, []);
 
   // Fetch Categories
   useEffect(() => {
     refreshCategories();
-  }, []);
-
-  const refreshCategories = () => {
-    fetch("/api/categories")
-      .then((res) => res.json())
-      .then(setCategories);
-  };
+  }, [refreshCategories]);
 
   // Add + Update
   const handleSubmit = async () => {
@@ -70,6 +77,7 @@ export default function Categories() {
 
     const toastId = toast.loading(
       editingId ? "Updating category..." : "Adding category...",
+      
     );
 
     try {
@@ -258,6 +266,7 @@ export default function Categories() {
                 <input
                   type="file"
                   className="hidden"
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => uploadImage(e.target.files[0])}
                 />
               </label>
@@ -266,6 +275,7 @@ export default function Categories() {
                 <div className="relative mt-4">
                   <img
                     src={image}
+                    alt="Category preview"
                     className="w-full h-52 object-cover rounded-2xl border"
                   />
 
@@ -332,6 +342,7 @@ export default function Categories() {
                     {c.image ? (
                       <img
                         src={c.image}
+                        alt={c.name || "Category"}
                         className="w-full h-44 object-cover group-hover:scale-105 transition duration-500"
                       />
                     ) : (
