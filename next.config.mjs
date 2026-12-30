@@ -12,6 +12,10 @@ const r2ImagePattern = process.env.R2_PUBLIC_URL
   : null;
 
 const nextConfig = {
+  experimental: {
+    globalNotFound: true,
+  },
+
   images: {
     qualities: [75, 85, 90],
 

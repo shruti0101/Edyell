@@ -19,6 +19,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## Razorpay test checkout
 
 Copy the Razorpay variables from `.env.example` into your ignored `.env.local` and set
+
 `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to your Razorpay test credentials. Keep
 the secret private and never prefix it with `NEXT_PUBLIC_`. Restart the development
 server after changing environment variables.
@@ -292,7 +293,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 
 
-      i have the medical of doctor and i want to create a mock consultancy fee bill image with this doctor details the sample of bill i sent you is the first image and the second image is the medical of the doctor
+      i have the medical of doctor and i want to create a mock consultancy fee bill image with this doctor details the sample of bill i sent you is the first image and the second image is the medical
+       of the doctor
 
 
 

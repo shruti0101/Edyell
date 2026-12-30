@@ -141,9 +141,10 @@ function ProductCard({ product }) {
   );
 }
 
-export default function CategoryClient({ slug }) {
+export default function CategoryClient({ slug, initialCategoryImage }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [loadedCategorySlug, setLoadedCategorySlug] = useState("");
   const [sort, setSort] = useState("Date, new to old");
 
   // Category Name
@@ -160,7 +161,10 @@ export default function CategoryClient({ slug }) {
       String(slug || "").toLowerCase()
   );
 
-  const categoryImage = currentCategory?.image || "/prodbg.png";
+  const categoryImage =
+    loadedCategorySlug === String(slug || "").toLowerCase()
+      ? currentCategory?.image || initialCategoryImage || "/prodbg.png"
+      : initialCategoryImage || "/prodbg.png";
 
   // Fetch Categories
   useEffect(() => {
@@ -173,14 +177,16 @@ export default function CategoryClient({ slug }) {
         const data = await res.json();
 
         setCategories(Array.isArray(data) ? data : []);
+        setLoadedCategorySlug(String(slug || "").toLowerCase());
       } catch (error) {
         console.error("Failed to load categories", error);
         setCategories([]);
+        setLoadedCategorySlug("");
       }
     };
 
     loadCategories();
-  }, []);
+  }, [slug]);
 
   // Fetch Products
   useEffect(() => {

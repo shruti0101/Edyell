@@ -641,6 +641,16 @@ const itemsPerPage = 10;
     return () => clearTimeout(timeoutId);
   }, [loadData]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("add") === "true") {
+      setProduct(emptyProduct);
+      setEditingId(null);
+      setShowForm(true);
+    }
+  }, []);
+
   // FORM CHANGE
 
   const updateProduct = (field, value) => {
@@ -1655,16 +1665,15 @@ const endItem = Math.min(
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            resetForm();
-            setShowForm(true);
-          }}
+        <Link
+          href="/admin/products?add=true"
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex h-[42px] items-center justify-center gap-2 bg-[#DA291C] px-5 text-[13px] font-medium text-white hover:bg-[#b91f15]"
         >
           <Plus size={16} />
           Add Product
-        </button>
+        </Link>
       </div>
 
       {showForm && (
