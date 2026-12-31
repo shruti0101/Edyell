@@ -20,7 +20,7 @@ const slides = [
     image:
 
     
-      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/landing-page/20261223-180901.png",
+      "https://pub-da778913068840c39f196604837715d5.r2.dev/uploads/newyearimage.png",
     mobileImage: "/mob2.png",
     link: "/shop",
   },

@@ -1601,10 +1601,15 @@ const [openAccordion, setOpenAccordion] = useState("information");
                 isProductOutOfStock(item) ||
                 (item.trackInventory !== false && itemStock <= 0);
               const price = getColorPrice(item, itemColor, itemPackName);
+              const oldPrice = getColorOldPrice(
+                item,
+                itemColor,
+                itemPackName,
+              );
 
               return (
-                <article
-                  key={item._id}
+                <Link href={`/product/${item.slug}`} passHref key={item._id}
+               
                   className="flex min-w-0 flex-col border border-[#eee] bg-white p-3 sm:p-4"
                 >
                   <div className="flex aspect-square w-full items-center justify-center bg-[#f7f7f7]">
@@ -1622,19 +1627,36 @@ const [openAccordion, setOpenAccordion] = useState("information");
                       {item.name}
                     </p>
                   
-                    <p className="mt-2 text-sm font-semibold text-[#333]">
-                      ₹{Number(price || 0).toFixed(2)}
-                    </p>
-                    <button
+                    <div className="mt-2 flex items-center gap-2">
+                      <p className="text-sm font-semibold text-[#333]">
+                        ₹{Number(price || 0).toFixed(2)}
+                      </p>
+                      {oldPrice > price && (
+                        <p className="text-xs text-[#999] line-through">
+                          ₹{Number(oldPrice).toFixed(2)}
+                        </p>
+                      )}
+                    </div>
+                    {/* <button
                       type="button"
                       onClick={() => handleAddFrequentlyBoughtToCart(item)}
                       disabled={itemOutOfStock}
                       className="mt-4 flex h-10 w-full items-center justify-center bg-black px-2 text-xs font-semibold uppercase text-white transition-colors hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
                       {itemOutOfStock ? "Out of stock" : "Add to cart"}
-                    </button>
+                    </button> */}
+<Link href={`/product/${item.slug}`} passHref key={item._id}>
+
+<button className="mt-4 flex h-10 w-full items-center justify-center bg-black px-2 text-xs font-semibold capitalize cursor-pointer text-white transition-colors hover:bg-[#DA291C] disabled:cursor-not-allowed disabled:bg-gray-300">
+  learn more
+</button>
+</Link>
+
+
+
+
                   </div>
-                </article>
+                </Link>
               );
             })}
           </div>
